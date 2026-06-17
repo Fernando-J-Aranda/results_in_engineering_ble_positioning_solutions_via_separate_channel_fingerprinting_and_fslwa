@@ -1,16 +1,20 @@
-function [monopolesDb, flwaDb] = parseRawDataToMatlabData() 
-% PARSERAWDATATOMATLABDATA Takes the data in the project's "rawData"
-% folder, reads it and converts it into a MATLAB structure-based format.
+function [monopolesDb, flwaDb] = parseRawDataToColfDbFormat() 
+% PARSERAWDATATOCOLFDBFORMAT Takes the data in the project's "rawData"
+% folder, reads it and converts it into the COLF format.
 %
 %   parseRawDataToMatlabData() takes the rawData logs in the rawData
 %   folder, which must contain the raw files as downloaded from the
 %   corresponding zenodo package and transform it into an standarized
-%   matlab structure-based format. The parse data is save into the
+%   Canonical Observation-Level Format (COLF). The parse data is save into the
 %   "matlabData" folder in the projects directory.
 %
 %  Inputs:
 %
 %  Outputs:
+%   - monopolesDb: Data associated with the monopoles in the original
+%   dataset and adapted to the COLF format. 
+%   - flwaDb: Data associated with the FLWA in the original dataset and
+%   adapted to the COLF format
 %
 %  Notes: 
 %   - Check projects/Repo documentation about how to prepare the "rawData".
@@ -31,9 +35,6 @@ function [monopolesDb, flwaDb] = parseRawDataToMatlabData()
 
         disp(strcat("Creating ",string(dbInfo.dbName)))
      
-        % New empty strcutre
-        data = struct;
-   
         % Log folders must be inside the "rawData" folder
         folders   = dir("rawData");
 
@@ -181,7 +182,7 @@ function [monopolesDb, flwaDb] = parseRawDataToMatlabData()
         db = standardizeColfDb(db);
         mkdir("matlabData");
         db.metadata.creation = datetime("today");
-        save(strcat(dbInfo.dbPath,"matlabData\",db.metadata.dbName,".mat"),'db','-v7.3')
+        save(strcat("matlabData\",db.metadata.dbName,".mat"),'db','-v7.3')
         monopolesDb = db;
 
         % ===========================================================================================
@@ -204,9 +205,8 @@ function [monopolesDb, flwaDb] = parseRawDataToMatlabData()
 
         % Save data
         db = standardizeColfDb(db);
-        mkdir("matlabData");
         db.metadata.creation = datetime("today");
-        save(strcat(dbInfo.dbPath,"matlabData\",db.metadata.dbName,".mat"),'db','-v7.3');
+        save(strcat("matlabData\",db.metadata.dbName,".mat"),'db','-v7.3');
         flwaDb = db;
 
         %===========================================================================================
@@ -231,7 +231,74 @@ function [x, y] = getCoordinatesFromFileName(filename)
     end
 end
 
+function newStruct = createDataStructureTable(db)
+% CREATEDATASTRUCTURETABLE Convert a structure of column vectors into a table.
+%
+%   newTable = createDataStructureTable(db) takes a MATLAB structure whose
+%   fields contain column-wise data and converts the non-empty fields into a
+%   table. The field names of the input structure are used as the variable
+%   names of the output table.
+%
+%   Empty fields are removed before creating the table. Therefore, only
+%   fields containing valid information are included in the final table.
+%
+%   Input
+%   -----
+%   db : struct
+%       MATLAB structure in which each field contains the data associated
+%       with one variable or column.
+%
+%   Output
+%   ------
+%   newTable : table
+%       Table created from the non-empty fields of db. Each remaining field
+%       of db becomes one column of the table.
+%
+%   Notes
+%   -----
+%   This function is useful for building COLF-compatible data tables from
+%   intermediate structures where each field has been generated separately.
+%   All non-empty fields should have compatible lengths so that they can be
+%   concatenated into the same table.
 
+    try
+    
+        % Check for empty fields
+        fields = fieldnames(db);
+        for i = 1:numel(fields)
+            if ~strcmp(fields{i},"metadata")
+                % Check if field is full of nans
+                if (~isstring(db.(fields{i})))
+                    if (sum(~isnan(db.(fields{i}))) == 0) 
+                        db.(fields{i}) = [];
+                    end
+                else
+                    if (all(strlength(db.(fields{i})) == 0))
+                        db.(fields{i}) = [];
+                    end
+                end
+        
+                if isempty(db.(fields{i}))
+                     db = rmfield(db, fields{i}); 
+                end
+            end
+        end
+    
+        % Create table
+        fields = fieldnames(db);
+        newStruct = struct;
+        newStruct.data = struct2table(db);
+
+        % Eliminate nan rows
+        numericCols = varfun(@isnumeric, newStruct.data, 'OutputFormat', 'uniform'); % logical mask
+        bool = ~all(isnan(table2array(newStruct.data(:,numericCols))),2);
+        newStruct.data = newStruct.data(bool,:);
+    
+    catch  ERROR
+        showErrorMessage(ERROR)
+    end
+
+end
 
 function db = createEmptyDataStructure()
 % CRETEEMPTYDATASTRUCTRE Creates a new empty data structre for a dataset.

@@ -1,53 +1,107 @@
-function db = standarizedStaticPositioningDbFormat(db)
-%{
-
-    This function takes a database following the GISS_Static_Format an creates from
-    its data the neccesary metadata.
-
-    The code is divided into the following sections:
-
-
-    1) Add missing or empty data
-
-    If some data format fields are not found in the db.data table, they are
-    assign automatically. For example, in the case of fingerprintId and
-    measurementId, all measurements associated with the same
-    transmitter-receiver orientation and point are considered as the same
-    measurement, independently of time. The same applyes to fingerprintId.
-
-    Possible fields in the db.data
-    - orientation_angle
-    - campaignId
-    - sampleId
-    - timestamp_ms
-    - receiverId
-    - dataSplitType
-    - transmitterNames
-    - receiverNames
-    - coordinates_m
-    - longitude_dgr 
-    - latitude_dgr
-    - targetId
-    - anchorId
-
-    2) Prepare transmitter-receiver IDs taken into account if the system is
-    active or pasive. Also creates map to take into account if transmitter
-    or receiver has slots.
-
-    
-
-
-
-    Grupo de Investigación en Sistemas Sensoriales (GISS)
-    Universidad de Extremadura
-    Project: Fernando J. Aranda PhD
-    Fernando J. Aranda
-    Last check: 30/01/2026
-%}
+function db = standardizeColfDb(db)
+% STANDARDIZECOLFDB Complete and standardize a COLF database structure.
+%
+%   db = standardizeColfDb(db) takes a MATLAB structure following the
+%   Canonical Observation-Level Format (COLF) and completes its internal
+%   representation. The function identifies missing fields, assigns default
+%   values when required, prepares transmitter/receiver identifiers, and
+%   generates the hierarchical identifiers used to organize observations,
+%   measurement windows, and fingerprints/acquisitions.
+%
+%   The input structure is expected to contain, at least, a table named
+%   db.data. Each row in db.data represents one observation, i.e., one
+%   individual recorded datum together with its associated labels, contextual
+%   information, and metadata.
+%
+%   Input
+%   -----
+%   db : struct
+%       MATLAB structure following the COLF representation, but not
+%       necessarily fully completed or standardized.
+%
+%   Output
+%   ------
+%   db : struct
+%       Same MATLAB structure after completing missing fields, preparing
+%       transmitter/receiver information, and assigning standardized
+%       identifiers.
+%
+%   Main operations
+%   ---------------
+%   1) Complete missing or empty fields.
+%
+%      If required COLF fields are not present in db.data, they are created
+%      automatically when possible. For example, if measurementId and
+%      fingerprintId are not provided, they are inferred from the available
+%      information. In this default assignment, observations associated with
+%      the same relevant acquisition conditions are grouped into the same
+%      measurement window or fingerprint/acquisition, depending on the
+%      available receiver, transmitter, position, orientation, and timing
+%      information.
+%
+%   2) Prepare transmitter and receiver identifiers.
+%
+%      The function identifies the role of transmitters and receivers
+%      depending on whether the system is active or passive. It also prepares
+%      internal maps to account for transmitters or receivers with multiple
+%      slots, channels, antennas, or equivalent sub-identifiers.
+%
+%   3) Assign hierarchical identifiers.
+%
+%      The function assigns or completes the following identifiers:
+%
+%         observationId   - Identifier of each individual observation.
+%         measurementId   - Identifier of each measurement window.
+%         fingerprintId   - Identifier of each fingerprint/acquisition.
+%         campaignId      - Identifier of the acquisition campaign.
+%         experimentId    - Identifier of the experiment or dataset subset.
+%
+%      If campaignId or experimentId are not provided, a default value of 1
+%      is assigned to all rows.
+%
+%   Common fields in db.data
+%   ------------------------
+%      observationId
+%      measurementId
+%      fingerprintId
+%      campaignId
+%      experimentId
+%      sampleId
+%      timestamp_ms
+%      receiverId
+%      transmitterId
+%      targetId
+%      anchorId
+%      dataSplitType
+%      receiverNames
+%      transmitterNames
+%      coordinates_m
+%      orientation_deg
+%      longitude_deg
+%      latitude_deg
+%
+%   Notes
+%   -----
+%   The COLF follows an observation-level, record-oriented structure. Each
+%   row represents a single observation. Several observations can belong to
+%   the same measurement window, and several measurement windows can belong
+%   to the same fingerprint/acquisition.
+%
+%   Author: Fernando J. Aranda (fer@unex.es)
+%   Grupo de Investigación en Sistemas Sensoriales (GISS)
+%   Universidad de Extremadura
+%   Last check: 17/06/2026
 
     try
 
-        %% Missing Fieds
+        % ========================================================================================
+        % Missing Fieds
+        % ========================================================================================
+        %{
+            A
+
+        %}
+
         % The sensors table may or may not include some fields.
         if ~ismember('orientation_angle', db.data.Properties.VariableNames)
            db.data.orientation_angle = zeros(size(db.data,1),1);
@@ -94,16 +148,20 @@ function db = standarizedStaticPositioningDbFormat(db)
            db.data.referencePointId = zeros(size(db.data,1),1)*nan;
         end
 
-        %% Database labes
+        % Database labes
         aux = split(db.metadata.dbName,"_");
         db.metadata.datasourceTag = strcat(aux(1)," ",aux(2));
         db.metadata.labelForTable = strcat(db.metadata.datasourceTag," ",db.metadata.subseTag);
 
         % Sort rows
         db.data = sortrows(db.data, {'referencePointId','dataSplitType','timestamp_ms'}, {'ascend','ascend','ascend'});
-
+        % ========================================================================================
         
+
+
+        % ========================================================================================
         % Transmitters and receivers - Targets and Anchors
+        % ========================================================================================
         if (strcmp(db.metadata.measurementType,'RSS'))
 
             % Transmitters and receivers with slots
@@ -147,8 +205,12 @@ function db = standarizedStaticPositioningDbFormat(db)
             db.data.Properties.VariableNames{'receiverId'}    = 'targetId';
             db.metadata.targetIds = unique(db.data.targetId,'rows');
         end
+        % ========================================================================================
 
-        %% referencePointId
+        % ========================================================================================
+        % referencePointId
+        % ========================================================================================    
+
         % Assignation of IDs to training points
         if (ismember("coordinates_m",db.data.Properties.VariableNames))
             listOfTrainingPoints   = unique(db.data.coordinates_m(db.data.dataSplitType == 1,:),'rows');
@@ -203,6 +265,7 @@ function db = standarizedStaticPositioningDbFormat(db)
                 db.data.referencePointId(bool) = 3000 + i;
             end
         end
+        % ========================================================================================
 
         if (strcmp(db.metadata.measurementType,'RSS'))
 
@@ -218,7 +281,10 @@ function db = standarizedStaticPositioningDbFormat(db)
                 db.data.measurementId = grp;
             end
      
-            %% Summary Tables
+            % ========================================================================================
+            % Summary Tables
+            % ========================================================================================
+
             % #samples, #measurements and #fingerprints per target and data  split type
             t  = db.data.targetId(:);
             st = db.data.dataSplitType(:);
@@ -297,7 +363,7 @@ function db = standarizedStaticPositioningDbFormat(db)
                 db.data.measurementId = grp;
             end
 
-            %% Summary Tables
+            % Summary Tables
     
             % #samples, #measurements and #fingerprints per target and data  split type
             t  = db.data.targetId(:);
@@ -323,8 +389,7 @@ function db = standarizedStaticPositioningDbFormat(db)
             db.metadata.summaryTables.targetAnchorDataSplitTable = array2table( ...
                 auxTable, ...
                 'VariableNames', {'Target Id', 'SplitType', '#Samples','#Measurements','#ReferencePoints','#Fingerprints'} );
-    
-    
+        
             % Measurement Table
             measId = db.data.measurementId(:);
             [G, measurementIdList] = findgroups(measId);
@@ -361,13 +426,15 @@ function db = standarizedStaticPositioningDbFormat(db)
                 warning("Hay fingerprintId con campos no constantes (target/rp/orientation).");
             end
         end
+        % ========================================================================================
 
-        db.metadata.creation = datetime("today");
-
+        
+        % ========================================================================================
         % Save datasetss as CSV
         mkdir('csvData')
-        writetable(db.data,strcat('csvData\',db.metadata.dbName,'.csv'),'Delimiter',' ');  
-
+        db.metadata.creation = datetime("today");
+        writetable(db.data,strcat('csvData\',db.metadata.dbName,'.csv'),'Delimiter',' ');
+        % ========================================================================================
         
 
     catch ERROR

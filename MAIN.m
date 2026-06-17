@@ -69,7 +69,8 @@ monopolesUc = getFingerprintingMatricesFromStaticPositioningDb(dbMonopoles,flags
 flags.separateFrequencies = true;
 flwaSc      = getFingerprintingMatricesFromStaticPositioningDb(dbFlwa,flags);
 monopolesSc = getFingerprintingMatricesFromStaticPositioningDb(dbMonopoles,flags);
-models      = struct;% Section 5: RSS distribution analysis No channel info
+models      = struct;
+
 
 % ===========================================================================================================
 % Section  2: Model training 

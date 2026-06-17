@@ -1,4 +1,4 @@
-function parseRawDataToMatlabData() 
+function [monopolesDb, flwaDb] = parseRawDataToMatlabData() 
 % PARSERAWDATATOMATLABDATA Takes the data in the project's "rawData"
 % folder, reads it and converts it into a MATLAB structure-based format.
 %
@@ -165,28 +165,24 @@ function parseRawDataToMatlabData()
         bool       = boolean(originalDb.receiverId >4);
         db         = createDataStructureTable(originalDb);
         db.data    = db.data(bool,:);
-        % bool = (db.data.campaignId == 1);
-        % db.data = db.data(bool,:);
 
         % Create Metadata
         db.metadata                    = dbInfo;
-        db.metadata.dbPath             = dbInfo.dbPath;
         db.metadata.dbName             = strcat(dbInfo.dbName,"_Monopoles");
         db.metadata.receiversPositions = beaconCoordinates(5:end,:);
         db.metadata.positioningType    = "passive";
         db.metadata.receiverIds        = unique(db.data.receiverId)';
         db.metadata.transmitterIds     = unique(db.data.transmitterId,'rows');
-        db.metadata.measurementType    = "RSS";
         db.metadata.receiverNames      = ["Monopoles-1","Monopoles-2","Monopoles-3","Monopoles-4"];
         db.metadata.transmitterNames   = "BLE-Transmitter";
         db.metadata.subseTag           = "Monopoles";
 
         % Save data
-        db = standarizedStaticPositioningDbFormat(db);
-        db = basicStaticPositioningDatabaseAnalysis(db);
+        db = standardizeColfDb(db);
         mkdir("matlabData");
         db.metadata.creation = datetime("today");
         save(strcat(dbInfo.dbPath,"matlabData\",db.metadata.dbName,".mat"),'db','-v7.3')
+        monopolesDb = db;
 
         % ===========================================================================================
         % Subset 2 - FLWA
@@ -196,7 +192,6 @@ function parseRawDataToMatlabData()
 
         % Create Metadata
         db.metadata                    = dbInfo;
-        db.metadata.dbPath             = dbInfo.dbPath;
         db.metadata.dbName             = strcat(dbInfo.dbName,"_LWA");
         db.metadata.receiversPositions = beaconCoordinates(1:4,:);
         db.metadata.positioningType    = "passive";
@@ -208,23 +203,22 @@ function parseRawDataToMatlabData()
         db.metadata.subseTag           = "FLWA";
 
         % Save data
-        db = standarizedStaticPositioningDbFormat(db);
-        db = basicStaticPositioningDatabaseAnalysis(db);
+        db = standardizeColfDb(db);
         mkdir("matlabData");
         db.metadata.creation = datetime("today");
-        save(strcat(dbInfo.dbPath,"matlabData\",db.metadata.dbName,".mat"),'db','-v7.3')
+        save(strcat(dbInfo.dbPath,"matlabData\",db.metadata.dbName,".mat"),'db','-v7.3');
+        flwaDb = db;
 
         %===========================================================================================
 
-    catch ERROR
-        showErrorMessage(ERROR)
+    catch ME
+        disp(strcat(ME.message))
     end
 end
 
 % ==================================================================================================================================
 % Secondary functions
 % ==================================================================================================================================
-
 function [x, y] = getCoordinatesFromFileName(filename)
     if (contains(filename,"Test"))
         aux = split(filename,'_');
@@ -237,10 +231,7 @@ function [x, y] = getCoordinatesFromFileName(filename)
     end
 end
 
-function testDay = getTestDay(filename)
-    aux = split(filename,'_');
-    testDay = string(aux(end));
-end
+
 
 function db = createEmptyDataStructure()
 % CRETEEMPTYDATASTRUCTRE Creates a new empty data structre for a dataset.

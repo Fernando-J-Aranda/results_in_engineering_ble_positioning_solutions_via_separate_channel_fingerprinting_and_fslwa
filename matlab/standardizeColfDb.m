@@ -103,7 +103,6 @@ function db = standarizedStaticPositioningDbFormat(db)
         db.data = sortrows(db.data, {'referencePointId','dataSplitType','timestamp_ms'}, {'ascend','ascend','ascend'});
 
         
-        
         % Transmitters and receivers - Targets and Anchors
         if (strcmp(db.metadata.measurementType,'RSS'))
 

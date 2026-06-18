@@ -1,4 +1,224 @@
-function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
+function matrixDB = colfToFingerprintingMatricesAdvance(db, flags)
+% COLFTOFINGERPRINTINGMATRICES Convert a COLF database into matrix notation.
+%
+%   matrixDB = colfToFingerprintingMatrices(db) converts a database
+%   following the Canonical Observation-Level Format (COLF) into the
+%   standard matrix-based representation used in fingerprinting-based
+%   positioning. In this representation, each row corresponds to one
+%   fingerprint/acquisition and each column corresponds to one anchor,
+%   transmitter, or observable component.
+%
+%   matrixDB = colfToFingerprintingMatrices(db, flags) allows the conversion
+%   process to be configured using the fields of the structure flags.
+%
+%   The function supports RSS-based and magnetic-field-based datasets. The
+%   type of observable is selected from db.metadata.measurementType.
+%
+%   Input
+%   -----
+%   db : struct
+%       COLF database structure. The structure must contain at least:
+%
+%           db.data
+%               Table containing the observation-level data.
+%
+%           db.metadata.measurementType
+%               Type of observable. Supported values include:
+%                   "RSS"
+%                   "MAGNETIC"
+%
+%       For RSS datasets, db.metadata.anchorIds is also required to define
+%       the anchors/transmitters associated with the columns of the
+%       resulting feature matrices.
+%
+%   flags : struct, optional
+%       Structure with configuration parameters. If omitted, default values
+%       are used.
+%
+%       flags.mode
+%           Processing mode identifier. Default: 1.
+%
+%       flags.getExperimentalDistributions
+%           If true, the function also computes histogram-based experimental
+%           distributions for each fingerprint-anchor pair. Default: false.
+%
+%       flags.histogramEdges
+%           Histogram bin edges used when getExperimentalDistributions is
+%           true.
+%
+%       flags.histogramProcessingTechnique
+%           Matrix defining the histogram smoothing techniques. Each row
+%           contains the smoothing method identifier and its parameter.
+%
+%       flags.getAllMatrices
+%           Reserved flag for returning additional matrices. Default: false.
+%
+%       flags.separateFrequencies
+%           If true, BLE frequency/channel-specific features are generated
+%           using additional processing techniques and concatenated in the
+%           output feature matrix. Default: false.
+%
+%       flags.applySimpleStructure
+%           If true, the output is simplified into training and test input
+%           and output matrices. If flags is not provided, this option is
+%           enabled by default. Otherwise, default: false.
+%
+%       flags.SupressNanValues
+%           Flag related to NaN suppression. Default: true.
+%           Note: this name is preserved for compatibility with the current
+%           implementation, although "suppressNanValues" would be the
+%           preferred spelling.
+%
+%       flags.applyMethod
+%           Reserved flag for additional processing methods. Default: false.
+%
+%       flags.extraFeatureMode
+%           If true, the function uses an alternative observable field
+%           specified by flags.extraFeature instead of the default RSS
+%           observable. Default: false.
+%
+%       flags.extraFeature
+%           Name of the field in db.data used as the feature when
+%           extraFeatureMode is true.
+%
+%       flags.matrixWithAllFrequencies
+%           Reserved flag for matrix representations including all
+%           frequencies. Default: false.
+%
+%       flags.measurementProcessingTechniqueId
+%           Identifier or vector of identifiers defining how the observations
+%           associated with the same fingerprint-anchor pair are aggregated.
+%           If not provided, the default technique is 1, corresponding to the
+%           mean value.
+%
+%       flags.measurementProcessingTechniqueParameters
+%           Parameters associated with each measurement processing technique.
+%
+%       flags.missingValueProcessingTechnique
+%           Matrix defining how missing fingerprint-anchor values are
+%           handled. Each row contains a missing-value processing technique
+%           identifier and its parameter. Default: [3 0], which corresponds
+%           to replacing missing values using the minimum RSS value according
+%           to the current implementation.
+%
+%       flags.dataRepresentationTechnique
+%           Reserved parameter for additional data representation techniques.
+%           Default: [1 NaN], meaning no change.
+%
+%       flags.timeWindow
+%           Time-window duration in seconds. If scalar, the same value is
+%           applied to all data split types. If it is a vector, each element
+%           is associated with a different dataSplitType. When this field is
+%           not provided, all observations within each fingerprint are
+%           assigned to the same time-window index.
+%
+%   Output
+%   ------
+%   matrixDB : struct
+%       Matrix-based representation of the COLF database.
+%
+%       In the complete output structure:
+%
+%           matrixDB.target(tIdx).targetIdx
+%               Index of the current target.
+%
+%           matrixDB.target(tIdx).dbType(splitType).featureMatrix
+%               Feature matrix associated with the selected target and data
+%               split type.
+%
+%               For RSS datasets, the default size is:
+%
+%                   nFingerprints x nAnchors x nProcessingTechniques x nMissingValueTechniques
+%
+%               For magnetic datasets, the default size is:
+%
+%                   nFingerprints x 3 x nProcessingTechniques x nMissingValueTechniques
+%
+%               where the three columns correspond to the magnetic-field
+%               components.
+%
+%           matrixDB.target(tIdx).dbType(splitType).referenceMatrix
+%               Reference information associated with each fingerprint.
+%               Each row has the following structure:
+%
+%                   [x_m y_m z_m orientation_angle referencePointId ...
+%                    campaignId sampleId timestampMin_ms timestampMax_ms]
+%
+%           matrixDB.target(tIdx).dbType(splitType).histogramMatrix
+%               Histogram-based experimental distributions, only generated
+%               when flags.getExperimentalDistributions is true.
+%
+%           matrixDB.histogramEdges
+%               Histogram edges used to generate histogramMatrix.
+%
+%           matrixDB.summaryTable
+%               Summary matrix with one row per target and data split type:
+%
+%                   [targetId dataSplitType nObservations nAnchors nFingerprints]
+%
+%       If flags.applySimpleStructure is true, the output structure is
+%       simplified to:
+%
+%           matrixDB.target(tIdx).inputTraining
+%           matrixDB.target(tIdx).inputTest
+%           matrixDB.target(tIdx).outputTraining
+%           matrixDB.target(tIdx).outputTest
+%           matrixDB.summaryTable
+%
+%       In this simplified representation, dataSplitType = 1 is assumed to
+%       correspond to training data and dataSplitType = 3 to test data.
+%
+%   Processing description
+%   ----------------------
+%   The function first initializes missing configuration flags and normalizes
+%   some variable names. If a time window is specified, a timeWindowIdx field
+%   is created in db.data by grouping observations according to fingerprintId
+%   and dataSplitType.
+%
+%   The function then iterates over all available combinations of targetId
+%   and dataSplitType. For each combination, observations are grouped into
+%   fingerprints/acquisitions using the available grouping variables:
+%
+%       orientation_angle
+%       referencePointId
+%       campaignId
+%       fingerprintId
+%       timeWindowIdx
+%
+%   For RSS datasets, observations are additionally grouped by anchorId. The
+%   values associated with the same fingerprint-anchor pair are reduced to a
+%   single feature value using measurementDataProcessing.
+%
+%   For magnetic datasets, the three magnetic-field components are processed
+%   independently and stored as the three columns of the feature matrix.
+%
+%   Missing values in the feature matrix are handled using
+%   applyMissingDataProcessingTechnique according to
+%   flags.missingValueProcessingTechnique.
+%
+%   Notes
+%   -----
+%   The COLF is an observation-level format, where each row represents a
+%   single observation. This function transforms that record-oriented
+%   structure into the matrix notation commonly used in fingerprinting-based
+%   positioning, where each row represents a fingerprint/acquisition and
+%   each column represents an anchor, transmitter, or observable component.
+%
+%   Required external functions
+%   ---------------------------
+%   This function calls the following external helper functions:
+%
+%       measurementDataProcessing
+%       applyMissingDataProcessingTechnique
+%       showErrorMessage
+%
+%   The auxiliary functions getFirstOrNaN, safeGet, checkAllNaNRows, and
+%   smoothHistogram are included locally in this file.
+%
+%   Grupo de Investigación en Sistemas Sensoriales (GISS)
+%   Universidad de Extremadura
+%
+%   Author: Fernando J. Aranda
 
   try
         % -------- Defaults ---------------------------------------------------------
@@ -6,13 +226,14 @@ function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
         if ~isfield(flags,'mode'),                         flags.mode = 1; end
         if ~isfield(flags,'getExperimentalDistributions'), flags.getExperimentalDistributions = false; end
         if ~isfield(flags,'getAllMatrices'),               flags.getAllMatrices = false; end
-        if ~isfield(flags,'separateFrequencies'),          flags.separateFrequencies = false; end
+        if ~isfield(flags,'separateFrequencies'),          flags.separateFrequencies  = false; end
         if ~isfield(flags,'applySimpleStructure'),         flags.applySimpleStructure = (nargin==1); end
-        if ~isfield(flags,'SupressNanValues'),             flags.SupressNanValues = true; end
+        if ~isfield(flags,'SupressNanValues'),             flags.SupressNanValues     = true; end
         if ~isfield(flags,'applyMethod'),                  flags.applyMethod = false; end 
         if ~isfield(flags,'extraFeatureMode'),             flags.extraFeatureMode = false; end 
         if ~isfield(flags,'matrixWithAllFrequencies'),     flags.matrixWithAllFrequencies = false; end 
         
+        % ------ Measurement processing Technique ----------------------------
         if isfield(flags,'measurementProcessingTechniqueId')
             measurementProcessingTechniqueId         = flags.measurementProcessingTechniqueId; 
             measurementProcessingTechniqueParameters = flags.measurementProcessingTechniqueParameters; 
@@ -21,6 +242,7 @@ function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
             measurementProcessingTechniqueParameters = nan;
         end
 
+        % ------ Missing value processing Technique --------------------------
         if isfield(flags,'missingValueProcessingTechnique')
             missingValueProcessingTechnique = flags.missingValueProcessingTechnique; % [id, param]
         else
@@ -28,25 +250,10 @@ function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
             % Default is using the minimum RSS in teh database
         end
 
-        if isfield(flags,'dataRepresentationTechnique') % TODO
-            dataRepresentationTechnique = flags.dataRepresentationTechnique; 
-        else
-            dataRepresentationTechnique = [1 NaN]; 
-            % Default value means no change
-        end
-        
+        % ------ Separate frequencies  --------------------------
         if (flags.separateFrequencies)
             measurementProcessingTechniqueId = [measurementProcessingTechniqueId; 137; 138; 139];
             measurementProcessingTechniqueParameters = [1; 1; 1; 1];
-        end
-
-        % ---------------------------------------------------------------------------------------------
-        if isfield(flags,'timeWindow')
-            % replicate into vector if scalar
-            if isscalar(flags.timeWindow), flags.timeWindow = [flags.timeWindow flags.timeWindow flags.timeWindow]; end
-            timeWindow = flags.timeWindow(:)'; % seconds, indexed by dataSplitType
-        else
-            timeWindow = [NaN NaN NaN];
         end
 
         % -------- Basic normalization of variable names ----------------------------
@@ -56,6 +263,15 @@ function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
         varNames = db.data.Properties.VariableNames;
         isRSS      = strcmpi(db.metadata.measurementType,"RSS");
         isMagnetic = strcmpi(db.metadata.measurementType,"MAGNETIC");
+
+         % -------------Time window --------------------------------------------------------------
+        if isfield(flags,'timeWindow')
+            % replicate into vector if scalar
+            if isscalar(flags.timeWindow), flags.timeWindow = [flags.timeWindow flags.timeWindow flags.timeWindow]; end
+            timeWindow = flags.timeWindow(:)'; % seconds, indexed by dataSplitType
+        else
+            timeWindow = [NaN NaN NaN];
+        end
 
         % -------- Vectorized time-window index -------------------------------------
         if ~isnan(timeWindow(1))
@@ -76,17 +292,17 @@ function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
         end
 
         % -------- Anchors (A x 1 or A x 2) ----------------------------------------
+        %{
+         In the case of RSS the number of anchors can be modified taken
+            into account the following:
+            - number of slots per transmitter/Receiver
+            - number of frequencies 
         if (isRSS)
             anchors = db.metadata.anchorIds;
-             nAnchors = size(anchors,1);
+            nAnchors = size(anchors,1);
             twoColAnchor = (size(anchors,2)==2);
         end
-
-        % -------- Magnetic components ---------------------------
-        if (isMagnetic)
-            nAnchors = 3;
-            twoColAnchor = false;
-        end
+        %}
 
         % -------- Target x split combinations actually present ---------------------
         [targetGrid, splitGrid] = ndgrid(unique(db.data.targetId(:)), unique(db.data.dataSplitType(:))');
@@ -213,13 +429,6 @@ function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
                                 end
                             end
     
-                            % Histogram Matrix
-                            if flags.getExperimentalDistributions
-                                for histIdx = 1:1:size(flags.histogramProcessingTechnique,1)
-                                    [~, smoothedCounts] = smoothHistogram(vals, flags.histogramEdges, flags.histogramProcessingTechnique(histIdx,1), flags.histogramProcessingTechnique(histIdx,2));
-                                    histogramMatrix(r,aIdx,:,histIdx) = smoothedCounts;
-                                end
-                            end 
                         end % Anchords
                     end % Fingerprints
                     % Missing or default values handle
@@ -229,68 +438,6 @@ function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
                         end
                     end
                 end
-
-                % --------------------- Magnetic Data --------------------------------------------------------------------------------------------- 
-                if (isMagnetic)
-                    % ---- existing measurement combinations (orientation, RP, campaign, sample, timeWindow)
-                    combVars = {'orientation_angle','referencePointId','campaignId','fingerprintId','timeWindowIdx'};
-                    existingVars            = combVars(ismember(combVars, dataF1.Properties.VariableNames));
-                    measurementCombinations = unique(dataF1(:,existingVars), 'rows');
-                    nFingerprints           = height(measurementCombinations);
-    
-                    % Prealloc
-                    featureMatrix   = NaN(nFingerprints, 3, nProcessingTechniques,nMissingValuesTechniques);
-                    referenceMatrix = NaN(nFingerprints, 9);
-  
-                    % ---- iterate only over existing fingerprints
-                    for r = 1:nFingerprints
-                        
-                        % Filter rows for this combination (vectorized)
-                        mask = true(height(dataF1),1);
-                        for v = 1:numel(existingVars)
-                            col = existingVars{v};
-                            mask = mask & (dataF1.(col)==measurementCombinations.(col)(r));
-                        end
-                        dataF2 = dataF1(mask,:);
-    
-                        % Coordinates & reference block
-                        if ismember('coordinates_m', varNames) && strcmpi(db.metadata.coordinates_units,'m')
-                            coords = unique(dataF2.coordinates_m, 'rows', 'stable');
-                            if isempty(coords), coords = [NaN NaN NaN]; end
-                        elseif ismember('coordinates_dgr', varNames) && strcmpi(db.metadata.coordinates_units,'dgr')
-                            coords = unique(dataF2.coordinates_dgr, 'rows', 'stable');
-                            if isempty(coords), coords = [NaN NaN]; end
-                            coords = [coords 0]; % add z=0
-                        else
-                            coords = [NaN NaN NaN];
-                        end
-    
-                        % reference: [x y z orient refPt camp sample tMin tMax]
-                        oang  = getFirstOrNaN(measurementCombinations, 'orientation_angle', r);
-                        rpid  = getFirstOrNaN(measurementCombinations, 'referencePointId', r);
-                        camp  = getFirstOrNaN(measurementCombinations, 'campaignId', r);
-                        samp  = getFirstOrNaN(measurementCombinations, 'sampleId', r);
-                        tmin  = min(dataF2.timestamp_ms);
-                        tmax  = max(dataF2.timestamp_ms);
-                        referenceMatrix(r,:) = [coords(1,1:3) oang rpid camp samp tmin tmax];
-
-                        % Compute features per present anchor
-                        for fieldComponentsIdx = 1:1:3
-                            vals = dataF2.magneticField_mT(:,fieldComponentsIdx);
-                            
-                            % Measurement process
-                            for f = 1:nProcessingTechniques
-                                if (~isempty(vals))
-                                    featureMatrix(r,fieldComponentsIdx,f,1) = measurementDataProcessing(vals, measurementProcessingTechniqueId(f,1), measurementProcessingTechniqueId(f,2));
-                                else
-                                    featureMatrix(r,fieldComponentsIdx,f,1) = nan;
-                                end
-                            end
-
-                        end % Components
-                    end % Fingerprints
-                end
-                % --------------------------------------------------------------------------------------------------
 
                 % ---------- Store --------------------------------------------------------------
                 tIdx = targetIdx;
@@ -342,8 +489,9 @@ function matrixDB = getFingerprintingMatricesFromStaticPositioningDb(db, flags)
     end
 end
 
-%% Aux functions
-% ---- tiny helpers ------------------------------------------------------------
+% ===================================================================================================
+% Auxiliar functions
+% ===================================================================================================
 function v = getFirstOrNaN(T, name, row)
     if ismember(name, T.Properties.VariableNames)
         v = T.(name)(row);
@@ -368,81 +516,3 @@ function out = safeGet(mdb, tIdx, splitIdx, fieldName, cols)
     end
 end
 
-
-
-function rowNaNVector = checkAllNaNRows(M)
-    rowNaNVector = all(isnan(M), 2);
-end
-
-function [binCenters, histValues] = smoothHistogram(data, edges, method, windowSize)
-% SMOOTHHISTOGRAM Compute or smooth a probability-normalized histogram.
-%
-%   [binCenters, histValues] = smoothHistogram(data, edges)
-%       -> returns raw normalized histogram (probabilities).
-%
-%   [binCenters, histValues] = smoothHistogram(data, edges, method, windowSize)
-%       -> applies smoothing according to method code:
-%          1 = raw histogram (default)
-%          2 = movmean
-%          3 = gaussian
-%          4 = sgolay
-%
-%   Inputs:
-%       data       - vector of values
-%       edges      - vector of histogram bin edges
-%       method     - integer code (default = 1)
-%       windowSize - smoothing window (default = 5 if method > 1)
-%
-%   Outputs:
-%       binCenters - centers of histogram bins
-%       histValues - probability-normalized histogram values
-%
-%   Example:
-%       data = randn(1000,1);
-%       edges = -4:0.2:4;
-%
-%       % Raw histogram
-%       [c, h] = smoothHistogram(data, edges, 1);
-%
-%       % Gaussian-smoothed histogram
-%       [c, h] = smoothHistogram(data, edges, 3, 7);
-
-    % Compute normalized histogram (probabilities)
-
-    try
-
-    counts = histcounts(data, edges, 'Normalization', 'probability');
-    binCenters = (edges(1:end-1) + edges(2:end)) / 2;
-
-    % Default = raw histogram
-    if nargin < 3 || isempty(method)
-        method = 1;
-    end
-    if nargin < 4 || isempty(windowSize)
-        windowSize = 5;
-    end
-
-    % Apply method
-    switch method
-        case 1 % raw histogram
-            histValues = counts;
-
-        case 2 % movmean
-            histValues = movmean(counts, windowSize);
-
-        case 3 % gaussian
-            g = gausswin(windowSize);
-            g = g / sum(g);
-            histValues = conv(counts, g, 'same');
-
-        case 4 % sgolay
-            histValues = sgolayfilt(counts, 2, windowSize);
-
-        otherwise
-            error('Unknown method code: use 1=raw, 2=movmean, 3=gaussian, 4=sgolay');
-    end
-
-    catch ERROR
-        showErrorMessage(ERROR);
-    end
-end

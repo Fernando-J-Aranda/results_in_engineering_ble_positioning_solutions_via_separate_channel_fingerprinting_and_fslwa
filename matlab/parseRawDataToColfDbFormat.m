@@ -172,6 +172,7 @@ function [monopolesDb, flwaDb] = parseRawDataToColfDbFormat()
         db.metadata.dbName             = strcat(dbInfo.dbName,"_Monopoles");
         db.metadata.receiversPositions = beaconCoordinates(5:end,:);
         db.metadata.positioningType    = "passive";
+        db.metadata.measurementType    = "RSS";
         db.metadata.receiverIds        = unique(db.data.receiverId)';
         db.metadata.transmitterIds     = unique(db.data.transmitterId,'rows');
         db.metadata.receiverNames      = ["Monopoles-1","Monopoles-2","Monopoles-3","Monopoles-4"];
@@ -212,7 +213,7 @@ function [monopolesDb, flwaDb] = parseRawDataToColfDbFormat()
         %===========================================================================================
 
     catch ME
-        disp(strcat(ME.message))
+         disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
     end
 end
 
@@ -294,8 +295,8 @@ function newStruct = createDataStructureTable(db)
         bool = ~all(isnan(table2array(newStruct.data(:,numericCols))),2);
         newStruct.data = newStruct.data(bool,:);
     
-    catch  ERROR
-        showErrorMessage(ERROR)
+    catch  ME
+        disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
     end
 
 end

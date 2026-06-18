@@ -12,34 +12,30 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
   try
         % -------- Defaults ---------------------------------------------------------
         if nargin < 2, flags = struct; end
-        if ~isfield(flags,'mode'),                         flags.mode = 1; end
         if ~isfield(flags,'separateFrequencies'),          flags.separateFrequencies  = false; end
-        if ~isfield(flags,'applySimpleStructure'),         flags.applySimpleStructure = (nargin==1); end
-        if ~isfield(flags,'SupressNanValues'),             flags.SupressNanValues     = true; end
         
-        if ~isfield(flags,'applyMethod'),                  flags.applyMethod = false; end 
-        if ~isfield(flags,'extraFeatureMode'),             flags.extraFeatureMode = false; end 
-        if ~isfield(flags,'matrixWithAllFrequencies'),     flags.matrixWithAllFrequencies = false; end 
-        
-        % ------ Measurement processing Technique ----------------------------
-        measurementProcessingTechniqueId         = 1; % Mean by default
-        measurementProcessingTechniqueParameters = nan;
-
-        % ------ Missing value processing Technique --------------------------
-        missingValueProcessingTechnique = [3 0];  % Default is using the minimum RSS in teh database
-
         % -------- Target x split combinations available ---------------------
-        [targetGrid, splitGrid] = ndgrid(unique(db.data.targetId(:)), unique(db.data.dataSplitType(:))');
-        allComb  = [targetGrid(:) splitGrid(:)];
-        summaryTable = [];
-
-        % ---- Spatial reference combinations   ---------------------------------------
-        combVars = {'orientation_angle','referencePointId','campaignId','fingerprintId','timeWindowIdx'};
-        existingVars            = combVars(ismember(combVars, dataF1.Properties.VariableNames));
-        measurementCombinations = unique(dataF1(:,existingVars), 'rows');
-        nFingerprints           = height(measurementCombinations);
+        %{
+            TODO: Check, it is better to compute it individually for each
+            case.
+     
+        %}
+        combVars                 = {'targetId','dataSplitType'};
+        existingVars             = combVars(ismember(combVars, db.data.Properties.VariableNames));
+        targetSplitGrid          = unique(db.data(:,existingVars), 'rows');
+        nTargetSplitCombinations = size(targetSplitGrid,1);
+        
+        % ---- Spatial reference combinations ---------------------------------------
+        combVars = {'orientation_angle','referencePointId','campaignId'};
+        existingVars  = combVars(ismember(combVars, db.data.Properties.VariableNames));
+        referenceGrid = unique(db.data(:,existingVars), 'rows');
+        nReference    = height(referenceGrid);
 
         % ---- Create anchor list (source of information) ---------------
+        %{
+            Here the set of "anchors/Receivers" is different if we
+            considered channel sepration or unified channel.
+        %}
         if (flags.separateFrequencies)
             combVars                = {'anchorId','bleFrequencyChannelId'};
             existingVars            = combVars(ismember(combVars, db.data.Properties.VariableNames));
@@ -53,158 +49,122 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
         end
 
         matrixDB = struct;
+        summaryTable = [];
 
         % =====================================================================================
         % NESTED LOOPS
         % ====================================================================================
+        %{
+            All fingerprinting matrices are created in this nested loops.
+            - Loop 1: Target and split combination: for each iteration a
+            set of feature and reference matrices is created.
+            - Loop 2: Spatial references. This loops runs over all
+            different time/space references considered.
+            - Loop 3: Anchors/receivers.
+            
+            Each nested loops has a filtered data: dataF1, dataF2, dataF3
+            with data selected for the particular case. Since they are
+            nested dataF3 is include in dataF2 which is included in dataF1.
+    
+        %}
 
         % ======================================================
         % LOOP 1 - Target split (from db.data -> dataF1)
-        for row = 1:size(allComb,1)
+        for targetSplitIdx = 1:1:nTargetSplitCombinations
 
             % Filter current target and split type
-            targetId   = allComb(row,1);
-            targetIdx  = find(availableTargets == targetId);
-            splitType  = allComb(row,2);
-            bool       = boolean((db.data.targetId == targetId) & (db.data.dataSplitType == splitType));
-            dataF1     = db.data(bool, :);
+            targetId  = targetSplitGrid.targetId(targetSplitIdx);
+            splitType = targetSplitGrid.dataSplitType(targetSplitIdx);
+            bool      = boolean((db.data.targetId == targetId) & (db.data.dataSplitType == splitType));
+            dataF1    = db.data(bool, :);
 
             if ~isempty(dataF1)
 
                 % Prealloc
-                featureMatrix   = NaN(nFingerprints, nAnchors);
-                referenceMatrix = NaN(nFingerprints, 3);
+                
+                combVars = {'orientation_angle','referencePointId','campaignId'};
+                existingVars    = combVars(ismember(combVars, dataF1.Properties.VariableNames));
+                referenceGrid   = unique(dataF1(:,existingVars), 'rows');
+                nReference      = height(referenceGrid);
+                featureMatrix   = NaN(nReference, nAnchors);
+                referenceMatrix = NaN(nReference, 4);
 
                 % ======================================================
                 % Loop 2: Spatial references (from db.data -> dataF2)
-                for r = 1:nFingerprints
+                for referenceIdx = 1:1:nReference
                     
-                    % Filter rows for this combination (vectorized)
-                    mask = true(height(dataF1),1);
-                    for v = 1:numel(existingVars)
-                        col = existingVars{v};
-                        mask = mask & (dataF1.(col)==measurementCombinations.(col)(r));
-                    end
-                    dataF2 = dataF1(mask,:);
+                    bool = boolean((dataF1.orientation_angle == referenceGrid.orientation_angle(referenceIdx)) & ...
+                                   (dataF1.referencePointId == referenceGrid.referencePointId(referenceIdx)) & ...
+                                   (dataF1.campaignId == referenceGrid.campaignId(referenceIdx)));
+                    dataF2 = dataF1(bool,:);
 
-                    % Coordinates & reference block
-                    coords = unique(dataF2.coordinates_m, 'rows', 'stable');
-                    if isempty(coords), coords = [NaN NaN NaN]; end
+                    % Coordinates [x y z ]
+                    coords     = unique(dataF2.coordinates_m, 'rows', 'stable');
+                    campaignId = unique(dataF2.campaignId);
+                    if isempty(coords), coords = [NaN NaN NaN campaignId]; end
+                    referenceMatrix(referenceIdx,:)       = [coords(1,1:3) campaignId];
 
-                    % reference: [x y z ]
-                    referenceMatrix(r,:) = [coords(1,1:3) ];
-
-                    % ---- group by anchor inside dataF2 ----
-                    if twoColAnchor
-                        anchorKeyData = uint64(dataF2.anchorId(:,1))*uint64(1e6) + uint64(dataF2.anchorId(:,2));
-                    else
-                        anchorKeyData = dataF2.anchorId(:,1);
-                    end
-                    [G, key] = findgroups(anchorKeyData);
-         
-
-                    % map present anchors to positions in reference list
-                    [isPresent, posInRef] = ismember(key, anchorKeyRef);
-                    presentGroups = find(isPresent).'; % iterate only those we care about
-
+                    % ======================================================
                     % Loop 3 - Anchors
-                    for g = presentGroups
-
-                        % --- inside: for g = presentGroups
-                        aIdx   = posInRef(g);
-                        rows_g = (G == g);
-                        vals = dataF2.rss_dBm(rows_g);
+                    for anchorIdx = 1:1:nAnchors
                     
-                        % SAFELY fetch channel column only if it exists
-                        hasChannel = ismember('bleFrequencyChannelId', dataF2.Properties.VariableNames);
-                        if hasChannel
-                            ch = dataF2.bleFrequencyChannelId(rows_g);
+                        if (flags.separateFrequencies)
+                            bool = boolean((dataF2.anchorId == anchorCombinations.anchorId(anchorIdx)) & ...
+                                   (dataF2.bleFrequencyChannelId == anchorCombinations.bleFrequencyChannelId(anchorIdx)));
                         else
-                            % supply NaNs when channel information is absent
-                            ch = NaN(sum(rows_g),1,'like',vals);
+                            bool = boolean(dataF2.anchorId == anchorCombinations.anchorId(anchorIdx));
                         end
-
-                        if (flags.extraFeatureMode)
-                            vals = dataF2.(flags.extraFeature); 
-                            vals = vals(rows_g);
-                        end
+                        dataF3 = dataF2(bool,:);
                     
-                        % Measurement process
-                        for f = 1:nProcessingTechniques
-                            if (~isempty(vals))
-                                featureMatrix(r,aIdx,f,1) = measurementDataProcessing(vals, measurementProcessingTechniqueId(f), measurementProcessingTechniqueParameters(f,:), ch);
-                            else
-                                featureMatrix(r,aIdx,f,1) = nan;
-                            end
+                        if (~isempty(dataF3.rss_dBm))
+                            featureMatrix(referenceIdx,anchorIdx) = mean(dataF3.rss_dBm);
+                        else
+                            featureMatrix(referenceIdx,anchorIdx) = nan;
                         end
 
                     end % Anchords
                 end % Fingerprints
-                % Missing or default values handle
 
-                if (any(isnan(featureMatrix(:,:,:,1)), 'all'))
+                % Missing or default values handle
+                if (any(isnan(featureMatrix), 'all'))
                     for missingValueProcessingTechniqueIdx = 1:1:nMissingValuesTechniques                    
-                        featureMatrix(:,:,:,missingValueProcessingTechniqueIdx) = applyMissingDataProcessingTechnique(featureMatrix(:,:,:,1),db,missingValueProcessingTechnique(missingValueProcessingTechniqueIdx,:));
+                        featureMatrix(:,:) = min(db.data.rss_dBm);
                     end
                 end
 
-
                 % ---------- Store --------------------------------------------------------------
-                tIdx = targetIdx;
-                matrixDB.target(tIdx).targetIdx = tIdx;
-                matrixDB.target(tIdx).dbType(splitType).featureMatrix   = featureMatrix;
-                matrixDB.target(tIdx).dbType(splitType).referenceMatrix = referenceMatrix;
-                if flags.getExperimentalDistributions
-                    matrixDB.target(tIdx).dbType(splitType).histogramMatrix = histogramMatrix;
-                    matrixDB.histogramEdges = flags.histogramEdges;
-                end
-
-                summaryTable = [summaryTable; targetId splitType height(dataF1) nAnchors nFingerprints];
+                matrixDB.target(targetId).targetIdx = targetId;
+                matrixDB.target(targetId).dbType(splitType).featureMatrix   = featureMatrix;
+                matrixDB.target(targetId).dbType(splitType).referenceMatrix = referenceMatrix;
+                summaryTable = [summaryTable; targetId splitType height(dataF1) nAnchors nReference];
 
             else
-                tIdx = targetIdx;
-                matrixDB.target(tIdx).targetIdx = tIdx;
-                matrixDB.target(tIdx).dbType(splitType).featureMatrix   = [];
-                matrixDB.target(tIdx).dbType(splitType).referenceMatrix = [NaN NaN NaN];
+
+                % No data case
+                matrixDB.target(targetId).targetIdx = targetId;
+                matrixDB.target(targetId).dbType(splitType).featureMatrix   = [];
+                matrixDB.target(targetId).dbType(splitType).referenceMatrix = [NaN NaN NaN];
                 summaryTable = [summaryTable; targetId splitType 0 nAnchors 0];
             end
-            
-            if (flags.separateFrequencies)
-                matrixDB.target(tIdx).dbType(splitType).featureMatrix = reshape(permute(cat(3, featureMatrix(:,:,1),  featureMatrix(:,:,2), ...
-                 featureMatrix(:,:,3)), [1 3 2]), size(featureMatrix(:,:,1),1), []);
-            end
+       end
 
-        end
+        % ======================================================
+        % END NESTED LOOPS
+        % ======================================================
 
         matrixDB.summaryTable = summaryTable;
-
-        % -------- Simplified structure (optional) ----------------------------------
-        if flags.applySimpleStructure
-            newMatrixDb = struct;
-            splitTrain = 1;  % keep your original convention
-            splitTest  = 3;
-            for tIdx = 1:numel(db.metadata.targetIds)
-                newMatrixDb.target(tIdx).inputTraining  = safeGet(matrixDB, tIdx, splitTrain, 'featureMatrix', 1:size(featureMatrix,2));
-                newMatrixDb.target(tIdx).inputTest      = safeGet(matrixDB, tIdx, splitTest,  'featureMatrix', 1:size(featureMatrix,2));
-                newMatrixDb.target(tIdx).outputTraining = safeGet(matrixDB, tIdx, splitTrain, 'referenceMatrix', 1:3);
-                newMatrixDb.target(tIdx).outputTest     = safeGet(matrixDB, tIdx, splitTest,  'referenceMatrix', 1:3);
-            end
-            newMatrixDb.summaryTable = summaryTable;
-            matrixDB = newMatrixDb;
-        end
      
     catch ME
-        % Keep your hook; consider rethrow(ME) for debugging
-        showErrorMessage(ME);
+        disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
     end
 end
 
 % ===================================================================================================
 % Auxiliar functions
 % ===================================================================================================
-function v = getFirstOrNaN(T, name, row)
+function v = getFirstOrNaN(T, name, targetSplitIdx)
     if ismember(name, T.Properties.VariableNames)
-        v = T.(name)(row);
+        v = T.(name)(targetSplitIdx);
     else
         v = NaN;
     end

@@ -232,8 +232,8 @@ try
         bestErrorDistribution = struct;
     end
 
-catch ERROR
-    showErrorMessage(ERROR)
+catch ME
+    disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
 end
 
 end % function

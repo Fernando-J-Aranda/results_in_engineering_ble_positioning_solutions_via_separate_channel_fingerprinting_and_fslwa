@@ -316,13 +316,8 @@ function [allResults, bestResult, bestModel, bestParameters, bestErrorDistributi
         resultsStructure.bestModels = struct('xModel', bestX, 'yModel', bestY, 'zModel', bestZ);
         resultsStructure.finalComputationalTimes_s = computationalTimes;
 
-    catch ERROR
-        if exist('showErrorMessage', 'file') == 2
-            showErrorMessage(ERROR);
-        else
-            warning('%s', getReport(ERROR, 'extended', 'hyperlinks', 'off'));
-        end
-        rethrow(ERROR);
+    catch ME
+         disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
     end
 end
 

@@ -106,7 +106,7 @@ Some parts of the code are parallelized using MATLAB `parfor` loops. Before runn
 ```matlab
 parpool
 ```
-
+            
 The execution time may depend on the number of available workers and the hardware configuration. The possibily of executing the scripts withoput parallelization will be added in future updates.
 
 ## Main Scripts
@@ -140,23 +140,17 @@ TODO
 
 ## License
 
-TODO: specify the license of this repository.
+The MATLAB code in this repository is released under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-For example:
+Please note that the external database required to reproduce the results is distributed separately through Zenodo and may be subject to its own license.
 
-```text
-This project is released under the MIT License.
-```
-
-or
-
-```text
-This project is released for academic and research purposes only.
-```
+If you use this repository or the associated database in your research, please cite the corresponding article and dataset.
 
 ## Contact
 
+For questions about the code, data processing workflow, or reproducibility of the results, please contact:
+
 Fernando J. Aranda
-Universidad de Extremadura
 Grupo de Investigación en Sistemas Sensoriales (GISS)
+Universidad de Extremadura
 Email: [fer@unex.es](mailto:fer@unex.es)

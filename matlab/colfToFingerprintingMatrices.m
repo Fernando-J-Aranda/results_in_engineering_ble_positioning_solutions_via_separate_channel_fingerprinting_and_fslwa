@@ -115,6 +115,14 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
                             bool = boolean(dataF2.anchorId == anchorCombinations.anchorId(anchorIdx));
                         end
                         dataF3 = dataF2(bool,:);
+
+                        % Only used in the measurement time evolution
+                        % analysis
+                        if (isfield(flags,"nSamplesForTesting"))
+                            [~, idx] = sort(dataF3.timestamp_ms, 'ascend');    % T.MyVar is the variable to sort by
+                            dataF3 = dataF3(idx, :);    
+                            dataF3(1:1:nSamplesForTesting,:);
+                        end
                     
                         if (~isempty(dataF3.rss_dBm))
                             featureMatrix(referenceIdx,anchorIdx) = mean(dataF3.rss_dBm);

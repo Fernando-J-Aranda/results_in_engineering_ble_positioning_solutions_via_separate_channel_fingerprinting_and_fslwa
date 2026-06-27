@@ -155,19 +155,55 @@ function heatmaps = plotRSSHeatmapsGrid(plotName,RSS, coords, gridStep, interpMe
         % Plot heatmap
         % -------------------------------
         fig = figure('PaperUnits','centimeters','PaperSize',[40,30],'PaperPosition',[0 0 40 30],'visible','off'); 
-        imagesc(xCenters, yCenters, Zfinal);
-        set(gca, 'YDir', 'normal');
-        axis equal tight;
-        colorbar;
-        colormap turbo;
+       ax = axes(fig);
+       plotUtils = getPlotUtils()
+       rssLimits = [-70 -30];
 
-        xlabel('x');
-        ylabel('y');
-        title(sprintf('RSS Heatmap - Transmitter %d', tx));
+        imagesc(ax, xCenters, yCenters, Zfinal);
+        set(ax, 'YDir', 'normal');
+        
+        axis(ax, 'equal', 'tight');
+        colormap(ax, turbo);
+        clim(ax, rssLimits);   % For older MATLAB versions, use caxis(ax,rssLimits)
 
-        hold on;
-        scatter(x(valid), y(valid), 25, rssValid, 'filled','MarkerEdgeColor', 'k');
-        hold off;
+        % Axes formatting
+        set(ax, ...
+            'FontName', 'Times New Roman', ...
+            'FontSize', plotUtils.tickSize, ...
+            'LineWidth', 0.75);
+        
+        xlabel(ax, 'x (m)', ...
+            'FontSize', plotUtils.labelSize, ...
+            'FontName', 'Times New Roman', ...
+            'Interpreter', 'none');
+        
+        ylabel(ax, 'y (m)', ...
+            'FontSize', plotUtils.labelSize, ...
+            'FontName', 'Times New Roman', ...
+            'Interpreter', 'none');
+        
+        title(ax, sprintf('RSS Heatmap - Transmitter %d', tx), ...
+            'FontSize', plotUtils.titleSize, ...
+            'FontName', 'Times New Roman', ...
+            'Interpreter', 'none');
+        
+        % Colorbar formatting
+        cb = colorbar(ax);
+        cb.FontName = 'Times New Roman';
+        cb.FontSize = plotUtils.tickSize;
+        cb.Label.String = 'RSS (dBm)';
+        cb.Label.FontName = 'Times New Roman';
+        cb.Label.FontSize = plotUtils.labelSize;
+        cb.Label.Interpreter = 'none';
+        
+        hold(ax, 'on');
+        scatter(ax, x(valid), y(valid), 25, rssValid, ...
+            'filled', ...
+            'MarkerEdgeColor', 'k');
+        hold(ax, 'off');
+        
+        % Re-apply common color limits after scatter
+        clim(ax, rssLimits);
 
         print(fig,strcat("results/Heatmaps/",strcat(plotName,"_","Antenna_",num2str(tx)),'.pdf'),'-dpdf');
 

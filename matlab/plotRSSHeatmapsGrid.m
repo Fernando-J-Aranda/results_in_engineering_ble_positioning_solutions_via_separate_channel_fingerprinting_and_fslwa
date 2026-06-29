@@ -1,4 +1,4 @@
-function heatmaps = plotRSSHeatmapsGrid(plotName,RSS, coords, gridStep, interpMethod)
+function heatmaps = plotRSSHeatmapsGrid(plotName,RSS, coords, gridStep, interpMethod,label)
 % plotRSSHeatmapsGrid
 %
 % Creates one RSS heatmap per transmitter.
@@ -84,6 +84,9 @@ function heatmaps = plotRSSHeatmapsGrid(plotName,RSS, coords, gridStep, interpMe
     xBinAll = discretize(x, xEdges);
     yBinAll = discretize(y, yEdges);
 
+    channelLabels = ["Ch 37","Ch 38","Ch 39","Ch 37","Ch 38","Ch 39","Ch 37","Ch 38","Ch 39","Ch 37","Ch 38","Ch 39"];
+    group = [1 1 1 2 2 2 3 3 3 4 4 4];
+
     for tx = 1:numTx
 
         rssTx = RSS(:, tx);
@@ -151,61 +154,112 @@ function heatmaps = plotRSSHeatmapsGrid(plotName,RSS, coords, gridStep, interpMe
 
         heatmaps.Z{tx} = Zfinal;
 
+        %-------------------------------
+        % Plot heatmap - larger map, smaller text, no dots
         % -------------------------------
-        % Plot heatmap
-        % -------------------------------
-        fig = figure('PaperUnits','centimeters','PaperSize',[40,30],'PaperPosition',[0 0 40 30],'visible','off'); 
-       ax = axes(fig);
-       plotUtils = getPlotUtils()
-       rssLimits = [-70 -30];
-
+        
+        % Smaller fonts
+        tickSize  = 8;
+        labelSize = 10;
+        titleSize = 10;
+        
+        rssLimits = [-70 -30];
+        
+        % Slightly wider than high
+        figWidth  = 10.0;   % cm
+        figHeight = 7.0;    % cm
+        
+        fig = figure( ...
+            'Units','centimeters', ...
+            'Position',[2 2 figWidth figHeight], ...
+            'PaperUnits','centimeters', ...
+            'PaperSize',[figWidth figHeight], ...
+            'PaperPosition',[0 0 figWidth figHeight], ...
+            'Color','w', ...
+            'Visible','off');
+        
+        ax = axes(fig);
+        
         imagesc(ax, xCenters, yCenters, Zfinal);
         set(ax, 'YDir', 'normal');
         
-        axis(ax, 'equal', 'tight');
+        % Do not use axis equal if you want a wider figure
+        axis(ax, 'tight');
+        
+        % Make the heatmap box slightly wider than high
+        pbaspect(ax, [1.25 1 1]);
+        
         colormap(ax, turbo);
-        clim(ax, rssLimits);   % For older MATLAB versions, use caxis(ax,rssLimits)
-
+        clim(ax, rssLimits);     % Use caxis(ax,rssLimits) for older MATLAB versions
+        
         % Axes formatting
         set(ax, ...
             'FontName', 'Times New Roman', ...
-            'FontSize', plotUtils.tickSize, ...
-            'LineWidth', 0.75);
+            'FontSize', tickSize, ...
+            'LineWidth', 0.5, ...
+            'Box', 'on');
         
         xlabel(ax, 'x (m)', ...
-            'FontSize', plotUtils.labelSize, ...
+            'FontSize', labelSize, ...
             'FontName', 'Times New Roman', ...
             'Interpreter', 'none');
         
         ylabel(ax, 'y (m)', ...
-            'FontSize', plotUtils.labelSize, ...
+            'FontSize', labelSize, ...
             'FontName', 'Times New Roman', ...
             'Interpreter', 'none');
         
-        title(ax, sprintf('RSS Heatmap - Transmitter %d', tx), ...
-            'FontSize', plotUtils.titleSize, ...
+        labelChar = char(string(label));
+        txValue = string(group(tx));
+        titleText = sprintf('%s %s - %s', labelChar, txValue, channelLabels(tx(1)));
+        
+        title(ax, titleText, ...
+            'FontSize', titleSize, ...
             'FontName', 'Times New Roman', ...
             'Interpreter', 'none');
         
         % Colorbar formatting
         cb = colorbar(ax);
         cb.FontName = 'Times New Roman';
-        cb.FontSize = plotUtils.tickSize;
+        cb.FontSize = tickSize;
         cb.Label.String = 'RSS (dBm)';
         cb.Label.FontName = 'Times New Roman';
-        cb.Label.FontSize = plotUtils.labelSize;
+        cb.Label.FontSize = labelSize;
         cb.Label.Interpreter = 'none';
         
-        hold(ax, 'on');
-        scatter(ax, x(valid), y(valid), 25, rssValid, ...
-            'filled', ...
-            'MarkerEdgeColor', 'k');
-        hold(ax, 'off');
+        % IMPORTANT:
+        % Do not overlay the measurement points.
+        % The following scatter block has been removed:
+        %
+        % hold(ax, 'on');
+        % scatter(ax, x(valid), y(valid), 25, rssValid, ...
+        %     'filled', ...
+        %     'MarkerEdgeColor', 'k');
+        % hold(ax, 'off');
         
-        % Re-apply common color limits after scatter
+        % Make the heatmap occupy more space inside the PDF
+        ax.Position = [0.10 0.14 0.73 0.75];
+        cb.Position = [0.86 0.14 0.030 0.75];
+        
+        % Re-apply common color limits
         clim(ax, rssLimits);
-
-        print(fig,strcat("results/Heatmaps/",strcat(plotName,"_","Antenna_",num2str(tx)),'.pdf'),'-dpdf');
-
-    end
+        
+        % Output folder
+        outputFolder = fullfile('results', 'Heatmaps');
+        if ~exist(outputFolder, 'dir')
+            mkdir(outputFolder);
+        end
+        
+        titleText = strrep(titleText," ","_");
+        titleText = strrep(titleText,"-","_");
+        outputFile = fullfile( ...
+            outputFolder, ...
+            sprintf('%s.pdf', titleText));
+        
+        exportgraphics(fig, outputFile, ...
+            'ContentType', 'vector', ...
+            'BackgroundColor', 'white');
+        
+        close(fig);
+            end
 end

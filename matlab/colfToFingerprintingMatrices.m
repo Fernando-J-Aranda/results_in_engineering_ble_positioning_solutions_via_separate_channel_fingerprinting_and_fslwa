@@ -121,7 +121,7 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
                         if (isfield(flags,"nSamplesForTesting"))
                             [~, idx] = sort(dataF3.timestamp_ms, 'ascend');    % T.MyVar is the variable to sort by
                             dataF3 = dataF3(idx, :);    
-                            dataF3(1:1:nSamplesForTesting,:);
+                            dataF3 = dataF3(1:1:flags.nSamplesForTesting,:);
                         end
                     
                         if (~isempty(dataF3.rss_dBm))

@@ -1,4 +1,4 @@
-function heatmaps = plotRSSHeatmapsGrid(plotName,RSS, coords, gridStep, interpMethod,label)
+function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,label)
 % plotRSSHeatmapsGrid
 %
 % Creates one RSS heatmap per transmitter.
@@ -193,49 +193,36 @@ function heatmaps = plotRSSHeatmapsGrid(plotName,RSS, coords, gridStep, interpMe
         clim(ax, rssLimits);     % Use caxis(ax,rssLimits) for older MATLAB versions
         
         % Axes formatting
-        set(ax, ...
-            'FontName', 'Times New Roman', ...
-            'FontSize', tickSize, ...
-            'LineWidth', 0.5, ...
-            'Box', 'on');
+        set(ax, 'FontName', 'Times New Roman', 'FontSize', tickSize, 'LineWidth', 0.5,'Box', 'on');
+        xlabel(ax, 'x (m)',  'FontSize', labelSize,  'FontName', 'Times New Roman',  'Interpreter', 'none');
+        ylabel(ax, 'y (m)', 'FontSize', labelSize, 'FontName', 'Times New Roman', 'Interpreter', 'none');
         
-        xlabel(ax, 'x (m)', ...
-            'FontSize', labelSize, ...
-            'FontName', 'Times New Roman', ...
-            'Interpreter', 'none');
+        if (contains(label,"FSLWA"))
+
+            txValue = string(group(tx));
+            if (group(tx)<3)
+                labelChar = char(strcat(label,"1"));
+            else
+                labelChar = char(strcat(label,"2"));
+            end
+            titleText = sprintf('Port %s - %s - %s', txValue, labelChar, channelLabels(tx(1)));
+
+        else
+            labelChar = char(string(label));
+            txValue = string(group(tx));
+            titleText = sprintf('%s %s - %s', labelChar, txValue, channelLabels(tx(1))); 
+        end
         
-        ylabel(ax, 'y (m)', ...
-            'FontSize', labelSize, ...
-            'FontName', 'Times New Roman', ...
-            'Interpreter', 'none');
-        
-        labelChar = char(string(label));
-        txValue = string(group(tx));
-        titleText = sprintf('%s %s - %s', labelChar, txValue, channelLabels(tx(1)));
-        
-        title(ax, titleText, ...
-            'FontSize', titleSize, ...
-            'FontName', 'Times New Roman', ...
-            'Interpreter', 'none');
+        title(ax, titleText, 'FontSize', titleSize, 'FontName', 'Times New Roman', 'Interpreter', 'none');
         
         % Colorbar formatting
-        cb = colorbar(ax);
-        cb.FontName = 'Times New Roman';
-        cb.FontSize = tickSize;
-        cb.Label.String = 'RSS (dBm)';
-        cb.Label.FontName = 'Times New Roman';
-        cb.Label.FontSize = labelSize;
+        cb                   = colorbar(ax);
+        cb.FontName          = 'Times New Roman';
+        cb.FontSize          = tickSize;
+        cb.Label.String      = 'RSS (dBm)';
+        cb.Label.FontName    = 'Times New Roman';
+        cb.Label.FontSize    = labelSize;
         cb.Label.Interpreter = 'none';
-        
-        % IMPORTANT:
-        % Do not overlay the measurement points.
-        % The following scatter block has been removed:
-        %
-        % hold(ax, 'on');
-        % scatter(ax, x(valid), y(valid), 25, rssValid, ...
-        %     'filled', ...
-        %     'MarkerEdgeColor', 'k');
-        % hold(ax, 'off');
         
         % Make the heatmap occupy more space inside the PDF
         ax.Position = [0.10 0.14 0.73 0.75];
@@ -259,6 +246,7 @@ function heatmaps = plotRSSHeatmapsGrid(plotName,RSS, coords, gridStep, interpMe
         exportgraphics(fig, outputFile, ...
             'ContentType', 'vector', ...
             'BackgroundColor', 'white');
+         % savefig(fig,fullfile(outputFolder, 'measurementTime.fig'));
         
         close(fig);
             end

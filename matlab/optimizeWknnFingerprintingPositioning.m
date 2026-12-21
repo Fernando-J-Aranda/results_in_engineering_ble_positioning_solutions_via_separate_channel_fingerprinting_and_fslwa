@@ -1,47 +1,90 @@
-function [allResults, bestResult, bestModel, bestParameters, bestErrorDistribution] = optimizeWknnFingerprintingPositioning(inputTraining, inputTest, outputTraining, outputTest, optimizationOptions)
-% OPTIMIZEWKNNFINGERPRINTINGPOSITIONING
-% Tune Weighted k-NN hyperparameters for RSS fingerprinting positioning
-% using exhaustive grid search and k-fold cross-validation over the
-% training data only.
+function [allResults, bestResult, bestModel, bestParameters, bestErrorDistribution, timing] = ...
+        optimizeWknnFingerprintingPositioning(inputTraining, inputTest, ...
+        outputTraining, outputTest, optimizationOptions)
+%OPTIMIZEWKNNFINGERPRINTINGPOSITIONING Optimize WKNN fingerprinting positioning.
 %
-% New/updated optimizationOptions fields:
-%   .kFolds                    Number of cross-validation folds.
-%                              Default: 5.
-%   .completeSearch            If true, use complete hyperparameter ranges.
-%   .measureComputationalTime  If true, computational time is measured only
-%                              for the final selected model on the test set.
+%   [allResults, bestResult, bestModel, bestParameters, bestErrorDistribution, timing] = ...
+%       optimizeWknnFingerprintingPositioning(inputTraining, inputTest, ...
+%       outputTraining, outputTest, optimizationOptions)
 %
-% Important:
-%   - allResults contains cross-validation performance over the training set.
-%   - bestParameters are selected from cross-validation.
-%   - bestResult and bestErrorDistribution are computed once on the test set.
-%   - Computational time is not measured during cross-validation.
+%   Select the neighbor count, distance metric, and weighting function using
+%   exhaustive grid search and k-fold cross-validation on the training data.
+%   Evaluate the selected configuration on the independent test data afterward.
+%
+%   Inputs
+%   ------
+%   inputTraining  : Ntrain-by-D predictor matrix.
+%   inputTest      : Ntest-by-D predictor matrix.
+%   outputTraining : Ntrain-by-P coordinate matrix, in meters.
+%   outputTest     : Ntest-by-P coordinate matrix, in meters.
+%   optimizationOptions : Optional structure with the following fields:
+%       completeSearch                    [false] Use the complete search ranges.
+%       kFolds                            [5]     Cross-validation fold count.
+%       kFold                                    Legacy alias for kFolds.
+%       randomSeed                               Optional fold-generation seed.
+%       measureHyperparameterSelectionTime [false]
+%       measureFinalTrainingTime           [false]
+%       measureTestTime                    [false]
+%       measureComputationalTime                  Legacy fallback for measureTestTime.
+%   An explicit measureTestTime value takes precedence over the legacy option.
+%   The fold count is limited to the number of training samples. Neighbor
+%   counts exceeding the size of the smallest training fold are excluded.
+%
+%   Outputs
+%   -------
+%   allResults : Cross-validation table with columns k, metricId, WeightFunc,
+%       Pct50_m, Pct90_m, Pct99_m, Mean_m, and Std_m. Error summaries are
+%       averaged across folds, with each fold given equal weight.
+%   bestResult : One-row test-results table containing the five error metrics,
+%       legacy mean_time/std_time in milliseconds per query, and the timing
+%       fields HyperparameterSelectionTime_s, FinalTrainingTime_s, MeanTime_s,
+%       and StdTime_s in seconds.
+%   bestModel : Function handle accepting query predictors and returning
+%       coordinate estimates using all training fingerprints.
+%   bestParameters : One-row table containing k, metricId, and WeightFunc.
+%   bestErrorDistribution : Output of computePositioningError on the test set.
+%   timing : Structure containing HyperparameterSelectionTime_s,
+%       FinalTrainingTime_s, TestSampleTimes_s, MeanTime_s, StdTime_s, and
+%       FinalTrainingTimeStatus. TestSampleTimes_s is an Ntest-by-1 vector
+%       aligned with the inputTest rows. Disabled timing values are NaN.
+%
+%   Timing stages
+%   -------------
+%   HyperparameterSelectionTime_s uses timeit to repeat the complete fold
+%   generation, grid construction, cross-validation, and best-parameter
+%   selection. It excludes test evaluation and contains no nested timeit call.
+%   Benchmark repetitions do not replace the originally selected parameters.
+%   FinalTrainingTime_s is exactly zero when requested: WKNN is a lazy model
+%   with no fitted training stage. No setup or no-op benchmark is substituted.
+%   TestSampleTimes_s contains one timeit median per test sample, in seconds.
+%   MeanTime_s and StdTime_s summarize this distribution across samples,
+%   rather than the individual repetitions made internally by timeit.
+%   Normal selection and prediction still run when their timing is disabled.
+%
+%   Dependencies
+%   ------------
+%   Requires Parallel Computing Toolbox and the external functions
+%   createKFoldGroups, wknnFingerprintingPositioning, computePositioningError,
+%   showErrorMessage, normalizeOptimizerTimingOptions, benchmarkOptimizerStage,
+%   and evaluateOptimizerTestSamples. Constants are local to this file.
+%   computePositioningError must return the five metrics in allResults order.
+%
+%   Author: Fernando J. Aranda
+%   Universidad de Extremadura
+%   Grupo de Investigación en Sistemas Sensoriales (GISS)
+%   Last check: 22\06\2026
 
     try
-        
-        % ====================================================================
-        % Initialization and default options
-        % ====================================================================
-        %{
-            Default options:
-            completeSearch = false
-            measureComputationalTime = false
-            kFolds = 5;
-            
-        %}
-        
-
-        % All default options
+        %% Options and input checks
+        % ==========================================================================================
         if nargin < 5 || isempty(optimizationOptions)
             optimizationOptions = struct();
         end
+        timingFlags = normalizeOptimizerTimingOptions(optimizationOptions);
 
-        if ~isfield(optimizationOptions, 'completeSearch') || isempty(optimizationOptions.completeSearch)
+        if ~isfield(optimizationOptions, 'completeSearch') || ...
+                isempty(optimizationOptions.completeSearch)
             optimizationOptions.completeSearch = false;
-        end
-
-        if ~isfield(optimizationOptions, 'measureComputationalTime') || isempty(optimizationOptions.measureComputationalTime)
-            optimizationOptions.measureComputationalTime = false;
         end
 
         if isfield(optimizationOptions, 'kFolds') && ~isempty(optimizationOptions.kFolds)
@@ -52,184 +95,68 @@ function [allResults, bestResult, bestModel, bestParameters, bestErrorDistributi
             kFolds = 5;
         end
 
-        validateattributes(kFolds, {'numeric'}, {'scalar', 'integer', '>=', 2}, mfilename, 'optimizationOptions.kFolds');
+        validateattributes(kFolds, {'numeric'}, {'scalar', 'integer', '>=', 2}, ...
+            mfilename, 'optimizationOptions.kFolds');
         nTrainingFingerprints = size(inputTraining, 1);
+        optimizationOptions.kFolds = min(kFolds, nTrainingFingerprints);
 
-        % If the requested number of folds is larger than the number of
-        % training samples, use leave-one-out style CV.
-        kFolds = min(kFolds, nTrainingFingerprints);
-        optimizationOptions.kFolds = kFolds;
-
-       
         if size(outputTraining, 1) ~= nTrainingFingerprints
             error('inputTraining and outputTraining must have the same number of rows.');
         end
-
         if size(inputTest, 1) ~= size(outputTest, 1)
             error('inputTest and outputTest must have the same number of rows.');
         end
-
         if nTrainingFingerprints < 2
             error('At least two training samples are required for k-fold cross-validation.');
         end
 
-       
-        % Create k-fold groups from the training data only
-        % Optional reproducibility: if optimizationOptions.randomSeed exists,
-        % use it only for creating the folds and then restore the RNG state.
-        if isfield(optimizationOptions, 'randomSeed') && ~isempty(optimizationOptions.randomSeed)
-            oldRngState = rng;
-            cleanupObj = onCleanup(@() rng(oldRngState)); 
-            rng(optimizationOptions.randomSeed);
-        end
-        foldId = createKFoldGroups(nTrainingFingerprints, kFolds);
+        %% Hyperparameter selection and optional benchmark
+        % ==========================================================================================
+        selected = selectWknnHyperparameters(inputTraining, outputTraining, optimizationOptions);
+        allResults = selected.allResults;
+        bestParameters = selected.bestParameters;
 
+        timing = struct( ...
+            'HyperparameterSelectionTime_s', NaN, ...
+            'FinalTrainingTime_s', NaN, ...
+            'TestSampleTimes_s', nan(size(inputTest, 1), 1), ...
+            'MeanTime_s', NaN, ...
+            'StdTime_s', NaN, ...
+            'FinalTrainingTimeStatus', "not measured");
 
-        % Define hyperparameter grid
-        hyperparamters = getWknnHyperparameters();
-        if optimizationOptions.completeSearch
-            kValues               = hyperparamters.k.completeRange;
-            metricIdList          = hyperparamters.metricFunction.completeRange;
-            weightFunctionsIdList = hyperparamters.weightFunction.completeRange;
-        else
-            kValues               = hyperparamters.k.reducedRange;
-            metricIdList          = hyperparamters.metricFunction.reducedRange;
-            weightFunctionsIdList = hyperparamters.weightFunction.reducedRange;
+        if timingFlags.measureHyperparameterSelectionTime
+            selectFcn = @() selectWknnHyperparameters( ...
+                inputTraining, outputTraining, optimizationOptions);
+            timing.HyperparameterSelectionTime_s = benchmarkOptimizerStage(selectFcn, 1);
         end
 
-        % Avoid invalid k values inside CV folds.
-        % The smallest training fold occurs when the largest validation fold
-        % is removed.
-        foldSizes = accumarray(foldId, 1, [kFolds, 1]);
-        minFoldTrainingSamples = nTrainingFingerprints - max(foldSizes);
+        %% Lazy model: retain the training fingerprints without parameter fitting
+        % ==========================================================================================
+        bestModel = createFinalWknnModel(inputTraining, outputTraining, ...
+            selected.bestK, selected.bestMetricIdx, selected.bestWeightFunctionIdx);
 
-        kValues = kValues(kValues <= minFoldTrainingSamples);
-
-        if isempty(kValues)
-            error('No valid k values remain after applying the k-fold split. Reduce kFolds or reduce the k search range.');
+        if timingFlags.measureFinalTrainingTime
+            timing.FinalTrainingTime_s = 0;
+            timing.FinalTrainingTimeStatus = "not applicable: WKNN has no fitted training stage";
         end
 
-        % Create flattened list of all hyperparameter triplets
-        [kGrid, metricGrid, weightGrid] = ndgrid(kValues, metricIdList, weightFunctionsIdList);
-        kVec      = kGrid(:);
-        metricVec = metricGrid(:);
-        weightVec = weightGrid(:);
-        nComb     = numel(kVec);
-
-        % Table schema
-        allResultFields = hyperparamters.allResultsTableField;
-        if isstring(allResultFields)
-            allResultFields = cellstr(allResultFields);
-        end
-
-        nHyperparameterColumns = 3;
-        nSummaryColumns        = numel(allResultFields) - nHyperparameterColumns ;
-
-        if nSummaryColumns <= 0
-            error('Invalid allResults table schema in hyperparamters.allResultsTableField.');
-        end
-
-        resultFields = allResultFields(nHyperparameterColumns + 1:end);
-
-        % Broadcast training data and fold labels to workers
-        ITConst   = parallel.pool.Constant(inputTraining);
-        OTConst   = parallel.pool.Constant(outputTraining);
-        foldConst = parallel.pool.Constant(foldId);
-        rows = cell(nComb, 1);
-
-        % ====================================================================
-        % MAIN LOOP: cross-validation over training data only
-        % ====================================================================
-        parfor idx = 1:nComb
-
-            inputTraining_i  = ITConst.Value;
-            outputTraining_i = OTConst.Value;
-            foldId_i         = foldConst.Value;
-
-            k                 = kVec(idx);
-            metricIdx         = metricVec(idx);
-            weightFunctionIdx = weightVec(idx);
-
-            foldSummaries = nan(kFolds, nSummaryColumns);
-
-            for foldIdx = 1:kFolds
-
-                validationMask = (foldId_i == foldIdx);
-                trainingMask   = ~validationMask;
-
-                inputFoldTraining  = inputTraining_i(trainingMask, :);
-                outputFoldTraining = outputTraining_i(trainingMask, :);
-
-                inputValidation    = inputTraining_i(validationMask, :);
-                outputValidation   = outputTraining_i(validationMask, :);
-
-                estimations = wknnFingerprintingPositioning( ...
-                    inputValidation, ...
-                    inputFoldTraining, outputFoldTraining, ...
-                    k, metricIdx, weightFunctionIdx);
-
-                err = computePositioningError(estimations, outputValidation);
-                currentSummary = err.summary(:).';
-
-                if numel(currentSummary) ~= nSummaryColumns
-                    error('computePositioningError(...).summary has %d columns, but the results table expects %d.', ...
-                        numel(currentSummary), nSummaryColumns);
-                end
-
-                foldSummaries(foldIdx, :) = currentSummary;
-            end
-
-            % Average the validation results over the k folds.
-            cvSummary = mean(foldSummaries, 1);
-            rows{idx} = [double(k), double(metricIdx), double(weightFunctionIdx), cvSummary];
-        end
-
-        
-        % ====================================================================
-        % Get best hyperparamters and final model
-        % ====================================================================
-        allResultsMat = cell2mat(rows);
-        allResults = array2table(allResultsMat, 'VariableNames', allResultFields);
-
-        % Select best hyperparameters from CV results
-        meanErrors = allResults.Mean_m;
-        validBestCandidates = find(~isnan(meanErrors));
-
-        if isempty(validBestCandidates)
-            error('No valid CV result was found. All Mean_m values are NaN.');
-        end
-
-        [~, localMinIdx] = min(meanErrors(validBestCandidates));
-        minIdx = validBestCandidates(localMinIdx);
-
-        bestParameters = allResults(minIdx, 1:nHyperparameterColumns);
-
-        % Use numeric values directly from the matrix to avoid depending on
-        % exact table variable names such as k, metricId, WeightFunc, etc.
-        bestK                 = allResultsMat(minIdx, 1);
-        bestMetricIdx         = allResultsMat(minIdx, 2);
-        bestWeightFunctionIdx = allResultsMat(minIdx, 3);
-
-        % Final model using the full training set
-        bestModel = @(inputQuery) wknnFingerprintingPositioning( ...
-            inputQuery, ...
-            inputTraining, outputTraining, ...
-            bestK, bestMetricIdx, bestWeightFunctionIdx);
-
-        % Final evaluation on the test set only
-        [testEstimations, computationalTimes] = evaluateFinalWknnModel( ...
-            inputTest, ...
-            inputTraining, outputTraining, ...
-            bestK, bestMetricIdx, bestWeightFunctionIdx, ...
-            optimizationOptions.measureComputationalTime);
+        %% Independent test evaluation and per-sample timing
+        % ==========================================================================================
+        [testEstimations, timing.TestSampleTimes_s] = evaluateOptimizerTestSamples( ...
+            bestModel, inputTest, timingFlags.measureTestTime);
+        timing.MeanTime_s = mean(timing.TestSampleTimes_s);
+        timing.StdTime_s = std(timing.TestSampleTimes_s);
 
         bestErrorDistribution = computePositioningError(testEstimations, outputTest);
-
         testSummary = bestErrorDistribution.summary(:).';
 
         bestResult = array2table( ...
-            [testSummary, mean(computationalTimes), std(computationalTimes)], ...
-            'VariableNames', [resultFields,"mean_time","std_time"]);
+            [testSummary, 1000 * timing.MeanTime_s, 1000 * timing.StdTime_s], ...
+            'VariableNames', [selected.resultFields, {'mean_time', 'std_time'}]);
+        bestResult.HyperparameterSelectionTime_s = timing.HyperparameterSelectionTime_s;
+        bestResult.FinalTrainingTime_s = timing.FinalTrainingTime_s;
+        bestResult.MeanTime_s = timing.MeanTime_s;
+        bestResult.StdTime_s = timing.StdTime_s;
 
     catch ERROR
         showErrorMessage(ERROR);
@@ -237,83 +164,194 @@ function [allResults, bestResult, bestModel, bestParameters, bestErrorDistributi
     end
 end
 
-% ====================================================================
-% ====================================================================
-% Aux functions
-% ====================================================================
 
-% Local helper: balanced random k-fold assignment
-function foldId = createKFoldGroups(nSamples, kFolds)
+%% Local functions
+% ==================================================================================================
 
-    shuffledIndices = randperm(nSamples);
-    foldId = zeros(nSamples, 1);
+function selected = selectWknnHyperparameters(inputTraining, outputTraining, optimizationOptions)
+%SELECTWKNNHYPERPARAMETERS Run the full grid search on training folds only.
+%
+%   Return the original cross-validation table and the selected parameters.
+%   This helper performs no timing, final-model fitting, or test evaluation,
+%   so it can be passed directly to timeit without nesting timing calls.
+%
+%   Author: Fernando J. Aranda
+%   Universidad de Extremadura
+%   Grupo de Investigación en Sistemas Sensoriales (GISS)
+%   Last check: 22\06\2026
 
-    baseFoldSize = floor(nSamples / kFolds);
-    remainder    = mod(nSamples, kFolds);
+    nTrainingFingerprints = size(inputTraining, 1);
+    kFolds = optimizationOptions.kFolds;
 
-    startIdx = 1;
-
-    for foldIdx = 1:kFolds
-        thisFoldSize = baseFoldSize + double(foldIdx <= remainder);
-        stopIdx = startIdx + thisFoldSize - 1;
-
-        foldId(shuffledIndices(startIdx:stopIdx)) = foldIdx;
-
-        startIdx = stopIdx + 1;
+    %% Cross-validation folds and hyperparameter grid
+    % ==========================================================================================
+    % -- Optional seed; restore the caller's RNG state after selection ------------------------
+    if isfield(optimizationOptions, 'randomSeed') && ~isempty(optimizationOptions.randomSeed)
+        oldRngState = rng;
+        cleanupObj = onCleanup(@() rng(oldRngState)); %#ok<NASGU>
+        rng(optimizationOptions.randomSeed);
     end
-end
+    foldId = createKFoldGroups(nTrainingFingerprints, kFolds);
 
+    defs = getConstants();
+    if optimizationOptions.completeSearch
+        kValues = defs.k.completeRange;
+        metricIdList = defs.metricFunction.completeRange;
+        weightFunctionsIdList = defs.weightFunction.completeRange;
+    else
+        kValues = defs.k.reducedRange;
+        metricIdList = defs.metricFunction.reducedRange;
+        weightFunctionsIdList = defs.weightFunction.reducedRange;
+    end
 
-% Local helper: final test-set inference and optional timing
-function [estimations, computationalTimes] = evaluateFinalWknnModel( ...
-    inputQuery, inputTraining, outputTraining, ...
-    k, metricIdx, weightFunctionIdx, measureComputationalTime)
+    % -- Keep neighbor counts valid in every training fold -------------------------------------
+    foldSizes = accumarray(foldId, 1, [kFolds, 1]);
+    minFoldTrainingSamples = nTrainingFingerprints - max(foldSizes);
+    kValues = kValues(kValues <= minFoldTrainingSamples);
 
-    nQuery = size(inputQuery, 1);
+    if isempty(kValues)
+        error(['No valid k values remain after applying the k-fold split. ', ...
+            'Reduce kFolds or reduce the k search range.']);
+    end
 
-    if measureComputationalTime
+    [kGrid, metricGrid, weightGrid] = ndgrid(kValues, metricIdList, weightFunctionsIdList);
+    kVec = kGrid(:);
+    metricVec = metricGrid(:);
+    weightVec = weightGrid(:);
+    nComb = numel(kVec);
 
-        computationalTimes = zeros(nQuery, 1);
-        estimations = zeros(nQuery, size(outputTraining, 2));
+    % -- Cross-validation result columns -------------------------------------------------------
+    allResultFields = defs.allResultsTableField;
+    if isstring(allResultFields)
+        allResultFields = cellstr(allResultFields);
+    end
 
-        for queryIdx = 1:nQuery
+    nHyperparameterColumns = 3;
+    nSummaryColumns = numel(allResultFields) - nHyperparameterColumns;
 
-            f = @() wknnFingerprintingPositioning( ...
-                inputQuery(queryIdx, :), ...
-                inputTraining, outputTraining, ...
+    if nSummaryColumns <= 0
+        error('Invalid allResults table schema in defs.allResultsTableField.');
+    end
+
+    resultFields = allResultFields(nHyperparameterColumns + 1:end);
+
+    %% Configuration evaluation on training folds
+    % ==========================================================================================
+    ITConst = parallel.pool.Constant(inputTraining);
+    OTConst = parallel.pool.Constant(outputTraining);
+    foldConst = parallel.pool.Constant(foldId);
+    rows = cell(nComb, 1);
+
+    parfor idx = 1:nComb
+        inputTraining_i = ITConst.Value;
+        outputTraining_i = OTConst.Value;
+        foldId_i = foldConst.Value;
+
+        k = kVec(idx);
+        metricIdx = metricVec(idx);
+        weightFunctionIdx = weightVec(idx);
+
+        foldSummaries = nan(kFolds, nSummaryColumns);
+
+        for foldIdx = 1:kFolds
+            validationMask = (foldId_i == foldIdx);
+            trainingMask = ~validationMask;
+
+            inputFoldTraining = inputTraining_i(trainingMask, :);
+            outputFoldTraining = outputTraining_i(trainingMask, :);
+            inputValidation = inputTraining_i(validationMask, :);
+            outputValidation = outputTraining_i(validationMask, :);
+
+            estimations = wknnFingerprintingPositioning( ...
+                inputValidation, inputFoldTraining, outputFoldTraining, ...
                 k, metricIdx, weightFunctionIdx);
 
-            computationalTimes(queryIdx) = timeit(f) * 1000;  % ms/query
-            estimations(queryIdx, :) = f();
+            err = computePositioningError(estimations, outputValidation);
+            currentSummary = err.summary(:).';
+
+            if numel(currentSummary) ~= nSummaryColumns
+                error(['computePositioningError(...).summary has %d columns, ', ...
+                    'but the results table expects %d.'], ...
+                    numel(currentSummary), nSummaryColumns);
+            end
+
+            foldSummaries(foldIdx, :) = currentSummary;
         end
 
-    else
-
-        estimations = wknnFingerprintingPositioning( ...
-            inputQuery, ...
-            inputTraining, outputTraining, ...
-            k, metricIdx, weightFunctionIdx);
-
-        computationalTimes = nan(nQuery, 1);
+        cvSummary = mean(foldSummaries, 1);
+        rows{idx} = [double(k), double(metricIdx), double(weightFunctionIdx), cvSummary];
     end
+
+    %% Selected hyperparameters
+    % ==========================================================================================
+    allResultsMat = cell2mat(rows);
+    allResults = array2table(allResultsMat, 'VariableNames', allResultFields);
+
+    meanErrors = allResults.Mean_m;
+    validBestCandidates = find(~isnan(meanErrors));
+    if isempty(validBestCandidates)
+        error('No valid CV result was found. All Mean_m values are NaN.');
+    end
+
+    [~, localMinIdx] = min(meanErrors(validBestCandidates));
+    minIdx = validBestCandidates(localMinIdx);
+    bestParameters = allResults(minIdx, 1:nHyperparameterColumns);
+
+    bestK = allResultsMat(minIdx, 1);
+    bestMetricIdx = allResultsMat(minIdx, 2);
+    bestWeightFunctionIdx = allResultsMat(minIdx, 3);
+
+    selected = struct();
+    selected.allResults = allResults;
+    selected.bestParameters = bestParameters;
+    selected.resultFields = resultFields;
+    selected.bestK = bestK;
+    selected.bestMetricIdx = bestMetricIdx;
+    selected.bestWeightFunctionIdx = bestWeightFunctionIdx;
 end
 
-% Get WKNN Hyperparameters
-function  hyperparamters = getWknnHyperparameters()
-    
-    % Wk-NN Algorithm
-    %-----------------------------------------------------------------------------------------------------------------
-    hyperparamters.hyperparameterList                  = ["metricFunction","weightFunction","k"];
-    hyperparamters.hyperparameterList_optimizationType = [1,1,3];
-    hyperparamters.allResultsTableField                = {'k','metricId','WeightFunc','Pct50_m','Pct90_m','Pct99_m','Mean_m','Std_m'};
-    % Full search
-    hyperparamters.k.completeRange              = [1:1:20 25:5:40];
-    hyperparamters.weightFunction.completeRange = 1:1:3;
-    hyperparamters.metricFunction.completeRange = [1 2 5 7 9 16 18 21];
-    % Reduced search space
-    hyperparamters.k.reducedRange              = 1:1:15;
-    hyperparamters.weightFunction.reducedRange = 3;
-    hyperparamters.metricFunction.reducedRange = 1:2;
-    %-----------------------------------------------------------------------------------------------------------------
 
+function defs = getConstants()
+%GETCONSTANTS Define only the constants used by this WKNN optimizer.
+%
+%   Search ranges and the cross-validation table schema are retained from
+%   the supplied optimizer. Unused hyperparameter metadata is omitted.
+%
+%   Author: Fernando J. Aranda
+%   Universidad de Extremadura
+%   Grupo de Investigación en Sistemas Sensoriales (GISS)
+%   Last check: 22\06\2026
+
+    % -- Cross-validation result columns -----------------------------------------------------------
+    defs.allResultsTableField = { ...
+        'k', 'metricId', 'WeightFunc', ...
+        'Pct50_m', 'Pct90_m', 'Pct99_m', 'Mean_m', 'Std_m'};
+
+    % -- Complete search ranges --------------------------------------------------------------------
+    defs.k.completeRange = [1:1:20 25:5:40];
+    defs.weightFunction.completeRange = 1:1:3;
+    defs.metricFunction.completeRange = [1 2 5 7 9 16 18 21];
+
+    % -- Reduced search ranges ---------------------------------------------------------------------
+    defs.k.reducedRange = 1:1:15;
+    defs.weightFunction.reducedRange = 3;
+    defs.metricFunction.reducedRange = 1:2;
+end
+
+
+function model = createFinalWknnModel( ...
+        inputTraining, outputTraining, k, metricIdx, weightFunctionIdx)
+%CREATEFINALWKNNMODEL Capture training fingerprints and selected WKNN settings.
+%
+%   WKNN requires no parameter fitting in this implementation. The returned
+%   function handle evaluates the external positioning function only when
+%   called with query predictors. Creating the handle does not run prediction.
+%
+%   Author: Fernando J. Aranda
+%   Universidad de Extremadura
+%   Grupo de Investigación en Sistemas Sensoriales (GISS)
+%   Last check: 22\06\2026
+
+    model = @(inputQuery) wknnFingerprintingPositioning( ...
+        inputQuery, inputTraining, outputTraining, k, metricIdx, weightFunctionIdx);
 end

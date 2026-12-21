@@ -1,0 +1,25 @@
+\babel@toc {english}{}\relax 
+\contentsline {section}{\numberline {1}Repository structure and requirements}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Repository structure}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Requirements}{2}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Basic reproduction workflow}{3}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Extended Notes}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Fingerprinting positioning algorithms}{4}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}Weighted $k$-Nearest Neighbors}{4}{subsubsection.2.1.1}%
+\contentsline {subsubsection}{\numberline {2.1.2}Multilayer Perceptron}{4}{subsubsection.2.1.2}%
+\contentsline {subsubsection}{\numberline {2.1.3}Support Vector Regression}{5}{subsubsection.2.1.3}%
+\contentsline {subsubsection}{\numberline {2.1.4}Gaussian Process Regression}{5}{subsubsection.2.1.4}%
+\contentsline {subsection}{\numberline {2.2}Unified-channel and separate-channel fingerprinting}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Database structure}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Statistical analysis}{6}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Extended results}{8}{section.3}%
+\contentsline {subsection}{\numberline {3.1}All test data}{8}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}CDFs for each configuration}{8}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}CDFs for each algorithm}{8}{subsubsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.2}Time evolution}{10}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Database degradation}{10}{subsubsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.3}Measurement time}{11}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}RSSI heatmaps}{12}{subsection.3.4}%
+\contentsline {subsubsection}{\numberline {3.4.1}FSLWA}{12}{subsubsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.2}Monopoles}{13}{subsubsection.3.4.2}%
+\contentsline {section}{\numberline {4}Version information}{15}{section.4}%

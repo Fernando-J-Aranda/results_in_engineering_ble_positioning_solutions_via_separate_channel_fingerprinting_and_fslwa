@@ -12,6 +12,3 @@ function pAdjusted = holmAdjust(p)
     pAdjusted = nan(m,1);
     pAdjusted(order) = adjustedSorted;
 end
-
-%[appendix]{"version":"1.0"}
-%---

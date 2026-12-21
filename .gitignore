@@ -4,4 +4,6 @@ csvData/
 matlabData/
 versions/
 doc/
+manuscript/
+releaseVersions/
 *.asv

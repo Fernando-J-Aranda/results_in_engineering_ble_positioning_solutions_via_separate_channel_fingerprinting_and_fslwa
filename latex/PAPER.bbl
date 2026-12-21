@@ -1,0 +1,536 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{Dongsoo2014}
+D.~Han, S.~Jung, M.~Lee, G.~Yoon,
+  \href{https://doi.org/10.1109/MPRV.2014.24}{Building a practical
+  {Wi-Fi}-based indoor navigation system}, IEEE Pervasive Computing 13~(2)
+  (2014) 72--79.
+\newblock \href {https://doi.org/10.1109/MPRV.2014.24}
+  {\path{doi:10.1109/MPRV.2014.24}}.
+\newline\urlprefix\url{https://doi.org/10.1109/MPRV.2014.24}
+
+\bibitem{Maddikunta2022}
+P.~K.~R. Maddikunta, Q.~V. Pham, B.~Prabadevi, N.~Deepa, K.~Dev, T.~R.
+  Gadekallu, R.~Ruby, M.~Liyanage,
+  \href{https://doi.org/10.1016/j.jii.2021.100257}{Industry 5.0: A survey on
+  enabling technologies and potential applications}, Journal of Industrial
+  Information Integration 26 (2022) 100257.
+\newblock \href {https://doi.org/10.1016/j.jii.2021.100257}
+  {\path{doi:10.1016/j.jii.2021.100257}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.jii.2021.100257}
+
+\bibitem{Hayward2022}
+S.~J. Hayward, K.~van Lopik, C.~Hinde, A.~A. West,
+  \href{https://doi.org/10.1016/j.iot.2022.100608}{A survey of indoor location
+  technologies, techniques and applications in industry}, Internet of Things 20
+  (2022) 100608.
+\newblock \href {https://doi.org/10.1016/j.iot.2022.100608}
+  {\path{doi:10.1016/j.iot.2022.100608}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.iot.2022.100608}
+
+\bibitem{Farahsari2022}
+P.~S. Farahsari, A.~Farahzadi, J.~Rezazadeh, A.~Bagheri,
+  \href{https://doi.org/10.1109/JIOT.2022.3149048}{A survey on indoor
+  positioning systems for {IoT}-based applications}, IEEE Internet of Things
+  Journal 9~(10) (2022) 7680--7699.
+\newblock \href {https://doi.org/10.1109/JIOT.2022.3149048}
+  {\path{doi:10.1109/JIOT.2022.3149048}}.
+\newline\urlprefix\url{https://doi.org/10.1109/JIOT.2022.3149048}
+
+\bibitem{Sadowski2018}
+S.~Sadowski, P.~Spachos,
+  \href{https://doi.org/10.1109/ACCESS.2018.2843325}{{RSSI}-based indoor
+  localization with the {Internet of Things}}, IEEE Access 6 (2018)
+  30149--30161.
+\newblock \href {https://doi.org/10.1109/ACCESS.2018.2843325}
+  {\path{doi:10.1109/ACCESS.2018.2843325}}.
+\newline\urlprefix\url{https://doi.org/10.1109/ACCESS.2018.2843325}
+
+\bibitem{Afyouni2021}
+I.~Afyouni, M.~Musleh, A.~Basalamah, Z.~B. Tariq,
+  \href{https://doi.org/10.1016/j.procs.2021.07.028}{Passive {BLE} sensing for
+  indoor pattern recognition and tracking}, Procedia Computer Science 191
+  (2021) 223--229.
+\newblock \href {https://doi.org/10.1016/j.procs.2021.07.028}
+  {\path{doi:10.1016/j.procs.2021.07.028}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.procs.2021.07.028}
+
+\bibitem{Mackey2020}
+A.~Mackey, P.~Spachos, L.~Song, K.~N. Plataniotis,
+  \href{https://doi.org/10.1109/JIOT.2020.2965583}{Improving {BLE} beacon
+  proximity estimation accuracy through {Bayesian} filtering}, IEEE Internet of
+  Things Journal 7~(4) (2020) 3160--3169.
+\newblock \href {https://doi.org/10.1109/JIOT.2020.2965583}
+  {\path{doi:10.1109/JIOT.2020.2965583}}.
+\newline\urlprefix\url{https://doi.org/10.1109/JIOT.2020.2965583}
+
+\bibitem{Jayson2023}
+J.~P. Van~Marter, A.~G. Dabak, N.~Al-Dhahir, M.~Torlak,
+  \href{https://doi.org/10.1109/JIOT.2023.3244743}{Support vector regression
+  for {Bluetooth} ranging in multipath environments}, IEEE Internet of Things
+  Journal 10~(13) (2023) 11533--11546.
+\newblock \href {https://doi.org/10.1109/JIOT.2023.3244743}
+  {\path{doi:10.1109/JIOT.2023.3244743}}.
+\newline\urlprefix\url{https://doi.org/10.1109/JIOT.2023.3244743}
+
+\bibitem{Jain2021}
+C.~Jain, G.~V.~S. Sashank, N.~Venkateswaran, S.~Markkandan,
+  \href{https://doi.org/10.1109/WiSPNET51692.2021.9419388}{Low-cost {BLE} based
+  indoor localization using {RSSI} fingerprinting and machine learning}, in:
+  2021 Sixth International Conference on Wireless Communications, Signal
+  Processing and Networking (WiSPNET), IEEE, 2021, pp. 363--367.
+\newblock \href {https://doi.org/10.1109/WiSPNET51692.2021.9419388}
+  {\path{doi:10.1109/WiSPNET51692.2021.9419388}}.
+\newline\urlprefix\url{https://doi.org/10.1109/WiSPNET51692.2021.9419388}
+
+\bibitem{Zholamanov2025LoRa}
+B.~Zholamanov, A.~Saymbetov, M.~Nurgaliyev, S.~Orynbassar, G.~Dosymbetova,
+  A.~Kapparova, N.~Kuttybay, N.~Koshkarbay, E.~Yershov, A.~Bolatbek, K.~Kymbat,
+  \href{https://doi.org/10.1016/j.rineng.2025.108383}{Indoor localization of
+  {LoRa} wireless modules based on {RSSI} fingerprint method using transfer
+  learning}, Results in Engineering 28 (2025) 108383.
+\newblock \href {https://doi.org/10.1016/j.rineng.2025.108383}
+  {\path{doi:10.1016/j.rineng.2025.108383}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.rineng.2025.108383}
+
+\bibitem{Nikoukar2018}
+A.~Nikoukar, M.~Abboud, B.~Samadi, M.~Gunes, B.~Dezfouli,
+  \href{https://doi.org/10.23919/MedHocNet.2018.8407089}{Empirical analysis and
+  modeling of {Bluetooth} low-energy ({BLE}) advertisement channels}, in: 2018
+  17th Annual Mediterranean Ad Hoc Networking Workshop (Med-Hoc-Net), IEEE,
+  2018, pp. 1--6.
+\newblock \href {https://doi.org/10.23919/MedHocNet.2018.8407089}
+  {\path{doi:10.23919/MedHocNet.2018.8407089}}.
+\newline\urlprefix\url{https://doi.org/10.23919/MedHocNet.2018.8407089}
+
+\bibitem{Ishida2016}
+S.~Ishida, Y.~Takashima, S.~Tagashira, A.~Fukuda,
+  \href{https://doi.org/10.1109/IIAI-AAI.2016.22}{Proposal of separate channel
+  fingerprinting using {Bluetooth Low Energy}}, in: 2016 5th IIAI International
+  Congress on Advanced Applied Informatics (IIAI-AAI), 2016, pp. 230--233.
+\newblock \href {https://doi.org/10.1109/IIAI-AAI.2016.22}
+  {\path{doi:10.1109/IIAI-AAI.2016.22}}.
+\newline\urlprefix\url{https://doi.org/10.1109/IIAI-AAI.2016.22}
+
+\bibitem{PastorScientificData}
+J.~A. L{\'o}pez-Pastor, A.~Gil-Martinez, A.~Hern{\'a}ndez-Mateos,
+  A.~Algaba-Braz{\'a}lez, J.~L. G{\'o}mez~Tornero,
+  \href{https://doi.org/10.1038/s41597-025-04581-0}{{Bluetooth Low Energy}
+  dataset using separate-channel fingerprinting techniques and frequency
+  scanned antennas}, Scientific Data 12~(1) (2025) 255.
+\newblock \href {https://doi.org/10.1038/s41597-025-04581-0}
+  {\path{doi:10.1038/s41597-025-04581-0}}.
+\newline\urlprefix\url{https://doi.org/10.1038/s41597-025-04581-0}
+
+\bibitem{Nasser2026Antennas}
+Z.~Nasser, T.~Saeidi, S.~Saleh, N.~Timmons, S.~Unnikrishnan,
+  \href{https://doi.org/10.1016/j.rineng.2026.112892}{Antennas for indoor
+  positioning: A review of requirements, design considerations, and
+  architectures}, Results in Engineering 32 (2026) 112892.
+\newblock \href {https://doi.org/10.1016/j.rineng.2026.112892}
+  {\path{doi:10.1016/j.rineng.2026.112892}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.rineng.2026.112892}
+
+\bibitem{PastorIoT2025}
+J.~A. López~Pastor, A.~Gil-Martínez, A.~Hernández~Mateos,
+  A.~Algaba-Brazález, J.~L. Gómez~Tornero,
+  \href{https://doi.org/10.1016/j.iot.2025.101732}{{Bluetooth Low Energy}
+  separate-channel fingerprinting with frequency-scanned antennas}, Internet of
+  Things 33 (2025) 101732.
+\newblock \href {https://doi.org/10.1016/j.iot.2025.101732}
+  {\path{doi:10.1016/j.iot.2025.101732}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.iot.2025.101732}
+
+\bibitem{FSLWA_WiFi_2_4}
+J.~A. López-Pastor, M.~Poveda-García, A.~Gil-Martínez, D.~Cañete-Rebenaque,
+  J.~L. Gómez-Tornero, \href{https://doi.org/10.1109/JIOT.2023.3262830}{{2-D}
+  localization system for mobile {IoT} devices using a single {Wi-Fi} access
+  point with a passive frequency-scanned antenna}, IEEE Internet of Things
+  Journal 10~(17) (2023) 14995--15011.
+\newblock \href {https://doi.org/10.1109/JIOT.2023.3262830}
+  {\path{doi:10.1109/JIOT.2023.3262830}}.
+\newline\urlprefix\url{https://doi.org/10.1109/JIOT.2023.3262830}
+
+\bibitem{FSLWA_WiFi_5}
+G.~Inglés-Muñoz, A.~Gil-Martínez, J.~A. López-Pastor, A.~Algaba-Brazález,
+  A.~Skarmeta, J.~L. Gómez-Tornero,
+  \href{https://doi.org/10.1109/TNSE.2026.3662043}{Integrated sensing and
+  communication using a smart leaky-wave antenna}, IEEE Transactions on Network
+  Science and Engineering 13 (2026) 6871--6890.
+\newblock \href {https://doi.org/10.1109/TNSE.2026.3662043}
+  {\path{doi:10.1109/TNSE.2026.3662043}}.
+\newline\urlprefix\url{https://doi.org/10.1109/TNSE.2026.3662043}
+
+\bibitem{FSLWA_RFID}
+A.~Gil-Martínez, M.~Poveda-García, J.~García-Fernández, M.~M. Campo-Valera,
+  D.~Cañete-Rebenaque, J.~L. Gómez-Tornero,
+  \href{https://doi.org/10.1109/JRFID.2022.3180285}{Direction finding of {RFID}
+  tags in {UHF} band using a passive beam-scanning leaky-wave antenna}, IEEE
+  Journal of Radio Frequency Identification 6 (2022) 552--563.
+\newblock \href {https://doi.org/10.1109/JRFID.2022.3180285}
+  {\path{doi:10.1109/JRFID.2022.3180285}}.
+\newline\urlprefix\url{https://doi.org/10.1109/JRFID.2022.3180285}
+
+\bibitem{R1}
+J.~A. L{\'o}pez~Pastor, A.~D. Hern{\'a}ndez~Mateos, A.~Gil~Mart{\'i}nez,
+  A.~Algaba~Braz{\'a}lez, J.~L. G{\'o}mez~Tornero,
+  \href{https://ceur-ws.org/Vol-4047/short2.pdf}{{3-D} location system
+  employing {BLE} and frequency-scanned antennas}, in: L.~Klus, G.~Zhang
+  (Eds.), Proceedings of the Workshop for Computing \& Advanced Localization at
+  the Fifteenth International Conference on Indoor Positioning and Indoor
+  Navigation ({IPIN-WCAL 2025}), Vol. 4047 of CEUR Workshop Proceedings,
+  CEUR-WS.org, Tampere, Finland, 2025.
+\newline\urlprefix\url{https://ceur-ws.org/Vol-4047/short2.pdf}
+
+\bibitem{PastorZenodo2024}
+J.~A. Lopez-Pastor, A.~D. Hernández-Mateos, A.~Gil-Martínez,
+  A.~Algaba-Brazález, J.~L. Gómez~Tornero,
+  \href{https://doi.org/10.5281/zenodo.14548531}{{Bluetooth Low Energy}
+  separate channel fingerprinting dataset with frequency-scanned antennas and
+  monopole}, Zenodo (2024).
+\newblock \href {https://doi.org/10.5281/zenodo.14548531}
+  {\path{doi:10.5281/zenodo.14548531}}.
+\newline\urlprefix\url{https://doi.org/10.5281/zenodo.14548531}
+
+\bibitem{Brunato2005SLT}
+M.~Brunato, R.~Battiti,
+  \href{https://doi.org/10.1016/j.comnet.2004.09.004}{Statistical learning
+  theory for location fingerprinting in wireless {LANs}}, Computer Networks
+  47~(6) (2005) 825--845.
+\newblock \href {https://doi.org/10.1016/j.comnet.2004.09.004}
+  {\path{doi:10.1016/j.comnet.2004.09.004}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.comnet.2004.09.004}
+
+\bibitem{Battiti2002}
+R.~Battiti, N.~T. Le, A.~Villani,
+  \href{https://hdl.handle.net/11572/358600}{Location-aware computing: A neural
+  network model for determining location in wireless {LANs}}, Technical Report
+  DIT-02-0083, University of Trento, Department of Information and
+  Communication Technology, Trento, Italy (Feb. 2002).
+\newline\urlprefix\url{https://hdl.handle.net/11572/358600}
+
+\bibitem{Faragher2015}
+R.~Faragher, R.~Harle,
+  \href{https://doi.org/10.1109/jsac.2015.2430281}{Location fingerprinting with
+  {Bluetooth Low Energy} beacons}, IEEE Journal on Selected Areas in
+  Communications 33~(11) (2015) 2418--2428.
+\newblock \href {https://doi.org/10.1109/jsac.2015.2430281}
+  {\path{doi:10.1109/jsac.2015.2430281}}.
+\newline\urlprefix\url{https://doi.org/10.1109/jsac.2015.2430281}
+
+\bibitem{peng2016}
+Y.~Peng, W.~Fan, X.~Dong, X.~Zhang,
+  \href{https://doi.org/10.1109/uic-atc-scalcom-cbdcom-iop-smartworld.2016.0127}{An
+  iterative weighted {KNN} ({IW-KNN}) based indoor localization method in
+  {Bluetooth Low Energy} ({BLE}) environment}, in: 2016 Intl IEEE Conferences
+  on Ubiquitous Intelligence \& Computing, Advanced and Trusted Computing,
+  Scalable Computing and Communications, Cloud and Big Data Computing, Internet
+  of People, and Smart World Congress (UIC/ATC/ScalCom/CBDCom/IoP/SmartWorld),
+  IEEE, 2016, pp. 794--800.
+\newblock \href
+  {https://doi.org/10.1109/uic-atc-scalcom-cbdcom-iop-smartworld.2016.0127}
+  {\path{doi:10.1109/uic-atc-scalcom-cbdcom-iop-smartworld.2016.0127}}.
+\newline\urlprefix\url{https://doi.org/10.1109/uic-atc-scalcom-cbdcom-iop-smartworld.2016.0127}
+
+\bibitem{Zhang2019a}
+C.~Zhang, F.~Zhang, L.~Zhao,
+  \href{https://doi.org/10.1109/ICAICA.2019.8873483}{Research and optimization
+  of {BLE} fingerprint indoor positioning algorithm based on fusion
+  clustering}, in: 2019 IEEE International Conference on Artificial
+  Intelligence and Computer Applications (ICAICA), 2019, pp. 95--100.
+\newblock \href {https://doi.org/10.1109/ICAICA.2019.8873483}
+  {\path{doi:10.1109/ICAICA.2019.8873483}}.
+\newline\urlprefix\url{https://doi.org/10.1109/ICAICA.2019.8873483}
+
+\bibitem{Subedi2018}
+S.~Subedi, J.-Y. Pyun, \href{https://doi.org/10.3390/s18124267}{Lightweight
+  workload fingerprinting localization using affinity propagation clustering
+  and {Gaussian} process regression}, Sensors 18~(12) (2018) 4267.
+\newblock \href {https://doi.org/10.3390/s18124267}
+  {\path{doi:10.3390/s18124267}}.
+\newline\urlprefix\url{https://doi.org/10.3390/s18124267}
+
+\bibitem{Xiao2017}
+C.~Xiao, D.~Yang, Z.~Chen, G.~Tan,
+  \href{https://doi.org/10.1109/ACCESS.2017.2720164}{{3-D} {BLE} indoor
+  localization based on denoising autoencoder}, IEEE Access 5 (2017)
+  12751--12760.
+\newblock \href {https://doi.org/10.1109/ACCESS.2017.2720164}
+  {\path{doi:10.1109/ACCESS.2017.2720164}}.
+\newline\urlprefix\url{https://doi.org/10.1109/ACCESS.2017.2720164}
+
+\bibitem{Mohammadi2018}
+M.~Mohammadi, A.~Al-Fuqaha, M.~Guizani, J.-S. Oh,
+  \href{https://doi.org/10.1109/JIOT.2017.2712560}{Semisupervised deep
+  reinforcement learning in support of {IoT} and smart city services}, IEEE
+  Internet of Things Journal 5~(2) (2018) 624--635.
+\newblock \href {https://doi.org/10.1109/JIOT.2017.2712560}
+  {\path{doi:10.1109/JIOT.2017.2712560}}.
+\newline\urlprefix\url{https://doi.org/10.1109/JIOT.2017.2712560}
+
+\bibitem{BLE26}
+S.~Viswanathan, S.~Srinivasan,
+  \href{https://doi.org/10.1109/icsens.2015.7370397}{Improved path loss
+  prediction model for short range indoor positioning using {Bluetooth Low
+  Energy}}, in: 2015 IEEE SENSORS, IEEE, Busan, Korea, 2015, pp. 1--4.
+\newblock \href {https://doi.org/10.1109/icsens.2015.7370397}
+  {\path{doi:10.1109/icsens.2015.7370397}}.
+\newline\urlprefix\url{https://doi.org/10.1109/icsens.2015.7370397}
+
+\bibitem{Canarios2018}
+G.~de~Blasio, A.~Quesada-Arencibia, C.~R. Garcia, J.~C. Rodriguez-Rodriguez,
+  R.~Moreno-Diaz, \href{https://doi.org/10.1109/ACCESS.2018.2837497}{A
+  protocol-channel-based indoor positioning performance study for {Bluetooth
+  Low Energy}}, IEEE Access 6 (2018) 33440--33450.
+\newblock \href {https://doi.org/10.1109/ACCESS.2018.2837497}
+  {\path{doi:10.1109/ACCESS.2018.2837497}}.
+\newline\urlprefix\url{https://doi.org/10.1109/ACCESS.2018.2837497}
+
+\bibitem{BLE215}
+S.~Naghdi, K.~O'Keefe,
+  \href{https://doi.org/10.1109/ipin.2019.8911816}{Trilateration with {BLE}
+  {RSSI} accounting for pathloss due to human obstacles}, in: 2019
+  International Conference on Indoor Positioning and Indoor Navigation (IPIN),
+  2019, pp. 1--8.
+\newblock \href {https://doi.org/10.1109/ipin.2019.8911816}
+  {\path{doi:10.1109/ipin.2019.8911816}}.
+\newline\urlprefix\url{https://doi.org/10.1109/ipin.2019.8911816}
+
+\bibitem{Ishida2020}
+T.~Yamamoto, S.~Ishida, R.~Kimoto, S.~Tagashira, A.~Fukuda,
+  \href{https://doi.org/10.1109/VTC2020-Spring48590.2020.9128872}{Design of
+  {BLE} 2-step separate channel fingerprinting}, in: 2020 IEEE 91st Vehicular
+  Technology Conference (VTC2020-Spring), IEEE, 2020, pp. 1--6.
+\newblock \href {https://doi.org/10.1109/VTC2020-Spring48590.2020.9128872}
+  {\path{doi:10.1109/VTC2020-Spring48590.2020.9128872}}.
+\newline\urlprefix\url{https://doi.org/10.1109/VTC2020-Spring48590.2020.9128872}
+
+\bibitem{Nikodem2021}
+M.~Nikodem, P.~Szeliński,
+  \href{https://doi.org/10.1109/ACCESS.2021.3137849}{Channel diversity for
+  indoor localization using {Bluetooth Low Energy} and extended
+  advertisements}, IEEE Access 9 (2021) 169261--169269.
+\newblock \href {https://doi.org/10.1109/ACCESS.2021.3137849}
+  {\path{doi:10.1109/ACCESS.2021.3137849}}.
+\newline\urlprefix\url{https://doi.org/10.1109/ACCESS.2021.3137849}
+
+\bibitem{Gentner2022}
+C.~Gentner, D.~G{\"u}nther, P.~H. Kindt,
+  \href{https://doi.org/10.1109/ACCESS.2022.3140803}{Identifying the {BLE}
+  advertising channel for reliable distance estimation on smartphones}, IEEE
+  Access 10 (2022) 9563--9575.
+\newblock \href {https://doi.org/10.1109/ACCESS.2022.3140803}
+  {\path{doi:10.1109/ACCESS.2022.3140803}}.
+\newline\urlprefix\url{https://doi.org/10.1109/ACCESS.2022.3140803}
+
+\bibitem{Powar2017}
+J.~Powar, C.~Gao, R.~Harle,
+  \href{https://doi.org/10.1109/IPIN.2017.8115871}{Assessing the impact of
+  multi-channel {BLE} beacons on fingerprint-based positioning}, in: 2017
+  International Conference on Indoor Positioning and Indoor Navigation (IPIN),
+  IEEE, 2017, pp. 1--8.
+\newblock \href {https://doi.org/10.1109/IPIN.2017.8115871}
+  {\path{doi:10.1109/IPIN.2017.8115871}}.
+\newline\urlprefix\url{https://doi.org/10.1109/IPIN.2017.8115871}
+
+\bibitem{Paterna2017}
+V.~Cantón~Paterna, A.~Calveras~Augé, J.~Paradells~Aspas, M.~Pérez~Bullones,
+  \href{https://doi.org/10.3390/s17122927}{A {Bluetooth Low Energy} indoor
+  positioning system with channel diversity, weighted trilateration and
+  {Kalman} filtering}, Sensors 17~(12) (2017) 2927.
+\newblock \href {https://doi.org/10.3390/s17122927}
+  {\path{doi:10.3390/s17122927}}.
+\newline\urlprefix\url{https://doi.org/10.3390/s17122927}
+
+\bibitem{Zhuang2016}
+Y.~Zhuang, J.~Yang, Y.~Li, L.~Qi, N.~El-Sheimy,
+  \href{https://doi.org/10.3390/s16050596}{Smartphone-based indoor localization
+  with {Bluetooth Low Energy} beacons}, Sensors 16~(5) (2016) 596.
+\newblock \href {https://doi.org/10.3390/s16050596}
+  {\path{doi:10.3390/s16050596}}.
+\newline\urlprefix\url{https://doi.org/10.3390/s16050596}
+
+\bibitem{He2019}
+Z.~He, Y.~Li, L.~Pei, R.~Chen, N.~El-Sheimy,
+  \href{https://doi.org/10.1109/LWC.2019.2908397}{Calibrating multi-channel
+  {RSS} observations for localization using {Gaussian} process}, IEEE Wireless
+  Communications Letters 8~(4) (2019) 1116--1119.
+\newblock \href {https://doi.org/10.1109/LWC.2019.2908397}
+  {\path{doi:10.1109/LWC.2019.2908397}}.
+\newline\urlprefix\url{https://doi.org/10.1109/LWC.2019.2908397}
+
+\bibitem{Okeefe2020}
+S.~Naghdi, K.~O'Keefe, \href{https://doi.org/10.3390/s20051350}{Detecting and
+  correcting for human obstacles in {BLE} trilateration using artificial
+  intelligence}, Sensors 20~(5) (2020) 1350.
+\newblock \href {https://doi.org/10.3390/s20051350}
+  {\path{doi:10.3390/s20051350}}.
+\newline\urlprefix\url{https://doi.org/10.3390/s20051350}
+
+\bibitem{NikodemCanarios2025}
+M.~Nikodem, G.~Trajnowicz, G.~S. de~Blasio, F.~A. Quesada-Arencibia,
+  \href{https://doi.org/10.1109/JSEN.2024.3495030}{Experimental evaluation of
+  multicarrier phase difference localization in {Bluetooth Low Energy}}, IEEE
+  Sensors Journal 25~(1) (2025) 1548--1560.
+\newblock \href {https://doi.org/10.1109/JSEN.2024.3495030}
+  {\path{doi:10.1109/JSEN.2024.3495030}}.
+\newline\urlprefix\url{https://doi.org/10.1109/JSEN.2024.3495030}
+
+\bibitem{Ishida2018}
+S.~Ishida, Y.~Takashima, S.~Tagashira, A.~Fukuda,
+  \href{https://doi.org/10.1007/978-3-319-70636-8_2}{Design and initial
+  evaluation of {Bluetooth Low Energy} separate channel fingerprinting}, in:
+  T.~Matsuo, T.~Mine, S.~Hirokawa (Eds.), New Trends in E-Service and Smart
+  Computing, Vol. 742 of Studies in Computational Intelligence, Springer
+  International Publishing, Cham, 2018, pp. 19--33.
+\newblock \href {https://doi.org/10.1007/978-3-319-70636-8_2}
+  {\path{doi:10.1007/978-3-319-70636-8_2}}.
+\newline\urlprefix\url{https://doi.org/10.1007/978-3-319-70636-8_2}
+
+\bibitem{Ishida2018-2}
+S.~Ishida, S.~Takaki, T.~Yamamoto, S.~Tagashira, A.~Fukuda,
+  \href{https://doi.org/10.1109/IIAI-AAI.2018.00032}{Evaluation of {BLE}
+  separate channel fingerprinting in practical environment}, in: 2018 7th
+  International Congress on Advanced Applied Informatics (IIAI-AAI), 2018, pp.
+  121--124.
+\newblock \href {https://doi.org/10.1109/IIAI-AAI.2018.00032}
+  {\path{doi:10.1109/IIAI-AAI.2018.00032}}.
+\newline\urlprefix\url{https://doi.org/10.1109/IIAI-AAI.2018.00032}
+
+\bibitem{Huang2019}
+B.~Huang, J.~Liu, W.~Sun, F.~Yang, \href{https://doi.org/10.3390/s19163487}{A
+  robust indoor positioning method based on {Bluetooth Low Energy} with
+  separate channel information}, Sensors 19~(16) (2019) 3487.
+\newblock \href {https://doi.org/10.3390/s19163487}
+  {\path{doi:10.3390/s19163487}}.
+\newline\urlprefix\url{https://doi.org/10.3390/s19163487}
+
+\bibitem{Canarios2017}
+G.~de~Blasio, A.~Quesada-Arencibia, C.~R. Garc{\'i}a, R.~Moreno-D{\'i}az, Jr.,
+  J.~C. Rodr{\'i}guez-Rodr{\'i}guez,
+  \href{https://doi.org/10.1007/978-3-319-67585-5_23}{Analysis of distance and
+  similarity metrics in indoor positioning based on {Bluetooth Low Energy}},
+  in: S.~F. Ochoa, P.~Singh, J.~Bravo (Eds.), Ubiquitous Computing and Ambient
+  Intelligence, Vol. 10586 of Lecture Notes in Computer Science, Springer
+  International Publishing, Cham, 2017, pp. 213--224.
+\newblock \href {https://doi.org/10.1007/978-3-319-67585-5_23}
+  {\path{doi:10.1007/978-3-319-67585-5_23}}.
+\newline\urlprefix\url{https://doi.org/10.1007/978-3-319-67585-5_23}
+
+\bibitem{TransAoA2025}
+W.~Wu, D.~Zhou, L.~Shen, Z.~Zhao, C.~Li, G.~Q. Huang,
+  \href{https://doi.org/10.1109/TIM.2025.3529535}{{TransAoA}: Transformer-based
+  angle of arrival estimation for {BLE} indoor localization}, IEEE Transactions
+  on Instrumentation and Measurement 74 (2025) 1--12.
+\newblock \href {https://doi.org/10.1109/TIM.2025.3529535}
+  {\path{doi:10.1109/TIM.2025.3529535}}.
+\newline\urlprefix\url{https://doi.org/10.1109/TIM.2025.3529535}
+
+\bibitem{FernandoIPIN2023}
+F.~J. Aranda, F.~Parralejo, T.~Aguilera, F.~J. Álvarez, J.~Torres-Sospedra,
+  \href{https://doi.org/10.1109/IPIN57070.2023.10332223}{{RSS} channel-based
+  integration for {BLE} fingerprinting positioning}, in: 2023 13th
+  International Conference on Indoor Positioning and Indoor Navigation (IPIN),
+  2023, pp. 1--6.
+\newblock \href {https://doi.org/10.1109/IPIN57070.2023.10332223}
+  {\path{doi:10.1109/IPIN57070.2023.10332223}}.
+\newline\urlprefix\url{https://doi.org/10.1109/IPIN57070.2023.10332223}
+
+\bibitem{Hutar2025Combined}
+M.~Hutar, J.~A. L{\'o}pez-Pastor, A.~Gil-Mart{\'i}nez, P.~Brida, J.~L.
+  G{\'o}mez-Tornero,
+  \href{https://doi.org/10.1016/j.rineng.2025.104711}{Combined phase-difference
+  and amplitude-comparison technique for {Wi-Fi} direction-finding with high
+  angular sensitivity and ambiguity mitigation in a wide field of view},
+  Results in Engineering 26 (2025) 104711.
+\newblock \href {https://doi.org/10.1016/j.rineng.2025.104711}
+  {\path{doi:10.1016/j.rineng.2025.104711}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.rineng.2025.104711}
+
+\bibitem{GHZPrism2024}
+J.~L. Gómez-Tornero, J.~A. López-Pastor, A.~Gil-Martinez, M.~Poveda-García,
+  A.~Algaba-Brazalez,
+  \href{https://doi.org/10.23919/EuCAP60739.2024.10501174}{{GHz Prism}:
+  Frequency-scanned antennas to improve localization with separate-channel
+  fingerprinting}, in: 2024 18th European Conference on Antennas and
+  Propagation (EuCAP), IEEE, 2024, pp. 1--5.
+\newblock \href {https://doi.org/10.23919/EuCAP60739.2024.10501174}
+  {\path{doi:10.23919/EuCAP60739.2024.10501174}}.
+\newline\urlprefix\url{https://doi.org/10.23919/EuCAP60739.2024.10501174}
+
+\bibitem{NaghdiOkeefe2022RSSIVisionCorrected}
+S.~Naghdi, K.~O'Keefe, \href{https://doi.org/10.3390/s22124320}{Combining
+  multichannel {RSSI} and vision with artificial neural networks to improve
+  {BLE} trilateration}, Sensors 22~(12) (2022) 4320.
+\newblock \href {https://doi.org/10.3390/s22124320}
+  {\path{doi:10.3390/s22124320}}.
+\newline\urlprefix\url{https://doi.org/10.3390/s22124320}
+
+\bibitem{Aranda2023}
+F.~J. Aranda, F.~Parralejo, T.~Aguilera, F.~J. Álvarez, J.~Torres-Sospedra,
+  \href{https://doi.org/10.1109/IPIN57070.2023.10332223}{{RSS} channel-based
+  integration for {BLE} fingerprinting positioning}, in: 2023 13th
+  International Conference on Indoor Positioning and Indoor Navigation (IPIN),
+  IEEE, 2023, pp. 1--6.
+\newblock \href {https://doi.org/10.1109/IPIN57070.2023.10332223}
+  {\path{doi:10.1109/IPIN57070.2023.10332223}}.
+\newline\urlprefix\url{https://doi.org/10.1109/IPIN57070.2023.10332223}
+
+\bibitem{R2}
+M.~Groth, K.~Nyka, L.~Kulas,
+  \href{https://doi.org/10.3390/s21103431}{Calibration-free single-anchor
+  indoor localization using an {ESPAR} antenna}, Sensors 21~(10) (2021) 3431.
+\newblock \href {https://doi.org/10.3390/s21103431}
+  {\path{doi:10.3390/s21103431}}.
+\newline\urlprefix\url{https://doi.org/10.3390/s21103431}
+
+\bibitem{R3}
+M.~Groth, K.~Nyka, L.~Kulas,
+  \href{https://doi.org/10.23919/EuCAP57121.2023.10133082}{Fast
+  calibration-free single-anchor indoor localization based on limited number of
+  {ESPAR} antenna radiation patterns}, in: 2023 17th European Conference on
+  Antennas and Propagation ({EuCAP}), IEEE, Florence, Italy, 2023, pp. 1--5.
+\newblock \href {https://doi.org/10.23919/EuCAP57121.2023.10133082}
+  {\path{doi:10.23919/EuCAP57121.2023.10133082}}.
+\newline\urlprefix\url{https://doi.org/10.23919/EuCAP57121.2023.10133082}
+
+\bibitem{aranda2022}
+F.~J. Aranda, F.~Parralejo, F.~J. Álvarez, J.~A. Paredes,
+  \href{https://doi.org/10.1016/j.eswa.2022.117095}{Performance analysis of
+  fingerprinting indoor positioning methods with {BLE}}, Expert Systems with
+  Applications 202 (2022) 117095.
+\newblock \href {https://doi.org/10.1016/j.eswa.2022.117095}
+  {\path{doi:10.1016/j.eswa.2022.117095}}.
+\newline\urlprefix\url{https://doi.org/10.1016/j.eswa.2022.117095}
+
+\bibitem{Smola2004}
+A.~J. Smola, B.~Sch{\"o}lkopf,
+  \href{https://doi.org/10.1023/B:STCO.0000035301.49549.88}{A tutorial on
+  support vector regression}, Statistics and Computing 14~(3) (2004) 199--222.
+\newblock \href {https://doi.org/10.1023/B:STCO.0000035301.49549.88}
+  {\path{doi:10.1023/B:STCO.0000035301.49549.88}}.
+\newline\urlprefix\url{https://doi.org/10.1023/B:STCO.0000035301.49549.88}
+
+\bibitem{Parani}
+{Sena Networks},
+  \href{https://www.senanetworks.com/products/parani-ud100-bluetooth-4-0-class1-usb-adapter-exchangeable-antenna}{{Parani-UD100}
+  {Bluetooth} 4.0 {Class1} {USB} adapter, exchangeable antenna}.
+\newline\urlprefix\url{https://www.senanetworks.com/products/parani-ud100-bluetooth-4-0-class1-usb-adapter-exchangeable-antenna}
+
+\bibitem{Bluez}
+{BlueZ Project}, \href{https://bluez.github.io/}{{BlueZ} library}.
+\newline\urlprefix\url{https://bluez.github.io/}
+
+\bibitem{Pinheiro2000}
+J.~C. Pinheiro, D.~M. Bates,
+  \href{https://doi.org/10.1007/b98882}{Mixed-Effects Models in {S} and
+  {S-PLUS}}, Springer, New York, 2000.
+\newblock \href {https://doi.org/10.1007/b98882} {\path{doi:10.1007/b98882}}.
+\newline\urlprefix\url{https://doi.org/10.1007/b98882}
+
+\end{thebibliography}

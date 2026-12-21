@@ -3,24 +3,17 @@ function plotUtils = getPlotUtils()
 %
 %   pltUtils = getPlotUitls() Createa a MATLAB structure with some
 %   definitions to standarized plots.
-%   
+%
 %   This function creates a structure with different elements that can be
 %   used to generate a plot. The elements that are created here are:
 %   - Set of colors
 %   - Set of markers
 %   - Text font size: labelSize, ticsSize, legendSize
-%  
+%
 %   Output:
 %   -------
 %   - plotUtils: Structure the above-mentioned data
-%   
-%   ----------------------------------------------------------
-%   Fernando J. Aranda
-%   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Universidad de Extremadura (UEx)
 %
-%   Last check: 19/06/2026
-%   -----------------------------------------------------------
 
 %% Output structure and basic elements
 plotUtils = struct;
@@ -28,26 +21,41 @@ plotUtils = struct;
 % =================================
 % Single figure default options
 % =================================
-plotUtils.labelSize  = 28;   
-plotUtils.titleSize  = 38;
-plotUtils.ticsSize   = 18;
-plotUtils.legendSize = 28;
+plotUtils.labelSize  = 28+3;
+plotUtils.titleSize  = 38+3;
+plotUtils.ticsSize   = 18+3;
+plotUtils.legendSize = 28+3;
 
-plotUtils.textSize       = 35;
-plotUtils.textTitleSize  = 40;
-plotUtils.textSizeLabels = 30;
-plotUtils.legendTextSize  = 30;
+plotUtils.textSize       = 35+3;
+plotUtils.textTitleSize  = 40+3;
+plotUtils.textSizeLabels = 30+3;
+plotUtils.legendTextSize  = 30+3;
 
-plotUtils.bigFigure.labelSize  = 35;   
+plotUtils.bigFigure.labelSize  = 35;
 plotUtils.bigFigure.titleSize  = 43;
 plotUtils.bigFigure.ticsSize   = 30;
 plotUtils.bigFigure.legendSize = 35;
 
 
+% IEEE
+% Final figure size close to IEEE one-column width
+plotUtils.figWidth  = 9.0;   % cm
+plotUtils.figHeight = 6.5;   % cm
+
+% Font sizes for final printed figure
+plotUtils.tickSize   = 10;
+plotUtils.labelSize  = 12;
+plotUtils.legendSize = 9;
+
+% Plot style
+plotUtils.markerSize = 6;
+plotUtils.lineWidth  = 1.4;
+
+
 % =================================
 % Subplot with 2 figures
 % =================================
-plotUtils.subplot2.labelSize  = 28;   
+plotUtils.subplot2.labelSize  = 28;
 plotUtils.subplot2.titleSize  = 35;
 plotUtils.subplot2.ticsSize   = 18;
 plotUtils.subplot2.legendSize = 28;
@@ -55,7 +63,7 @@ plotUtils.subplot2.legendSize = 28;
 % =================================
 % Subplot with 4 figures
 % =================================
-plotUtils.subplot4.labelSize  = 18;   
+plotUtils.subplot4.labelSize  = 18;
 plotUtils.subplot4.titleSize  = 22;
 plotUtils.subplot4.ticsSize   = 12;
 plotUtils.subplot4.legendSize = 17;
@@ -70,7 +78,7 @@ plotUtils.subplot4.position(4,:) = [0.55 0.1 pltSize pltSize];
 % =================================
 % Subplot with 4x4 figures
 % =================================
-plotUtils.subplot4x4.labelSize  = 13;   
+plotUtils.subplot4x4.labelSize  = 13;
 plotUtils.subplot4x4.titleSize  = 18;
 plotUtils.subplot4x4.ticsSize   = 7;
 plotUtils.subplot4x4.legendSize = 12;
@@ -171,3 +179,6 @@ darkGray        = [0.20 0.20 0.20];  % gris oscuro
 midGray         = [0.50 0.50 0.50];  % gris medio
 lightGray       = [0.80 0.80 0.80];  % gris claro
 plotUtils.grays = [darkGray; midGray; lightGray];
+
+
+end

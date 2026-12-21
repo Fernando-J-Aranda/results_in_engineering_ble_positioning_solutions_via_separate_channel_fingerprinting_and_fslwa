@@ -1,0 +1,900 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{aranda2022}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=239d9b83fcceb55f90c93193ea74cb9d}{%
+           family={Aranda},
+           familyi={A\bibinitperiod},
+           given={Fernando\bibnamedelima J.},
+           giveni={F\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=3b6dc423f022f2a830bf38f41c3bd1fb}{%
+           family={Parralejo},
+           familyi={P\bibinitperiod},
+           given={Felipe},
+           giveni={F\bibinitperiod}}}%
+        {{hash=3e97a76d7f4a2a3b18606cbbbaf442d0}{%
+           family={Álvarez},
+           familyi={Á\bibinitperiod},
+           given={Fernando\bibnamedelima J.},
+           giveni={F\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=2f562ed9682b5efff221e171d26236d2}{%
+           family={Paredes},
+           familyi={P\bibinitperiod},
+           given={José\bibnamedelima A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \strng{namehash}{a9b44bd7ec1e41215afd597ef68c4f15}
+      \strng{fullhash}{74e7e017ed5dfae1ee1c5b9b981ffba7}
+      \strng{fullhashraw}{74e7e017ed5dfae1ee1c5b9b981ffba7}
+      \strng{bibnamehash}{c7608b7e18acd560583c5a88bd07c33e}
+      \strng{authorbibnamehash}{c7608b7e18acd560583c5a88bd07c33e}
+      \strng{authornamehash}{a9b44bd7ec1e41215afd597ef68c4f15}
+      \strng{authorfullhash}{74e7e017ed5dfae1ee1c5b9b981ffba7}
+      \strng{authorfullhashraw}{74e7e017ed5dfae1ee1c5b9b981ffba7}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Expert Systems with Applications}
+      \field{title}{Performance Analysis of Fingerprinting Indoor Positioning Methods with {BLE}}
+      \field{volume}{202}
+      \field{year}{2022}
+      \field{pages}{117095}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1016/j.eswa.2022.117095
+      \endverb
+    \endentry
+    \entry{Bahl2000}{inproceedings}{}{}
+      \name{author}{2}{}{%
+        {{hash=38806c0cbf88fcbb4fb5448d30af796e}{%
+           family={Bahl},
+           familyi={B\bibinitperiod},
+           given={Paramvir},
+           giveni={P\bibinitperiod}}}%
+        {{hash=58e025cc367099a218bdb055c96bb927}{%
+           family={Padmanabhan},
+           familyi={P\bibinitperiod},
+           given={Venkata\bibnamedelima N.},
+           giveni={V\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+      }
+      \strng{namehash}{acdac437cbcff8d31878b78407aa76a2}
+      \strng{fullhash}{acdac437cbcff8d31878b78407aa76a2}
+      \strng{fullhashraw}{acdac437cbcff8d31878b78407aa76a2}
+      \strng{bibnamehash}{acdac437cbcff8d31878b78407aa76a2}
+      \strng{authorbibnamehash}{acdac437cbcff8d31878b78407aa76a2}
+      \strng{authornamehash}{acdac437cbcff8d31878b78407aa76a2}
+      \strng{authorfullhash}{acdac437cbcff8d31878b78407aa76a2}
+      \strng{authorfullhashraw}{acdac437cbcff8d31878b78407aa76a2}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings IEEE INFOCOM 2000}
+      \field{title}{{RADAR}: An In-Building {RF}-Based User Location and Tracking System}
+      \field{volume}{2}
+      \field{year}{2000}
+      \field{pages}{775\bibrangedash 784}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1109/INFCOM.2000.832252
+      \endverb
+    \endentry
+    \entry{Wei2011}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=2e4a1c82a2c32b6d0aadaefd45ad0110}{%
+           family={Meng},
+           familyi={M\bibinitperiod},
+           given={Wei},
+           giveni={W\bibinitperiod}}}%
+        {{hash=3a7e3804fa261502a55093fea11fceea}{%
+           family={Xiao},
+           familyi={X\bibinitperiod},
+           given={Wendong},
+           giveni={W\bibinitperiod}}}%
+        {{hash=b746d47ff1bbe59b8b0019fcc4134c96}{%
+           family={Ni},
+           familyi={N\bibinitperiod},
+           given={Wei},
+           giveni={W\bibinitperiod}}}%
+        {{hash=6612a22036aa1ecba88a6f903e89a602}{%
+           family={Xie},
+           familyi={X\bibinitperiod},
+           given={Lihua},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{9437dc0e912ee40f514b7dd099201e3c}
+      \strng{fullhash}{d648f10aeeeb91a9ec3bae22bdb9fdb0}
+      \strng{fullhashraw}{d648f10aeeeb91a9ec3bae22bdb9fdb0}
+      \strng{bibnamehash}{b9d3782ba8d5fb1dc8feb4c9a4c41570}
+      \strng{authorbibnamehash}{b9d3782ba8d5fb1dc8feb4c9a4c41570}
+      \strng{authornamehash}{9437dc0e912ee40f514b7dd099201e3c}
+      \strng{authorfullhash}{d648f10aeeeb91a9ec3bae22bdb9fdb0}
+      \strng{authorfullhashraw}{d648f10aeeeb91a9ec3bae22bdb9fdb0}
+      \field{extraname}{1}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2011 International Conference on Indoor Positioning and Indoor Navigation}
+      \field{title}{Secure and Robust {Wi-Fi} Fingerprinting Indoor Localization}
+      \field{year}{2011}
+      \field{pages}{1\bibrangedash 7}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.1109/IPIN.2011.6071908
+      \endverb
+    \endentry
+    \entry{STELLA20146738}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=c9021f38df144b69798836c08175b59e}{%
+           family={Stella},
+           familyi={S\bibinitperiod},
+           given={M.},
+           giveni={M\bibinitperiod}}}%
+        {{hash=f37d6233b72d83fcd1e10da7fbfd6750}{%
+           family={Russo},
+           familyi={R\bibinitperiod},
+           given={M.},
+           giveni={M\bibinitperiod}}}%
+        {{hash=a347c3a4829ca628d509087a2c957c80}{%
+           family={Begušić},
+           familyi={B\bibinitperiod},
+           given={D.},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{bc05233652c5074fdcff4737e823a723}
+      \strng{fullhash}{359258ae5b85a1aefcd87cf0a516613a}
+      \strng{fullhashraw}{359258ae5b85a1aefcd87cf0a516613a}
+      \strng{bibnamehash}{17447fe17c4ea8e420822d127fdb6388}
+      \strng{authorbibnamehash}{17447fe17c4ea8e420822d127fdb6388}
+      \strng{authornamehash}{bc05233652c5074fdcff4737e823a723}
+      \strng{authorfullhash}{359258ae5b85a1aefcd87cf0a516613a}
+      \strng{authorfullhashraw}{359258ae5b85a1aefcd87cf0a516613a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Expert Systems with Applications}
+      \field{number}{15}
+      \field{title}{Fingerprinting Based Localization in Heterogeneous Wireless Networks}
+      \field{volume}{41}
+      \field{year}{2014}
+      \field{pages}{6738\bibrangedash 6747}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1016/j.eswa.2014.05.016
+      \endverb
+    \endentry
+    \entry{TorresSospedra2015}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=daa94a68a0c306242f6c2aa1ac67fdd6}{%
+           family={Torres-Sospedra},
+           familyi={T\bibinithyphendelim S\bibinitperiod},
+           given={Joaquín},
+           giveni={J\bibinitperiod}}}%
+        {{hash=bf5eebd753b407dee109f0679fe470c1}{%
+           family={Montoliu},
+           familyi={M\bibinitperiod},
+           given={Raúl},
+           giveni={R\bibinitperiod}}}%
+        {{hash=54af46f81fc40e94ba90e7654db663c7}{%
+           family={Trilles},
+           familyi={T\bibinitperiod},
+           given={Sergio},
+           giveni={S\bibinitperiod}}}%
+        {{hash=0432e7ec3a33df62a2abc16dba5bc6fd}{%
+           family={Belmonte},
+           familyi={B\bibinitperiod},
+           given={Óscar},
+           giveni={Ó\bibinitperiod}}}%
+        {{hash=944e8cd7d901724d587181bc77afefeb}{%
+           family={Huerta},
+           familyi={H\bibinitperiod},
+           given={Joaquín},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{e4fcff2ec437ca83ef335850905a5dbc}
+      \strng{fullhash}{a078f319bfec747da200f60919cd05fe}
+      \strng{fullhashraw}{a078f319bfec747da200f60919cd05fe}
+      \strng{bibnamehash}{3de66c0694c5d8c3cb2429475aa0fbcc}
+      \strng{authorbibnamehash}{3de66c0694c5d8c3cb2429475aa0fbcc}
+      \strng{authornamehash}{e4fcff2ec437ca83ef335850905a5dbc}
+      \strng{authorfullhash}{a078f319bfec747da200f60919cd05fe}
+      \strng{authorfullhashraw}{a078f319bfec747da200f60919cd05fe}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Expert Systems with Applications}
+      \field{number}{23}
+      \field{title}{Comprehensive Analysis of Distance and Similarity Measures for {Wi-Fi} Fingerprinting Indoor Positioning Systems}
+      \field{volume}{42}
+      \field{year}{2015}
+      \field{pages}{9263\bibrangedash 9278}
+      \range{pages}{16}
+      \verb{doi}
+      \verb 10.1016/j.eswa.2015.08.013
+      \endverb
+    \endentry
+    \entry{peng2016}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=6baef2cd1873a62fed8b3e6e02b4d6e4}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Yiran},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=cf745283942ac59f428ea2d256b03f9f}{%
+           family={Fan},
+           familyi={F\bibinitperiod},
+           given={Wentao},
+           giveni={W\bibinitperiod}}}%
+        {{hash=1396bd1cc9571700d9ac864e619ae646}{%
+           family={Dong},
+           familyi={D\bibinitperiod},
+           given={Xin},
+           giveni={X\bibinitperiod}}}%
+        {{hash=2ae30fa8e348ef8dc9a521e98eb79545}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Xing},
+           giveni={X\bibinitperiod}}}%
+      }
+      \strng{namehash}{848faca018ba079c8bb9474562b344d0}
+      \strng{fullhash}{d1752fa9fe419a599af11015cac25846}
+      \strng{fullhashraw}{d1752fa9fe419a599af11015cac25846}
+      \strng{bibnamehash}{9e6b804add9f4d7813611ef4b647e1a1}
+      \strng{authorbibnamehash}{9e6b804add9f4d7813611ef4b647e1a1}
+      \strng{authornamehash}{848faca018ba079c8bb9474562b344d0}
+      \strng{authorfullhash}{d1752fa9fe419a599af11015cac25846}
+      \strng{authorfullhashraw}{d1752fa9fe419a599af11015cac25846}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2016 Intl IEEE Conferences on Ubiquitous Intelligence Computing, Advanced and Trusted Computing, Scalable Computing and Communications, Cloud and Big Data Computing, Internet of People, and Smart World Congress}
+      \field{title}{An Iterative Weighted {KNN} ({IW-KNN}) Based Indoor Localization Method in Bluetooth Low Energy ({BLE}) Environment}
+      \field{year}{2016}
+      \field{pages}{794\bibrangedash 800}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.1109/UIC-ATC-SCALCOM-CBDCOM-IOP-SMARTWORLD.2016.0127
+      \endverb
+    \endentry
+    \entry{Battiti02FirstML}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=6beb9146d6cc0d431a418b42a0acf6b6}{%
+           family={Battiti},
+           familyi={B\bibinitperiod},
+           given={Roberto},
+           giveni={R\bibinitperiod}}}%
+        {{hash=606ec3b5f3b050a6f65cd474ca8d69cf}{%
+           family={Villani},
+           familyi={V\bibinitperiod},
+           given={Alessandro},
+           giveni={A\bibinitperiod}}}%
+        {{hash=0b431da0d39f22ff811a211e9d0eb208}{%
+           family={Le\bibnamedelima Nhat},
+           familyi={L\bibinitperiod\bibinitdelim N\bibinitperiod},
+           given={Thang},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{80ec72d4400cef5e4d60c52ac9697c9f}
+      \strng{fullhash}{882de5d47b1d008a7e86308e48328c96}
+      \strng{fullhashraw}{882de5d47b1d008a7e86308e48328c96}
+      \strng{bibnamehash}{21bc9559a3411ca637943fc55dd8b162}
+      \strng{authorbibnamehash}{21bc9559a3411ca637943fc55dd8b162}
+      \strng{authornamehash}{80ec72d4400cef5e4d60c52ac9697c9f}
+      \strng{authorfullhash}{882de5d47b1d008a7e86308e48328c96}
+      \strng{authorfullhashraw}{882de5d47b1d008a7e86308e48328c96}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{IEEE Conference on Applications, Information and Network Security}
+      \field{title}{Neural Network Models for Intelligent Networks: Deriving the Location from Signal Patterns}
+      \field{year}{2002}
+    \endentry
+    \entry{Fang2008}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=1949ed1f1b1183b2817d677eb93f8ec5}{%
+           family={Fang},
+           familyi={F\bibinitperiod},
+           given={Shih-Hau},
+           giveni={S\bibinithyphendelim H\bibinitperiod}}}%
+        {{hash=27d2df49ef8bd82282b6f5c56d77456e}{%
+           family={Lin},
+           familyi={L\bibinitperiod},
+           given={Tsung-Nan},
+           giveni={T\bibinithyphendelim N\bibinitperiod}}}%
+      }
+      \strng{namehash}{f35b500c5c43c8de118fa7403b0df830}
+      \strng{fullhash}{f35b500c5c43c8de118fa7403b0df830}
+      \strng{fullhashraw}{f35b500c5c43c8de118fa7403b0df830}
+      \strng{bibnamehash}{f35b500c5c43c8de118fa7403b0df830}
+      \strng{authorbibnamehash}{f35b500c5c43c8de118fa7403b0df830}
+      \strng{authornamehash}{f35b500c5c43c8de118fa7403b0df830}
+      \strng{authorfullhash}{f35b500c5c43c8de118fa7403b0df830}
+      \strng{authorfullhashraw}{f35b500c5c43c8de118fa7403b0df830}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Transactions on Neural Networks}
+      \field{number}{11}
+      \field{title}{Indoor Location System Based on Discriminant-Adaptive Neural Network in {IEEE} 802.11 Environments}
+      \field{volume}{19}
+      \field{year}{2008}
+      \field{pages}{1973\bibrangedash 1978}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1109/TNN.2008.2005494
+      \endverb
+    \endentry
+    \entry{Jiang2016}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=496ce3150ebf4dd5ff853ae5d56fc702}{%
+           family={Xu},
+           familyi={X\bibinitperiod},
+           given={Jiang},
+           giveni={J\bibinitperiod}}}%
+        {{hash=796e05643c8f257fc40abf4202e7a455}{%
+           family={Dai},
+           familyi={D\bibinitperiod},
+           given={Huan},
+           giveni={H\bibinitperiod}}}%
+        {{hash=a70b0e674df050b9263779d7740442c7}{%
+           family={Ying},
+           familyi={Y\bibinitperiod},
+           given={Wen-Hao},
+           giveni={W\bibinithyphendelim H\bibinitperiod}}}%
+      }
+      \strng{namehash}{71572881ef98f2e0f2e20c6bed96086a}
+      \strng{fullhash}{e97b1f946300399c177a35bcbd683b67}
+      \strng{fullhashraw}{e97b1f946300399c177a35bcbd683b67}
+      \strng{bibnamehash}{8e3a88aaddb03bc0474371830953c514}
+      \strng{authorbibnamehash}{8e3a88aaddb03bc0474371830953c514}
+      \strng{authornamehash}{71572881ef98f2e0f2e20c6bed96086a}
+      \strng{authorfullhash}{e97b1f946300399c177a35bcbd683b67}
+      \strng{authorfullhashraw}{e97b1f946300399c177a35bcbd683b67}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IET Communications}
+      \field{title}{Multi-Layer Neural Network for Received Signal Strength-Based Indoor Localisation}
+      \field{volume}{10}
+      \field{year}{2016}
+      \verb{doi}
+      \verb 10.1049/iet-com.2015.0469
+      \endverb
+    \endentry
+    \entry{Meng2019}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=7d0a2d22cfe2795243c862d76c843677}{%
+           family={Meng},
+           familyi={M\bibinitperiod},
+           given={Hong},
+           giveni={H\bibinitperiod}}}%
+        {{hash=92e681542c75b8b3c9f06eddc579ac9e}{%
+           family={Yuan},
+           familyi={Y\bibinitperiod},
+           given={Feng},
+           giveni={F\bibinitperiod}}}%
+        {{hash=126eb2626ab18d7d0a7a59b18b3e1980}{%
+           family={Yan},
+           familyi={Y\bibinitperiod},
+           given={Tao},
+           giveni={T\bibinitperiod}}}%
+        {{hash=3fcee184d40e0e106f8a4caa10f89783}{%
+           family={Zeng},
+           familyi={Z\bibinitperiod},
+           given={Ming},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{74e4404d0fe088221a41cc8aa4ffd4b9}
+      \strng{fullhash}{80815cc4fb062e4a433c309f936baaac}
+      \strng{fullhashraw}{80815cc4fb062e4a433c309f936baaac}
+      \strng{bibnamehash}{3a42f2797f81326623a48778474e7a3a}
+      \strng{authorbibnamehash}{3a42f2797f81326623a48778474e7a3a}
+      \strng{authornamehash}{74e4404d0fe088221a41cc8aa4ffd4b9}
+      \strng{authorfullhash}{80815cc4fb062e4a433c309f936baaac}
+      \strng{authorfullhashraw}{80815cc4fb062e4a433c309f936baaac}
+      \field{extraname}{2}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Access}
+      \field{title}{Indoor Positioning of {RBF} Neural Network Based on Improved Fast Clustering Algorithm Combined with {LM} Algorithm}
+      \field{volume}{7}
+      \field{year}{2019}
+      \field{pages}{5932\bibrangedash 5945}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.1109/ACCESS.2018.2888616
+      \endverb
+    \endentry
+    \entry{Brunato2005SLT}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=5ec47d79225e48b6da948a3a13c30823}{%
+           family={Brunato},
+           familyi={B\bibinitperiod},
+           given={Mauro},
+           giveni={M\bibinitperiod}}}%
+        {{hash=6beb9146d6cc0d431a418b42a0acf6b6}{%
+           family={Battiti},
+           familyi={B\bibinitperiod},
+           given={Roberto},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{0a5faa78df8760ac312e76d5d8134b3e}
+      \strng{fullhash}{0a5faa78df8760ac312e76d5d8134b3e}
+      \strng{fullhashraw}{0a5faa78df8760ac312e76d5d8134b3e}
+      \strng{bibnamehash}{0a5faa78df8760ac312e76d5d8134b3e}
+      \strng{authorbibnamehash}{0a5faa78df8760ac312e76d5d8134b3e}
+      \strng{authornamehash}{0a5faa78df8760ac312e76d5d8134b3e}
+      \strng{authorfullhash}{0a5faa78df8760ac312e76d5d8134b3e}
+      \strng{authorfullhashraw}{0a5faa78df8760ac312e76d5d8134b3e}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computer Networks}
+      \field{number}{6}
+      \field{title}{Statistical Learning Theory for Location Fingerprinting in Wireless {LANs}}
+      \field{volume}{47}
+      \field{year}{2005}
+      \field{pages}{825\bibrangedash 845}
+      \range{pages}{21}
+      \verb{doi}
+      \verb 10.1016/j.comnet.2004.09.004
+      \endverb
+    \endentry
+    \entry{Figuera2012}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=9b3a64ae3e36a68d733839e97759dcc5}{%
+           family={Figuera},
+           familyi={F\bibinitperiod},
+           given={Carlos},
+           giveni={C\bibinitperiod}}}%
+        {{hash=11ecc08e38b12bd1b9a626823a8e77e1}{%
+           family={Rojo-Álvarez},
+           familyi={R\bibinithyphendelim Á\bibinitperiod},
+           given={José\bibnamedelima Luis},
+           giveni={J\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=a4f585d04f1697bc3c1f1155c6e24d95}{%
+           family={Wilby},
+           familyi={W\bibinitperiod},
+           given={Mark},
+           giveni={M\bibinitperiod}}}%
+        {{hash=b38365e7bb88890d66e3f59f1d86d997}{%
+           family={Mora-Jiménez},
+           familyi={M\bibinithyphendelim J\bibinitperiod},
+           given={Inmaculada},
+           giveni={I\bibinitperiod}}}%
+        {{hash=4d14a78d6cbfac4d9a593feff6a3603b}{%
+           family={Caamaño},
+           familyi={C\bibinitperiod},
+           given={Antonio\bibnamedelima J.},
+           giveni={A\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+      }
+      \strng{namehash}{f8e61d599bfc074d58d99f5240f60e6a}
+      \strng{fullhash}{914b5ae03e2757561540926579ae716e}
+      \strng{fullhashraw}{914b5ae03e2757561540926579ae716e}
+      \strng{bibnamehash}{8dcaa2ba27edd631eeaa2d55c627df03}
+      \strng{authorbibnamehash}{8dcaa2ba27edd631eeaa2d55c627df03}
+      \strng{authornamehash}{f8e61d599bfc074d58d99f5240f60e6a}
+      \strng{authorfullhash}{914b5ae03e2757561540926579ae716e}
+      \strng{authorfullhashraw}{914b5ae03e2757561540926579ae716e}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Signal Processing}
+      \field{number}{9}
+      \field{title}{Advanced Support Vector Machines for 802.11 Indoor Location}
+      \field{volume}{92}
+      \field{year}{2012}
+      \field{pages}{2126\bibrangedash 2136}
+      \range{pages}{11}
+      \verb{doi}
+      \verb 10.1016/j.sigpro.2012.01.026
+      \endverb
+    \endentry
+    \entry{Smola2004}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=fb79b74540aea302c5a1a212a88331b1}{%
+           family={Smola},
+           familyi={S\bibinitperiod},
+           given={Alex\bibnamedelima J.},
+           giveni={A\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=ca31cc11ec9370460148c3a9c48fce45}{%
+           family={Schölkopf},
+           familyi={S\bibinitperiod},
+           given={Bernhard},
+           giveni={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{a1c29fde1555f961020fa648d63f452d}
+      \strng{fullhash}{a1c29fde1555f961020fa648d63f452d}
+      \strng{fullhashraw}{a1c29fde1555f961020fa648d63f452d}
+      \strng{bibnamehash}{a1c29fde1555f961020fa648d63f452d}
+      \strng{authorbibnamehash}{a1c29fde1555f961020fa648d63f452d}
+      \strng{authornamehash}{a1c29fde1555f961020fa648d63f452d}
+      \strng{authorfullhash}{a1c29fde1555f961020fa648d63f452d}
+      \strng{authorfullhashraw}{a1c29fde1555f961020fa648d63f452d}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Statistics and Computing}
+      \field{number}{3}
+      \field{title}{A Tutorial on Support Vector Regression}
+      \field{volume}{14}
+      \field{year}{2004}
+      \field{pages}{199\bibrangedash 222}
+      \range{pages}{24}
+      \verb{doi}
+      \verb 10.1023/B:STCO.0000035301.49549.88
+      \endverb
+    \endentry
+    \entry{Bekkali2011}{inproceedings}{}{}
+      \name{author}{5}{}{%
+        {{hash=f610082e52b6d1c3051b762b7cd70731}{%
+           family={Bekkali},
+           familyi={B\bibinitperiod},
+           given={A.},
+           giveni={A\bibinitperiod}}}%
+        {{hash=0731c15fbe24904b19a27c625454dfd3}{%
+           family={Masuo},
+           familyi={M\bibinitperiod},
+           given={T.},
+           giveni={T\bibinitperiod}}}%
+        {{hash=d9c9d82e708bf8b27288cfe93ad37f3c}{%
+           family={Tominaga},
+           familyi={T\bibinitperiod},
+           given={T.},
+           giveni={T\bibinitperiod}}}%
+        {{hash=18ac928a227340b313cb56a8c1bc1bca}{%
+           family={Nakamoto},
+           familyi={N\bibinitperiod},
+           given={N.},
+           giveni={N\bibinitperiod}}}%
+        {{hash=d6f7cf2c55602d00dba397680ffeade3}{%
+           family={Ban},
+           familyi={B\bibinitperiod},
+           given={H.},
+           giveni={H\bibinitperiod}}}%
+      }
+      \strng{namehash}{35fe4cebba41dc11ba2d335a1d51daab}
+      \strng{fullhash}{f6b4868deb0ed7eb73b34fe764dcb5f1}
+      \strng{fullhashraw}{f6b4868deb0ed7eb73b34fe764dcb5f1}
+      \strng{bibnamehash}{4dc7a45521df65de3fc0d754aee61540}
+      \strng{authorbibnamehash}{4dc7a45521df65de3fc0d754aee61540}
+      \strng{authornamehash}{35fe4cebba41dc11ba2d335a1d51daab}
+      \strng{authorfullhash}{f6b4868deb0ed7eb73b34fe764dcb5f1}
+      \strng{authorfullhashraw}{f6b4868deb0ed7eb73b34fe764dcb5f1}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2011 IEEE International Conference on Signal Processing, Communications and Computing}
+      \field{title}{Gaussian Processes for Learning-Based Indoor Localization}
+      \field{year}{2011}
+      \field{pages}{1\bibrangedash 6}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1109/ICSPCC.2011.6061737
+      \endverb
+    \endentry
+    \entry{Subedi2018}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=981441e0ec4027aa7d70f856eb9e3a69}{%
+           family={Subedi},
+           familyi={S\bibinitperiod},
+           given={Santosh},
+           giveni={S\bibinitperiod}}}%
+        {{hash=db874b4e20bb32ee02f01fa2c4bccc4b}{%
+           family={Pyun},
+           familyi={P\bibinitperiod},
+           given={Jae-Young},
+           giveni={J\bibinithyphendelim Y\bibinitperiod}}}%
+      }
+      \strng{namehash}{4ef53e6d46a1ad68a0270817e4523a8d}
+      \strng{fullhash}{4ef53e6d46a1ad68a0270817e4523a8d}
+      \strng{fullhashraw}{4ef53e6d46a1ad68a0270817e4523a8d}
+      \strng{bibnamehash}{4ef53e6d46a1ad68a0270817e4523a8d}
+      \strng{authorbibnamehash}{4ef53e6d46a1ad68a0270817e4523a8d}
+      \strng{authornamehash}{4ef53e6d46a1ad68a0270817e4523a8d}
+      \strng{authorfullhash}{4ef53e6d46a1ad68a0270817e4523a8d}
+      \strng{authorfullhashraw}{4ef53e6d46a1ad68a0270817e4523a8d}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Sensors}
+      \field{number}{12}
+      \field{title}{Lightweight Workload Fingerprinting Localization Using Affinity Propagation Clustering and Gaussian Process Regression}
+      \field{volume}{18}
+      \field{year}{2018}
+      \field{pages}{4267}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.3390/s18124267
+      \endverb
+    \endentry
+    \entry{LopezPastor2024Dataset}{dataset}{}{}
+      \name{author}{5}{}{%
+        {{hash=e8f05cc4ccc27d25a95c92abcb35f44c}{%
+           family={López-Pastor},
+           familyi={L\bibinithyphendelim P\bibinitperiod},
+           given={J.\bibnamedelimi A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=95a0ed24aadf86ffcbb85b2df626923b}{%
+           family={Hernández-Mateos},
+           familyi={H\bibinithyphendelim M\bibinitperiod},
+           given={A.\bibnamedelimi D.},
+           giveni={A\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=3168afe6a933aa66f55edfca81579d27}{%
+           family={Gil-Martínez},
+           familyi={G\bibinithyphendelim M\bibinitperiod},
+           given={A.},
+           giveni={A\bibinitperiod}}}%
+        {{hash=4792fa1191cc4aeffd67b9f47d241a45}{%
+           family={Algaba-Brazález},
+           familyi={A\bibinithyphendelim B\bibinitperiod},
+           given={A.},
+           giveni={A\bibinitperiod}}}%
+        {{hash=10c875c1b38deca763c7b7c9d3d23c66}{%
+           family={Gómez-Tornero},
+           familyi={G\bibinithyphendelim T\bibinitperiod},
+           given={J.\bibnamedelimi L.},
+           giveni={J\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Zenodo}%
+      }
+      \strng{namehash}{148c0877590325d7ed36df2e9daa6377}
+      \strng{fullhash}{209ee7febc2934706ee5c697ec3432e4}
+      \strng{fullhashraw}{209ee7febc2934706ee5c697ec3432e4}
+      \strng{bibnamehash}{ec4bdf9aceb795ffc9d77a3b4d2efc70}
+      \strng{authorbibnamehash}{ec4bdf9aceb795ffc9d77a3b4d2efc70}
+      \strng{authornamehash}{148c0877590325d7ed36df2e9daa6377}
+      \strng{authorfullhash}{209ee7febc2934706ee5c697ec3432e4}
+      \strng{authorfullhashraw}{209ee7febc2934706ee5c697ec3432e4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{Bluetooth Low Energy Separate Channel Fingerprinting dataset with Frequency-Scanned Antennas and Monopole}}
+      \field{year}{2024}
+      \verb{doi}
+      \verb 10.5281/zenodo.14548531
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.5281/zenodo.14548531
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.5281/zenodo.14548531
+      \endverb
+    \endentry
+    \entry{PASTOR2025101732}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=ca8f859fedbba8de48a7b46383da2096}{%
+           family={López\bibnamedelima Pastor},
+           familyi={L\bibinitperiod\bibinitdelim P\bibinitperiod},
+           given={José\bibnamedelima A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=58b734706e527befd7b1205e1349bbe6}{%
+           family={Gil-Martínez},
+           familyi={G\bibinithyphendelim M\bibinitperiod},
+           given={Alejandro},
+           giveni={A\bibinitperiod}}}%
+        {{hash=01593870c704b6cd5fded19e2afc8c39}{%
+           family={Hernández\bibnamedelima Mateos},
+           familyi={H\bibinitperiod\bibinitdelim M\bibinitperiod},
+           given={Antonio},
+           giveni={A\bibinitperiod}}}%
+        {{hash=82bb1c193c29a79654b9fb36dd92dfc4}{%
+           family={Algaba-Brazález},
+           familyi={A\bibinithyphendelim B\bibinitperiod},
+           given={Astrid},
+           giveni={A\bibinitperiod}}}%
+        {{hash=8825caafac883d61135aac738bf3c83e}{%
+           family={Gómez\bibnamedelima Tornero},
+           familyi={G\bibinitperiod\bibinitdelim T\bibinitperiod},
+           given={José\bibnamedelima Luis},
+           giveni={J\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \strng{namehash}{f0eaa12ed598e9963ca99e99fec2dfd9}
+      \strng{fullhash}{78af6d663c738dc039b93b6918f501c1}
+      \strng{fullhashraw}{78af6d663c738dc039b93b6918f501c1}
+      \strng{bibnamehash}{514163576176764c1bb695df83c33df4}
+      \strng{authorbibnamehash}{514163576176764c1bb695df83c33df4}
+      \strng{authornamehash}{f0eaa12ed598e9963ca99e99fec2dfd9}
+      \strng{authorfullhash}{78af6d663c738dc039b93b6918f501c1}
+      \strng{authorfullhashraw}{78af6d663c738dc039b93b6918f501c1}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Internet of Things}
+      \field{title}{Bluetooth Low Energy Separate-Channel Fingerprinting with Frequency-Scanned Antennas}
+      \field{volume}{33}
+      \field{year}{2025}
+      \field{pages}{101732}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1016/j.iot.2025.101732
+      \endverb
+    \endentry
+    \entry{Pinheiro2000}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=e5166a8d30c5e8bdb2ae36273ae0e7dd}{%
+           family={Pinheiro},
+           familyi={P\bibinitperiod},
+           given={José\bibnamedelima C.},
+           giveni={J\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+        {{hash=360dc0972db106db1f3c633e3c95e02e}{%
+           family={Bates},
+           familyi={B\bibinitperiod},
+           given={Douglas\bibnamedelima M.},
+           giveni={D\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {New York}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{d95ee54c06b3ac709f1e1e13fcb5f017}
+      \strng{fullhash}{d95ee54c06b3ac709f1e1e13fcb5f017}
+      \strng{fullhashraw}{d95ee54c06b3ac709f1e1e13fcb5f017}
+      \strng{bibnamehash}{d95ee54c06b3ac709f1e1e13fcb5f017}
+      \strng{authorbibnamehash}{d95ee54c06b3ac709f1e1e13fcb5f017}
+      \strng{authornamehash}{d95ee54c06b3ac709f1e1e13fcb5f017}
+      \strng{authorfullhash}{d95ee54c06b3ac709f1e1e13fcb5f017}
+      \strng{authorfullhashraw}{d95ee54c06b3ac709f1e1e13fcb5f017}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Mixed-Effects Models in {S} and {S-PLUS}}
+      \field{year}{2000}
+      \verb{doi}
+      \verb 10.1007/b98882
+      \endverb
+    \endentry
+    \entry{Limpert2001}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=8a71cc82efc3f8667f06bba2b43b9b1c}{%
+           family={Limpert},
+           familyi={L\bibinitperiod},
+           given={Eckhard},
+           giveni={E\bibinitperiod}}}%
+        {{hash=161b9f6546368301e273d8478b7eb1c7}{%
+           family={Stahel},
+           familyi={S\bibinitperiod},
+           given={Werner\bibnamedelima A.},
+           giveni={W\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=cffdb70cb495d06dc6792ca4d4c40999}{%
+           family={Abbt},
+           familyi={A\bibinitperiod},
+           given={Markus},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{bc43c5a50cfe04a4d0236c72ea85eeb0}
+      \strng{fullhash}{e1cb1395ed48f7ce0ed6347ef97045ab}
+      \strng{fullhashraw}{e1cb1395ed48f7ce0ed6347ef97045ab}
+      \strng{bibnamehash}{17e60ff01388795ace25d5cf31502cdd}
+      \strng{authorbibnamehash}{17e60ff01388795ace25d5cf31502cdd}
+      \strng{authornamehash}{bc43c5a50cfe04a4d0236c72ea85eeb0}
+      \strng{authorfullhash}{e1cb1395ed48f7ce0ed6347ef97045ab}
+      \strng{authorfullhashraw}{e1cb1395ed48f7ce0ed6347ef97045ab}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{BioScience}
+      \field{number}{5}
+      \field{title}{Log-Normal Distributions across the Sciences: Keys and Clues}
+      \field{volume}{51}
+      \field{year}{2001}
+      \field{pages}{341\bibrangedash 352}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2
+      \endverb
+    \endentry
+    \entry{Kuznetsova2017}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=7cd3845a800c3291e727a82c1f2df45e}{%
+           family={Kuznetsova},
+           familyi={K\bibinitperiod},
+           given={Alexandra},
+           giveni={A\bibinitperiod}}}%
+        {{hash=17e06e730e273b9c94400089772b8b02}{%
+           family={Brockhoff},
+           familyi={B\bibinitperiod},
+           given={Per\bibnamedelima B.},
+           giveni={P\bibinitperiod\bibinitdelim B\bibinitperiod}}}%
+        {{hash=54ec03df91a5b51c9a62ed4f70da8712}{%
+           family={Christensen},
+           familyi={C\bibinitperiod},
+           given={Rune\bibnamedelimb H.\bibnamedelimi B.},
+           giveni={R\bibinitperiod\bibinitdelim H\bibinitperiod\bibinitdelim B\bibinitperiod}}}%
+      }
+      \strng{namehash}{ee90b672a0dbf4106ee60268eb8768fd}
+      \strng{fullhash}{0734b43304bc167fad6d2532bc75460a}
+      \strng{fullhashraw}{0734b43304bc167fad6d2532bc75460a}
+      \strng{bibnamehash}{db49293f51df91cc4d979c7fca97b1c5}
+      \strng{authorbibnamehash}{db49293f51df91cc4d979c7fca97b1c5}
+      \strng{authornamehash}{ee90b672a0dbf4106ee60268eb8768fd}
+      \strng{authorfullhash}{0734b43304bc167fad6d2532bc75460a}
+      \strng{authorfullhashraw}{0734b43304bc167fad6d2532bc75460a}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Statistical Software}
+      \field{number}{13}
+      \field{title}{{lmerTest} Package: Tests in Linear Mixed Effects Models}
+      \field{volume}{82}
+      \field{year}{2017}
+      \field{pages}{1\bibrangedash 26}
+      \range{pages}{26}
+      \verb{doi}
+      \verb 10.18637/jss.v082.i13
+      \endverb
+    \endentry
+    \entry{Holm1979}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=23b6a8c4d3d9710bb3b84d15d65dc86e}{%
+           family={Holm},
+           familyi={H\bibinitperiod},
+           given={Sture},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{23b6a8c4d3d9710bb3b84d15d65dc86e}
+      \strng{fullhash}{23b6a8c4d3d9710bb3b84d15d65dc86e}
+      \strng{fullhashraw}{23b6a8c4d3d9710bb3b84d15d65dc86e}
+      \strng{bibnamehash}{23b6a8c4d3d9710bb3b84d15d65dc86e}
+      \strng{authorbibnamehash}{23b6a8c4d3d9710bb3b84d15d65dc86e}
+      \strng{authornamehash}{23b6a8c4d3d9710bb3b84d15d65dc86e}
+      \strng{authorfullhash}{23b6a8c4d3d9710bb3b84d15d65dc86e}
+      \strng{authorfullhashraw}{23b6a8c4d3d9710bb3b84d15d65dc86e}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scandinavian Journal of Statistics}
+      \field{number}{2}
+      \field{title}{A Simple Sequentially Rejective Multiple Test Procedure}
+      \field{volume}{6}
+      \field{year}{1979}
+      \field{pages}{65\bibrangedash 70}
+      \range{pages}{6}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

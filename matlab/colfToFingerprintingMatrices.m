@@ -4,27 +4,23 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
 %   matrixDB = colfToFingerprintingMatrices(db) converts a database
 %
 %
-%   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Universidad de Extremadura
-%
-%   Author: Fernando J. Aranda
 
   try
         % -------- Defaults ---------------------------------------------------------
         if nargin < 2, flags = struct; end
         if ~isfield(flags,'separateFrequencies'),          flags.separateFrequencies  = false; end
-        
+
         % -------- Target x split combinations available ---------------------
         %{
             TODO: Check, it is better to compute it individually for each
             case.
-     
+
         %}
         combVars                 = {'targetId','dataSplitType'};
         existingVars             = combVars(ismember(combVars, db.data.Properties.VariableNames));
         targetSplitGrid          = unique(db.data(:,existingVars), 'rows');
         nTargetSplitCombinations = size(targetSplitGrid,1);
-        
+
         % ---- Spatial reference combinations ---------------------------------------
         combVars = {'orientation_angle','referencePointId','campaignId'};
         existingVars  = combVars(ismember(combVars, db.data.Properties.VariableNames));
@@ -61,11 +57,11 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
             - Loop 2: Spatial references. This loops runs over all
             different time/space references considered.
             - Loop 3: Anchors/receivers.
-            
+
             Each nested loops has a filtered data: dataF1, dataF2, dataF3
             with data selected for the particular case. Since they are
             nested dataF3 is include in dataF2 which is included in dataF1.
-    
+
         %}
 
         % ======================================================
@@ -81,7 +77,7 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
             if ~isempty(dataF1)
 
                 % Prealloc
-                
+
                 combVars = {'orientation_angle','referencePointId','campaignId'};
                 existingVars    = combVars(ismember(combVars, dataF1.Properties.VariableNames));
                 referenceGrid   = unique(dataF1(:,existingVars), 'rows');
@@ -92,7 +88,7 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
                 % ======================================================
                 % Loop 2: Spatial references (from db.data -> dataF2)
                 for referenceIdx = 1:1:nReference
-                    
+
                     bool = boolean((dataF1.orientation_angle == referenceGrid.orientation_angle(referenceIdx)) & ...
                                    (dataF1.referencePointId == referenceGrid.referencePointId(referenceIdx)) & ...
                                    (dataF1.campaignId == referenceGrid.campaignId(referenceIdx)));
@@ -107,7 +103,7 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
                     % ======================================================
                     % Loop 3 - Anchors
                     for anchorIdx = 1:1:nAnchors
-                    
+
                         if (flags.separateFrequencies)
                             bool = boolean((dataF2.anchorId == anchorCombinations.anchorId(anchorIdx)) & ...
                                    (dataF2.bleFrequencyChannelId == anchorCombinations.bleFrequencyChannelId(anchorIdx)));
@@ -120,10 +116,10 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
                         % analysis
                         if (isfield(flags,"nSamplesForTesting"))
                             [~, idx] = sort(dataF3.timestamp_ms, 'ascend');    % T.MyVar is the variable to sort by
-                            dataF3 = dataF3(idx, :);    
+                            dataF3 = dataF3(idx, :);
                             dataF3 = dataF3(1:1:flags.nSamplesForTesting,:);
                         end
-                    
+
                         if (~isempty(dataF3.rss_dBm))
                             featureMatrix(referenceIdx,anchorIdx) = mean(dataF3.rss_dBm);
                         else
@@ -135,7 +131,7 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
 
                 % Missing or default values handle
                 if (any(isnan(featureMatrix), 'all'))
-                    for missingValueProcessingTechniqueIdx = 1:1:nMissingValuesTechniques                    
+                    for missingValueProcessingTechniqueIdx = 1:1:nMissingValuesTechniques
                         featureMatrix(:,:) = min(db.data.rss_dBm);
                     end
                 end
@@ -161,36 +157,8 @@ function matrixDB = colfToFingerprintingMatrices(db, flags)
         % ======================================================
 
         matrixDB.summaryTable = summaryTable;
-     
+
     catch ME
         disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
     end
 end
-
-% ===================================================================================================
-% Auxiliar functions
-% ===================================================================================================
-function v = getFirstOrNaN(T, name, targetSplitIdx)
-    if ismember(name, T.Properties.VariableNames)
-        v = T.(name)(targetSplitIdx);
-    else
-        v = NaN;
-    end
-end
-
-function out = safeGet(mdb, tIdx, splitIdx, fieldName, cols)
-    out = [];
-    if isfield(mdb,'target') && numel(mdb.target)>=tIdx ...
-            && numel(mdb.target(tIdx).dbType)>=splitIdx ...
-            && isfield(mdb.target(tIdx).dbType(splitIdx), fieldName)
-        M = mdb.target(tIdx).dbType(splitIdx).(fieldName);
-        if ~isempty(M)
-            if ndims(M)==3
-                out = M(:,:,1);  % first feature by default
-            else
-                out = M(:,cols);
-            end
-        end
-    end
-end
-

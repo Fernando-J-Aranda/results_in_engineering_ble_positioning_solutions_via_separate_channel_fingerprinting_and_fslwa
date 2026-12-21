@@ -1,0 +1,1100 @@
+
+\documentclass[a4paper,fleqn]{cas-sc}
+\usepackage[numbers]{natbib}
+\usepackage{placeins}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{comment}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{orcidlink}
+
+% Keep the CAS author metadata unchanged and display an icon beside each ORCID.
+% Both the icon and the identifier link to the author's ORCID profile.
+% CAS reads ORCID entries from the .aux file, so compile LaTeX at least twice.
+\ExplSyntaxOn
+\RenewDocumentCommand \orcidauthor { m m }
+  {
+    \seq_gput_right:Nn \g_stm_orcid_seq
+      {
+        \orcidlink{#1}\,
+        \href{https://orcid.org/#1}{ { \ttfamily \tl_to_str:n {#1} } }
+        \parsename{#2}
+        \space(\eadauthor)
+      }
+  }
+\ExplSyntaxOff
+
+\def\tsc#1{\csdef{#1}{\textsc{\lowercase{#1}}\xspace}}
+\tsc{WGM}
+\tsc{QE}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+
+\shorttitle{Separate-Channel BLE Fingerprinting with Frequency-Scanned Antennas}    
+
+\shortauthors{Aranda et al.}  
+
+\title [mode = title]{BLE Positioning Solutions via Separate-Channel Fingerprinting and Frequency-Scanned Antennas}  
+
+
+% Author information transcribed from the supplied title-page PDF.
+% The identifiers provided there are ORCIDs; no Scopus Author IDs were supplied.
+\author[1]{Fernando J. Aranda}[orcid=0000-0003-3824-3094]
+\cormark[1]
+\ead{fer@unex.es}
+\credit{Conceptualization, Methodology, Software, Formal analysis, Validation, Visualization, Writing – original draft, Writing – review and editing.}
+
+\author[2]{Antonio Hernández Mateos}[orcid=0009-0005-0199-7812]
+\ead{adavid.hernandez@edu.upct.es}
+\credit{Conceptualization, Software, Formal analysis, Data curation, Investigation, Writing – review and editing}
+
+\author[3]{José Antonio López Pastor}[orcid=0000-0001-8266-8669]
+\ead{joseantonio.lopez@upct.es}
+\credit{Conceptualization, Methodology, Data curation, Investigation, Writing – original draft, Writing – review and editing}
+
+\author[2]{José Luis Gómez Tornero}[orcid=0000-0003-0488-3990]
+\ead{josel.gomez@upct.es}
+\credit{Conceptualization, Resources, Supervision, Funding acquisition, Writing – review and editing}
+
+\author[1]{Fernando J. Álvarez}[orcid=0000-0002-7610-1452]
+\ead{fafranco@unex.es}
+\credit{Conceptualization, Writing -- review and editing}
+
+\affiliation[1]{organization={Sensory Systems Research Group, Universidad de Extremadura},
+    city={Badajoz},
+    postcode={06006},
+    country={Spain}}
+
+\affiliation[2]{organization={Department of Information and Communication Technologies, Universidad Politécnica de Cartagena, member of EUT+},
+    city={Cartagena},
+    postcode={30202},
+    country={Spain}}
+
+\affiliation[3]{organization={Department of Electronics, Computer Technology, and Projects, Universidad Politécnica de Cartagena, member of EUT+},
+    city={Cartagena},
+    postcode={30202},
+    country={Spain}}
+
+\cortext[1]{Corresponding author}
+
+\begin{abstract}
+Indoor positioning for Internet of Things (IoT) and Industry 4.0 applications is increasingly required in Global Navigation Satellite System (GNSS)-denied environments. Radio-based systems commonly use received signal strength indicator (RSSI) measurements and fingerprinting. This work evaluates frequency-scanned leaky-wave antennas (FSLWAs), whose radiation patterns vary across Bluetooth Low Energy (BLE) advertising channels, against a monopole-based receiver architecture using unified-channel (UC) and separate-channel (SC) fingerprinting. Four established positioning methods are evaluated, with algorithm included as an adjustment factor in a factorial mixed-effects analysis. FSLWA-SC achieved model-adjusted reductions of 24.2--35.9\% in the geometric mean of shifted positioning error, $e+0.01$~m, relative to the other configurations. Its performance advantage was also observed across the evaluated test days. The comparison concerns the complete installed receiver architectures, including their antenna placement.
+\end{abstract}
+
+
+% Optional highlights for the submission system (each is under 85 characters).
+% \begin{highlights}
+% \item Two BLE receiver architectures are compared with UC and SC fingerprinting.
+% \item Four positioning algorithms use a common calibration dataset.
+% \item FSLWA-SC has the lowest observed mean error for each evaluated algorithm.
+% \item Adjusted contrasts compare geometric means of shifted positioning error.
+% \end{highlights}
+
+% Keywords
+% Each keyword is separated by \sep
+\begin{keywords}
+Bluetooth Low Energy (BLE) \sep fingerprinting \sep frequency-scanned leaky-wave antenna (FSLWA) \sep indoor positioning \sep separate-channel fingerprinting \sep frequency-dependent radiation patterns
+\end{keywords}
+
+\maketitle
+
+\section{Introduction}\label{sec:Introduction}
+
+
+Indoor positioning systems (IPS) are a key enabling technology in IoT, smart-building, and industrial scenarios where GNSS signals are unavailable or unreliable. Wi-Fi and Bluetooth have been widely used for this purpose because they are integrated into many off-the-shelf smartphones and embedded devices, with early large-scale IPS solutions mainly relying on Wi-Fi infrastructure \cite{Dongsoo2014}. More recently, Bluetooth Low Energy (BLE) has become an attractive alternative due to its low power consumption, broad device support, flexible deployment, and ability to support both passive and active positioning architectures \cite{Maddikunta2022, Hayward2022, Farahsari2022, Sadowski2018, Afyouni2021}.
+
+
+RSSI-based BLE positioning methods can be broadly classified as proximity detection, model-based ranging, and fingerprinting. Proximity-based solutions provide coarse location estimates whose spatial resolution depends on the density of deployed transmitters or receivers \cite{Mackey2020}. Model-based ranging estimates position from inferred transmitter--receiver distances, but its accuracy depends on the propagation model and deployment. Such approaches require a model relating the received signal strength indicator (RSSI) to distance, whose accuracy is affected by RSSI variability \cite{Jayson2023}. Environmental factors such as multipath fading and non-line-of-sight (NLOS) conditions are also hard to incorporate into such models. Fingerprinting learns the relation between RSSI patterns and position from a reference radio map, reducing reliance on an explicit propagation model but requiring a calibration campaign. Despite this drawback, BLE fingerprinting using RSSI has become one of the most developed approaches for IPS \cite{Jain2021}. Calibration effort also motivates research in other RSSI-based positioning systems, including LoRa fingerprinting that combines transfer learning with electromagnetic simulation~\cite{Zholamanov2025LoRa}.
+
+BLE fingerprinting commonly combines RSSI measurements from advertising channels 37, 38, and 39, centered at 2.402, 2.426, and 2.480~GHz, respectively. Path loss and multipath affect the channels differently~\cite{Nikoukar2018}. Separate-channel (SC) fingerprinting preserves this information and has improved accuracy over unified-channel (UC) processing~\cite{Ishida2016}. Many receivers do not expose the reception channel through their standard interfaces. In the dataset used here, the transmitter's advertising configuration and payload are modified to label each transmission with its channel; the receivers recover the label from the payload~\cite{PastorScientificData}.
+
+Antenna design is an important factor in indoor positioning, with radiation patterns, polarization, and beam-steering capabilities influencing the available spatial information~\cite{Nasser2026Antennas}.
+
+Moreover, the use of specific antenna designs to enhance different advertising channels and take advantage of their distinct propagation effects has not been fully explored. To this end, a special type of antenna, the frequency-scanned leaky-wave antenna (FSLWA), was introduced in \cite{PastorIoT2025} as a key component of a BLE IPS. Unlike a conventional directive antenna, whose beam points in a fixed direction, an FSLWA generates directive beams whose pointing direction depends on the operating frequency. \textcolor{red}{This principle is not specific to BLE; frequency-scanned antennas have already been exploited in other RF
+technologies such as Wi-Fi \cite{FSLWA_WiFi_2_4, FSLWA_WiFi_5} and RFID \cite{FSLWA_RFID}}. Across the BLE advertising band, channels \#37, \#38, and \#39 radiate in distinct directions, thereby introducing channel-dependent spatial diversity. This property produces radio maps with more distinctive RSSI distributions, which can be exploited to improve BLE positioning accuracy. Fig.~\ref{fig1}(a) illustrates the different radiation beams generated by the FSLWA for the three advertising channels, whereas Fig.~\ref{fig1}(b) shows the approximately omnidirectional pattern typical of monopoles or integrated beacon antennas. The resulting frequency-dependent radiation patterns yield more distinctive radio maps than those of conventional antennas, enabling improved positioning performance, as first demonstrated in \cite{PastorIoT2025}.
+
+% FJAP: Estos dos párrafos de la versión antigua han sido substituidos por lo que hay debajo (Reviewer 1, comment 1).
+%Previous FSLWA-based BLE fingerprinting was evaluated using a correlation-based matching rule~\cite{PastorIoT2025}. Here, we extend that evaluation to four established methods: weighted $k$-nearest neighbors (W$k$-NN), support vector regression (SVR), multilayer perceptron (MLP), and Gaussian process regression (GPR). We compare the installed FSLWA and monopole receiver architectures under UC and SC processing and quantify their pooled performance differences while adjusting for the algorithm used. The evaluation uses the public dataset published in~\cite{PastorZenodo2024} and described in~\cite{PastorScientificData}.
+%The contributions are a multi-algorithm comparison of the two receiver architectures under UC and SC processing, a factorial analysis of architecture, channel strategy, and their interaction, and a descriptive evaluation of temporal performance.
+% Add to the preamble if not already loaded:
+% \usepackage{xcolor}
+
+\textcolor{red}{Despite these results, three questions relevant
+to the design of practical BLE positioning infrastructures remain
+open. First, previous SC studies have mostly relied on the
+integrated antennas of development kits, dongles, or beacons,
+whose radiation patterns are nearly independent of the advertising
+channel (Section~2). Second, the FSLWA-based evaluations reported
+so far \cite{PastorIoT2025,R1} used a single correlation-based
+matching rule and descriptive comparisons, so it is unknown
+whether the FSLWA advantage holds across different families of
+fingerprinting algorithms. Third, it has not been tested whether
+the benefit of retaining channel identity depends on the receiver
+architecture, that is, whether antenna architecture and channel
+strategy interact, nor how large these effects are once the
+repeated-measures structure of the data and the statistical
+uncertainty are taken into account.}
+
+\textcolor{red}{This work addresses the following problem: given
+a BLE receiver infrastructure with four receiver inputs installed
+in a room, does replacing four monopoles with two dual-port
+FSLWAs reduce the positioning error under UC and SC fingerprinting,
+consistently across established algorithm families, and how much
+of the improvement depends on preserving the advertising channel?
+This question has direct practical relevance because FSLWAs are
+passive printed antennas that can replace the antenna of each
+receiver port without additional radio-frequency electronics
+and operate with standard BLE advertising, making them suitable
+for infrastructure-side deployments in industrial and IoT
+environments.}
+
+\textcolor{red}{The primary objective is to compare the four
+configurations obtained by crossing receiver architecture
+(FSLWA or monopole) and channel strategy (UC or SC) with four
+established fingerprinting methods: weighted $k$-nearest
+neighbors (W$k$-NN), support vector regression (SVR), multilayer
+perceptron (MLP), and Gaussian process regression (GPR).
+Hyperparameters are selected using only calibration data.
+This comparison is quantified through three planned contrasts
+against FSLWA-SC, using the public dataset published in
+\cite{PastorZenodo2024} and described in
+\cite{PastorScientificData}. The second objective is to test
+the architecture-by-channel interaction, which indicates whether
+the benefit of SC processing depends on the antenna architecture,
+and to distinguish the improvement associated with the installed
+receiver architecture from the additional benefit associated
+with preserving channel identity. Finally, secondary and
+descriptive analyses examine sensitivity to the number of RSSI
+samples, performance across test days, performance with added
+furniture, and computational cost.}
+
+\textcolor{red}{Accordingly, the main contributions of this
+work are:}
+
+\begin{enumerate}
+
+    \item \textcolor{red}{A multi-algorithm comparison of
+    FSLWA- and monopole-based BLE receiver architectures
+    under UC and SC fingerprinting on a common public dataset,
+    extending the single-matching-rule evaluations in
+    \cite{PastorIoT2025,R1}.}
+
+    \item \textcolor{red}{A factorial mixed-effects analysis
+    with planned contrasts and 95\% confidence intervals
+    that quantifies receiver-architecture effects,
+    channel-strategy effects, and their interaction.
+    This analysis distinguishes the improvement associated
+    with the installed receiver architecture from the
+    additional benefit associated with preserving channel
+    identity, with sensitivity analyses assessing the
+    robustness of the findings.}
+
+    \item \textcolor{red}{Complementary evaluations of
+    sample-count sensitivity, temporal behavior,
+    furniture-induced environmental changes, and
+    computational cost, supported by publicly available
+    code for reproducing the results.}
+
+\end{enumerate}
+
+% FJAP TODO: La estructura del artículo ha cambiado ligeramente con respecto a la versión inicial.
+The remainder of this article is organized as follows. Section~2 reviews related work on BLE fingerprinting, separate-channel processing, and antenna-assisted positioning. Section~3 describes the fingerprinting algorithms and the unified- and separate-channel fingerprint representations. Section~4 presents the BLE systems, the experimental scenario, and the dataset used in the evaluation. Section~5 reports the positioning results, including the statistical and temporal analyses. Section~6 discusses the main findings and limitations of the proposed approach, and Section~7 concludes the article. 
+
+
+\section{Related work} \label{sec:Related_Works}
+
+
+Learning-based RSSI fingerprinting was investigated in WLAN systems using SVR~\cite{Brunato2005SLT} and MLP networks~\cite{Battiti2002}. BLE-specific studies include kernel regression and $k$-NN~\cite{Faragher2015}, W$k$-NN~\cite{peng2016}, clustering-assisted fingerprinting~\cite{Zhang2019a}, GPR interpolation~\cite{Subedi2018}, and denoising autoencoders~\cite{Xiao2017}. Reinforcement learning has also been investigated for localization in IoT applications~\cite{Mohammadi2018}. The present study compares four established methods on a common SC BLE dataset with two receiver architectures.
+
+
+A complementary line of research exploits differences between the BLE advertising channels. Aggregating their RSSI measurements discards channel-dependent information~\cite{Faragher2015}. Channel identification requires an appropriate receiver interface or a dedicated acquisition procedure; the dataset used here employs channel-labelled advertising payloads~\cite{PastorScientificData}. Previous studies have investigated short-range path-loss modelling~\cite{BLE26}, protocol- and channel-dependent positioning performance~\cite{Canarios2018}, and channel-specific path-loss estimation with human-shadowing compensation~\cite{BLE215}. Other approaches include two-stage UC--SC fingerprinting~\cite{Ishida2020} and channel-subset selection with BLE~5.0 extended advertising~\cite{Nikodem2021}. Channel identification has also been addressed through smartphone scanning timing~\cite{Gentner2022}, channel identifiers in advertising payloads~\cite{Powar2017}, or payload counters~\cite{Paterna2017}. These studies motivate preserving channel information; FSLWAs additionally introduce deliberately frequency-dependent radiation patterns.
+
+
+The hardware used in previous SC studies falls into three broad groups:
+those built on BLE development kits with the radio chip and antenna integrated on the board \cite{BLE26, BLE215, Nikodem2021, Zhuang2016, He2019, Okeefe2020, NikodemCanarios2025}, those built on commercial USB dongles or beacons~\cite{Ishida2016, Ishida2020, Powar2017, Paterna2017, Ishida2018, Ishida2018-2, Huang2019}, and those employing a combination of development kit and commercial beacons \cite{Canarios2018, Canarios2017}. But they share one decisive feature: with very few exceptions, they use the integrated antenna of the dev-kit, dongle, or beacon and add no external radiating element (Table~\ref{tab:relatedwork} summarizes the hardware, antenna type, and method of the most relevant works).
+
+There are only a few exceptions where specific antennas are used.  A first group adopts antennas designed for direction finding, such as dual-polarized AoA arrays like the Silicon Labs BRD4185A \cite{TransAoA2025} and the u-blox C211 AoA array with C209 tags \cite{FernandoIPIN2023}, which estimate a bearing from the phase measured across array elements. These systems estimate direction from inter-element phase measurements using the array geometry and signal wavelength. This differs from encoding direction through channel-dependent main-beam steering. Related Wi-Fi direction-finding work combines CSI phase differences and RSSI amplitude comparisons from two directive antennas to mitigate angular ambiguities~\cite{Hutar2025Combined}. A second, distinct approach---and the one adopted here---is the frequency-scanned leaky-wave antenna (FSLWA), whose main beam points to a different angle for each advertising channel, so that channel identity and pointing direction are physically linked. This idea was introduced for BLE positioning in \cite{GHZPrism2024} at the antenna-design level and demonstrated for separate-channel fingerprinting in \cite{PastorIoT2025}; the FSLWA is thus complementary to, rather than a variant of, AoA arrays. The RSSI fingerprinting approach used here does not require phase-coherent array processing; it uses the channel-dependent RSSI patterns produced by the antenna.
+
+\textcolor{red}{The evaluations reported in
+\cite{PastorIoT2025,R1} used a single correlation-based
+fingerprint-matching rule. The present study extends these
+evaluations by comparing several algorithm families and
+quantifying the effects of receiver architecture, channel
+strategy, and their interaction through a factorial
+mixed-effects analysis that accounts for repeated
+measurements. As summarized in Table~1, the contribution
+lies in combining frequency-scanned antennas and
+channel-resolved fingerprints with a multi-algorithm
+evaluation and explicit statistical assessment of these
+effects and their uncertainty.}
+
+
+\suppressfloats
+% Reconstructed from Table 1 of the supplied PDF; requires tabularx.
+% Citation keys follow the supplied main source, except the corrected ANN/vision key.
+\begin{table}[p]
+\centering
+\caption{Representative BLE channel- and antenna-assisted positioning works. Antenna: Integrated = built-in dev-kit/dongle/beacon antenna; AoA array = direction-finding array; FSLWA = frequency-scanned leaky-wave antenna.}
+\label{tab:relatedwork}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.105\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Ref.} & \textbf{Hardware / radio} & \textbf{Antenna} & \textbf{Positioning method} \\
+\hline
+\multicolumn{4}{@{}l}{\textit{BLE development kit}} \\
+\cite{BLE26} & BLE (short range) & Integrated & Path-loss ranging for the different channels \\
+\cite{BLE215} & DWM1001 and nRF52840 & Integrated & Path loss exponent (PLE) for different advertising channels + trilateration \\
+\cite{Nikodem2021} & nRF52840 and BLE 5.1 & Integrated & A calibrated path-loss model for distance estimation across different channels and two localization algorithms: weighted multilateration and Geo-N \\
+\cite{Zhuang2016} & TI CC2540; iOS8 smartphone & Integrated antenna and smartphones & Polynomial regression model (PRM) + FP + Extended Kalman Filtering (EKF) \\
+\cite{He2019} & TI CC2640r2 & Integrated & The Gaussian Process Regression (GPR) model is used to estimate the hyperparameters of the calibrated path-loss model. \\
+\cite{Okeefe2020} & nRF52832/40 & Integrated & An Artificial Neural Network (ANN) is employed to compensate for the RSSI attenuation caused by human obstructions, accounting for the advertising channel. \\
+\cite{NaghdiOkeefe2022RSSIVisionCorrected} & nRF52832/40 & Integrated & A path-loss model and an ANN trilateration approach for the signal fading induced by the number of people detected by the vision system. \\
+\cite{NikodemCanarios2025} & nRF52840 and BLE 5.1 & Integrated & Multicarrier Phase-difference (MCPD) to compute distance and multilateration for localization \\
+\multicolumn{4}{@{}l}{\textit{Commercial USB dongle/beacons}} \\
+\cite{Ishida2016,Ishida2018,Ishida2018-2} & BLED112 beacons + laptop & Integrated in beacons & The advertising channel is embedded into the Minor field. Location is determined using the minimum distance between fingerprints. \\
+\cite{Ishida2020} & USB dongles and laptop & Integrated & 2-step SC fingerprinting, first stage unified-channel FP, second stage separate-channel FP \\
+\cite{Powar2017} & USB dongles + RPi & Integrated in BLE dongles & Separate-Channel Fingerprinting \\
+\cite{Paterna2017} & USB SensorTag + RPi & Integrated in BLE dongles & Weighted trilateration employing a different attenuation path-loss model for each advertising channel + Kalman Filter \\
+\cite{Huang2019} & MAX BLE Beacons from Bright Beacon & Integrated & Robust positioning \\
+\multicolumn{4}{@{}l}{\textit{Combination of USB dongle/beacons and BLE development kit}} \\
+\cite{Canarios2018,Canarios2017} & iBKS105 + nRF51 & USB dongle antenna and iBKS beacon & Similarity-metric FP with a different radio map per channel \\
+\multicolumn{4}{@{}l}{\textit{External AoA antenna arrays}} \\
+\cite{TransAoA2025} & BRD4184B + BRD4185A & AoA array (dual-pol.) & Transformer deep learning architecture to enhance angle of arrival (AoA) \\
+\cite{FernandoIPIN2023} & u-blox C211 + C209 tags & AoA array & NN and W$k$-NN methods with several fingerprinting techniques \\
+\multicolumn{4}{@{}l}{\textit{Frequency-scanned antenna (FSLWA)}} \\
+\cite{GHZPrism2024} & FSLWA (antenna design) & FSLWA & Antenna-design demonstration \\
+\cite{PastorIoT2025} & FSLWA + Parani-UD100 & FSLWA & Correlation-based fingerprinting \\
+This work & FSLWA + monopole, Parani-UD100 & FSLWA / monopole & W$k$-NN, SVR, MLP, GPR under UC and SC; factorial statistics \\
+\hline
+\end{tabularx}
+\endgroup
+\end{table}
+
+\textcolor{red}{Overall, recent studies have improved channel-aware BLE positioning through extended advertising \cite{Nikodem2021}, channel identification on smartphones \cite{Gentner2022}, phase-based ranging \cite{NikodemCanarios2025}, auxiliary sensors \cite{NaghdiOkeefe2022RSSIVisionCorrected}, learning-based AoA estimation \cite{TransAoA2025}, and channel-based RSS integration \cite{Aranda2023}, whereas antenna-assisted approaches have relied on ESPAR switched-beam antennas or AoA arrays \cite{R2,R3,TransAoA2025}. The present work complements these studies by quantifying, on a common public dataset and with several algorithm families, the benefit of a passive receiver antenna whose radiation pattern changes with the advertising channel.}
+
+\section{Fingerprinting positioning}\label{sec:Fingerprinting_Positioning}
+
+\subsection{Fingerprinting algorithms}
+
+
+Following the classification proposed in \cite{aranda2022}, fingerprinting algorithms can be divided into three broad categories. First, there are instance-based methods, such as Weighted $k$-Nearest Neighbors (W$k$-NN). A second group consists of methods that estimate the probability of the RSSI measurements, either by assuming known statistical distributions (parametric approaches) or by using empirical probabilities derived directly from the data (non-parametric approaches). Finally, model-based methods require a training stage based on the reference data in order to build a predictive model. 
+
+W$k$-NN represents instance-based matching, SVR and MLP represent supervised regression, and GPR represents probabilistic regression. The algorithms provide alternative processing methods for comparing receiver architectures and channel strategies. Their mean performance differences must be accounted for in the statistical model even though algorithm ranking is outside the study's objective.
+
+Let the reference radio map be denoted by:
+\begin{equation}
+\mathcal{A}
+=
+\left\{
+\left(\mathbf{r}_i,\mathbf{x}_i\right)
+\right\}_{i=1}^{N},
+\qquad
+\mathbf{r}_i\in\mathbb{R}^{M},
+\quad
+\mathbf{x}_i\in\mathbb{R}^{D}.
+\label{eq:radio_map}
+\end{equation}
+
+where $\mathbf{r}_i$ is the $M$-dimensional RSSI fingerprint collected at
+reference position $\mathbf{x}_i$, $N$ is the number of reference
+fingerprint--position pairs, and $D$ is the spatial dimension. Multiple
+fingerprints may correspond to the same reference position. The number of fingerprint
+features $M$ depends on whether unified-channel or separate-channel
+fingerprinting is used. Given a test fingerprint $\mathbf{r}^{\ast}$, the
+objective of each algorithm is to estimate its position
+$\hat{\mathbf{x}}^{\ast}$.
+
+% AUTHOR_CHECK: state how calibration samples form labelled fingerprints and report
+% N separately from the 130 distinct reference locations.
+\subsubsection{Weighted $k$-Nearest Neighbors}
+
+Weighted $k$-nearest neighbors (W$k$-NN) selects the $k$ reference
+fingerprints closest to $\mathbf{r}^{\ast}$ according to a distance
+$d_i=\operatorname{dist}(\mathbf{r}^{\ast},\mathbf{r}_i)$. The estimated
+position is:
+\begin{equation}
+\hat{\mathbf{x}}^{\ast}
+=
+\frac{
+\displaystyle\sum_{i\in\mathcal{N}_k(\mathbf{r}^{\ast})}
+w_i\mathbf{x}_i
+}{
+\displaystyle\sum_{i\in\mathcal{N}_k(\mathbf{r}^{\ast})}
+w_i
+},
+\qquad
+w_i=(d_i+\epsilon_w)^{-p},
+\label{eq:wknn}
+\end{equation}
+where $\mathcal{N}_k(\mathbf{r}^{\ast})$ contains the indices of the $k$
+nearest fingerprints, $\epsilon_w>0$ avoids numerical instability, and
+$p$ controls the influence of fingerprint distance. The number of
+neighbors, distance metric, and weighting exponent were selected using
+the calibration data.
+
+\subsubsection{Multilayer Perceptron}
+
+The multilayer perceptron (MLP) learns a nonlinear mapping
+$f_{\boldsymbol{\Theta}}:\mathbb{R}^{M}\rightarrow\mathbb{R}^{D}$ from
+RSSI fingerprints to position coordinates. Its parameters
+$\boldsymbol{\Theta}$ are obtained by minimizing the mean squared
+positioning error:
+\begin{equation}
+\hat{\boldsymbol{\Theta}}
+=
+\arg\min_{\boldsymbol{\Theta}}
+\frac{1}{N}
+\sum_{i=1}^{N}
+\left\|
+f_{\boldsymbol{\Theta}}(\mathbf{r}_i)-\mathbf{x}_i
+\right\|_2^2,
+\qquad
+\hat{\mathbf{x}}^{\ast}
+=
+f_{\hat{\boldsymbol{\Theta}}}(\mathbf{r}^{\ast}).
+\label{eq:mlp}
+\end{equation}
+The network architecture and training hyperparameters were selected using
+only the calibration data.
+
+\subsubsection{Support Vector Regression}
+
+Because the position is a continuous output, support vector regression
+(SVR), rather than SVM classification, was employed. One independent
+regressor $f_q(\cdot)$ was trained for each spatial coordinate
+$q=1,\ldots,D$ by solving:
+\begin{equation}
+\begin{aligned}
+\min_{\mathbf{w}_q,b_q}\;&
+\frac{1}{2}\|\mathbf{w}_q\|_2^2
++
+C\sum_{i=1}^{N}
+\max\left\{0,\,
+\left|x_{i,q}-f_q(\mathbf{r}_i)\right|-\epsilon_s
+\right\},
+\text{with}\;
+f_q(\mathbf{r})
+=
+\mathbf{w}_q^{\top}\boldsymbol{\phi}(\mathbf{r})+b_q .
+\end{aligned}
+\label{eq:svr}
+\end{equation}
+where $x_{i,q}$ is coordinate $q$ of position $\mathbf{x}_i$, $C$
+controls the regularization strength, $\epsilon_s$ defines the
+insensitive-error region, and $\boldsymbol{\phi}(\cdot)$ is implicitly
+defined through the selected kernel \cite{Smola2004}. The final estimate is
+formed as
+$\hat{\mathbf{x}}^{\ast}
+=[f_1(\mathbf{r}^{\ast}),\ldots,f_D(\mathbf{r}^{\ast})]^{\top}$.
+
+\subsubsection{Gaussian Process Regression}
+
+Gaussian process regression (GPR) was also applied independently to each
+spatial coordinate. Let
+$\mathbf{y}_q=[x_{1,q},\ldots,x_{N,q}]^{\top}$ be the calibration values
+for coordinate $q$. The posterior-mean position estimate is:
+\begin{equation}
+\begin{aligned}
+\hat{x}^{\ast}_q
+&=
+\mathbf{k}_{\ast}^{\top}
+\left(
+\mathbf{K}+\sigma_n^2\mathbf{I}
+\right)^{-1}
+\mathbf{y}_q,\\
+&
+K_{ij}
+=
+k_{\boldsymbol{\psi}}(\mathbf{r}_i,\mathbf{r}_j),
+\qquad
+[\mathbf{k}_{\ast}]_i
+=
+k_{\boldsymbol{\psi}}(\mathbf{r}_i,\mathbf{r}^{\ast}) .
+\end{aligned}
+\label{eq:gpr}
+\end{equation}
+where $k_{\boldsymbol{\psi}}(\cdot,\cdot)$ is the covariance function,
+$\boldsymbol{\psi}$ contains its hyperparameters, and $\sigma_n^2$ is the
+observation-noise variance. 
+
+\subsection{Separate-channel fingerprinting}
+
+The evaluation uses BLE advertising channels 37, 38, and 39. Unified-channel (UC) fingerprinting combines measurements without retaining the channel as a separate feature, whereas separate-channel (SC) fingerprinting retains one RSSI feature per receiver and channel. Let $L$ denote the number of receiver inputs. The fingerprint dimension is $M=L$ for UC and $M=3L$ for SC. An SC fingerprint is written as
+\begin{equation}
+\mathbf{r}_i = [r_{i,1}^{37}, r_{i,1}^{38}, r_{i,1}^{39}, \ldots, r_{i,L}^{37}, r_{i,L}^{38}, r_{i,L}^{39}]^{\top},
+\label{eq:sc_fingerprint}
+\end{equation}
+where $r_{i,\ell}^{c}$ is the processed RSSI feature for fingerprint $i$, receiver input $\ell$, and advertising channel $c$. Here, $L=4$, so UC and SC fingerprints contain four and twelve features, respectively. The supplementary implementation specifies the processing of each measurement distribution and the aggregation used for UC.
+
+
+
+
+\section{BLE system and test scenario}\label{sec:Experimental_design}
+
+This section describes the two receiver architectures, their installation, and the public dataset used to compare UC and SC fingerprinting.
+
+\subsection{Architecture of the BLE systems}
+
+Each FSLWA is a two-port, half-width microstrip leaky-wave antenna connected to two Parani-UD100 BLE receiver dongles, one per port~\cite{Parani}. Figure~\ref{fig2}(a) shows the assembly. Its beam direction depends on the port and operating frequency, producing distinct directions for advertising channels 37, 38, and 39. Figure~\ref{fig2}(b) shows the measured radiation patterns; the antenna design is detailed in~\cite{GHZPrism2024}.
+The FSLWA architecture uses two antennas and four receiver dongles. The comparison architecture uses four monopoles and four identical receiver dongles. Figures~\ref{fig2}(c) and~\ref{fig2}(d) show a monopole assembly and its measured radiation pattern. The FSLWAs occupy central locations, whereas the monopoles are distributed around the test area~\cite{PastorScientificData}. Thus, the comparison concerns complete installed architectures, including gain, directivity, port arrangement, and placement; it does not isolate frequency scanning from these other differences.
+Both architectures collected RSSI concurrently in the same room. The eight receivers and the movable transmitter were connected to a common PC. A Python program using BlueZ~\cite{Bluez} controlled transmissions on channels 37, 38, and 39 and inserted the channel identifier into the advertising payload. The receivers read this label and stored it with the RSSI and receiver identifier~\cite{PastorScientificData}. This procedure requires transmitter configuration and payload changes, although it uses standard BLE advertising.
+
+% FJAP: Response to reviewer 1, comment 2:
+\textcolor{red}{\textbf{BLE configuration.}
+The eight receivers and the transmitter were Parani-UD100 USB
+adapters (Bluetooth~4.0, Class~1), whose RP-SMA connectors
+allowed the supplied antennas to be replaced by connections
+to FSLWA ports or monopole antennas \cite{Parani}.
+Data acquisition was controlled by a Python program using
+BlueZ \cite{Bluez}. The transmitter sent advertising packets
+on the primary advertising channels 37, 38, and 39, with the
+transmission channel identified in the payload. The receivers
+extracted this label and recorded the RSSI, receiver identifier,
+channel identifier, and reception timestamp
+\cite{PastorScientificData}. Both receiver architectures were
+connected to the same computer and acquired measurements
+during the same transmission sequence. A complete sample set
+comprised 24 RSSI measurements, corresponding to one measurement
+per receiver and channel across the eight receivers, and
+required approximately 2~s to acquire
+\cite{PastorScientificData}.}
+
+
+\textcolor{red}{BLE configuration. All receivers and the transmitter are Parani-UD100 USB adapters (Bluetooth 4.0, Class 1), whose RP-SMA connector allows the stub antenna to be replaced by an FSLWA port or by a monopole [51]. The transmitter used BLE 4.0 legacy [non-connectable undirected] advertising on the primary advertising channels 37, 38, and 39, with an advertising interval of [XX] ms and a transmit power setting of [XX] dBm, both kept unchanged during calibration and all test sessions. Each transmission was restricted to a single advertising channel, whose identifier was written in the payload. The receivers scanned continuously [in passive mode] under BlueZ and stored, for every received packet, the RSSI reported by the controller (1 dB resolution), the receiver identifier, the channel label, and a timestamp \cite{PastorScientificData}. A complete set of samples, i.e., one RSSI value per receiver and channel for the eight receivers, was acquired in approximately 2 s \cite{PastorScientificData}.
+
+\subsection{Test scenario and data employed}
+The installation covers a $7\times5$~m test area with 130 reference points spaced by 0.5~m. The receiver antennas were mounted on a metal-grid ceiling at a height of 2.65~m. A separate BLE transmitter with a monopole antenna was moved between the reference points. Figure~\ref{fig3} shows the receiver placement, test points, and connection to the acquisition PC.
+Two calibration radio maps were acquired on day 0, one per receiver architecture. At each of the 130 reference points, 100 RSSI samples were collected per advertising channel and receiver. Each SC fingerprint contains twelve features corresponding to four receivers and three channels. Details of fingerprint construction, UC aggregation, preprocessing, and sample handling are provided in the supplementary code and documentation.
+The public dataset includes measurements without added furniture on days 1, 8, 15, 22, 29, 51, 86, and 94 after calibration, and measurements with furniture on days 15, 22, 29, 51, and 94. Figure~\ref{fig4} shows both environments. The analyses reported here use only measurements without added furniture.
+The complete dataset can be found in \cite{PastorScientificData}. A comprehensive description of the test area, antenna installation, calibration structure, and test data is provided in \cite{PastorIoT2025}. 
+
+
+\section{Results} \label{sec:Results}
+
+For each receiver architecture and channel strategy, algorithm hyperparameters were selected by cross-validation using only the day-0 calibration data. The later measurement sessions were used for testing, not hyperparameter selection. The supplementary code and documentation specify the validation split, search settings, selected hyperparameters, preprocessing, and implementation details.
+% AUTHOR_CHECK: verify the actual split unit, fold count, grouping of raw samples/windows,
+% fold-specific preprocessing, UC aggregation order, missing-value handling, random
+% seeds, software versions, final training procedure, and sample counts in the supplement.
+% No unprovided implementation detail has been added to this source.
+
+The results are presented as follows. First, the RSSI distributions generated by the different antenna types are visually analyzed in order to illustrate the spatial diversity introduced by the FSLWA. Second, a direct comparison is made between the two hardware types, monopoles and FSLWAs, and the two fingerprinting modalities for all algorithms, considering the average performance over all testing days without furniture. Third, performance across the displayed test days is examined descriptively. 
+
+\subsection{RSSI visualization}
+
+The antenna architectures produce different RSSI patterns over the test area. Figure~\ref{fig:heatmap_fslwa_p1} shows the mean RSSI for port 1 of FSLWA1 on channels 37, 38, and 39. The high-RSSI region changes between channels, consistent with the antenna's frequency-dependent main-beam direction. Figure~\ref{fig:heatmap_monopole_p5} shows the corresponding maps for Monopole 1, where the high-RSSI regions are more similar. Conventional antennas can also exhibit channel-dependent RSSI variations because of propagation effects. The FSLWA adds beam-scanning-induced spatial contrast, which SC processing retains in the fingerprint. These examples illustrate the radio maps of the installed architectures rather than isolating the antenna pattern from placement and propagation effects.
+
+\subsection{Positioning performance}
+
+For this analysis, each observation corresponds to one positioning error obtained for a given test position, repeated sample, algorithm, antenna type, and channel strategy. The average results, obtained by pooling all positioning-error observations from the available test days acquired without furniture, are summarized in Table~\ref{table:comparativeTable}. This table is descriptive; the statistical analysis was performed using the individual positioning-error observations rather than the summarized values.
+
+\suppressfloats[t]
+% Reconstructed from Table 2 of the supplied manuscript PDF.
+% Numerical entries are transcribed unchanged; they have not been recomputed.
+\begin{table}[tbp]
+\centering
+\caption{Arithmetic mean positioning error and standard deviation (SD), in meters, for each receiver architecture and channel strategy, considering the four algorithms and all available test days without furniture. Entries are mean (SD).}
+\label{table:comparativeTable}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lcccc@{}}
+\hline
+Algorithm & \shortstack{FSLWA-\\SC} & \shortstack{Monopoles-\\SC} & \shortstack{FSLWA-\\UC} & \shortstack{Monopoles-\\UC} \\
+\hline
+SVR      & 0.80 (1.01) & 1.07 (1.29) & 1.15 (1.01) & 1.23 (1.25) \\
+W$k$-NN  & 0.80 (1.01) & 0.96 (1.23) & 0.99 (0.64) & 1.19 (1.21) \\
+MLP      & 1.08 (0.65) & 1.31 (0.76) & 1.09 (0.66) & 1.25 (0.75) \\
+GPR      & 0.91 (0.61) & 1.12 (0.71) & 0.99 (0.62) & 1.09 (0.71) \\
+\hline
+Pooled   & 0.90 (0.85) & 1.12 (1.04) & 1.06 (0.75) & 1.19 (1.01) \\
+\hline
+\end{tabular}
+\end{table}
+
+
+The analysis tests the effects of receiver architecture, channel strategy, and their interaction, and compares FSLWA-SC with the three alternatives.
+
+A factorial linear mixed-effects model was fitted following~\cite{Pinheiro2000}. Its fixed effects are receiver architecture (the antenna-type factor), channel strategy, their interaction, and algorithm. Algorithm is included as a categorical adjustment factor because the four methods have different baseline error levels and each is evaluated under all four configurations. Accounting for those systematic differences allows configuration contrasts to be estimated after adjustment for the method used. Algorithm ranking and algorithm-specific interactions are outside the present analysis; the additive algorithm term does not establish that configuration gains are identical across algorithms.
+
+The position-specific random intercept $u_p$ accounts for differences in baseline difficulty between locations. The residual $\varepsilon_{ijkpr}$ represents the remaining deviation from the predicted log-shifted error. The transformation $\log(e+\delta)$ reduces the influence of large errors, and exponentiated contrasts compare geometric means of the shifted error rather than arithmetic mean errors. Further implementation details are provided in the supplementary materials. The model is:
+
+\begin{equation}
+\log\left(e_{ijkpr}+\delta\right)
+=
+\underbrace{\beta_{0}+\alpha_{i}+\gamma_{j}+\left(\alpha\gamma\right)_{ij}+\eta_{k}}_{\text{fixed effects}}
++
+\underbrace{u_{p}}_{\text{random effect}}
++
+\underbrace{\varepsilon_{ijkpr}}_{\text{residual}}.
+\label{eq:mixed_model}
+\end{equation}
+
+where $e_{ijkpr}$ is the positioning error for receiver architecture $i$, channel strategy $j$, algorithm $k$, position $p$, and repeated observation $r$. The fixed-effect terms are the intercept $\beta_0$, architecture effect $\alpha_i$, channel-strategy effect $\gamma_j$, architecture-by-channel interaction $(\alpha\gamma)_{ij}$, and algorithm adjustment $\eta_k$. The interaction describes whether the effect of changing from UC to SC depends on the receiver architecture, on the log-shifted error scale.
+
+The term $\eta_k$ accounts for algorithm-dependent differences and is included only as a control factor, since algorithm comparison is not the objective of this analysis. The term $u_p$ is the position-specific random intercept, included to account for the correlation among repeated observations obtained at the same location, with $u_p\sim\mathcal{N}(0,\sigma_p^2)$. The residual term was assumed to follow $\varepsilon_{ijkpr}\sim\mathcal{N}(0,\sigma^2)$. A constant $\delta=0.01$~m was added to accommodate zero-valued errors before applying the logarithmic transformation. Since all measurements from days without furniture were pooled, the model evaluates global performance under the unobstructed condition and does not estimate day-to-day or temporal effects.
+
+% AUTHOR_CHECK: verify the observation hierarchy and covariance assumptions against
+% the analysis code. Trace df2 = 16504 to the actual observations. Check dependence
+% among predictions sharing day/acquisition/measurements. Add contrast confidence
+% intervals, zero-error counts, and offset sensitivity from genuine analysis outputs.
+Once the model was fitted, marginal ANOVA $F$-tests were used to assess the statistical significance of each fixed-effect term. These tests identify whether the algorithm, antenna type, channel strategy, and antenna-by-channel interaction explain a significant part of the variability in the log-transformed positioning error. Table~\ref{tab:anova_fixed_effects} reports the corresponding marginal ANOVA tests. Columns $\mathrm{df}_1$ and $\mathrm{df}_2$ indicate the numerator and denominator degrees of freedom, with $\mathrm{df}_2$ estimated using the Satterthwaite approximation. The $p$-value indicates whether each term explains a statistically significant part of the variability in the log-transformed positioning error.
+
+% Reconstructed from Table 3 of the supplied manuscript PDF.
+% Test statistics, degrees of freedom, and p-values are transcribed unchanged.
+\begin{table}[tbp]
+\centering
+\caption{Marginal ANOVA tests for the fixed effects.}
+\label{tab:anova_fixed_effects}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Effect & $F$ & $\mathrm{df}_1$ & $\mathrm{df}_2$ & $p$-value \\
+\hline
+Algorithm           & 1018.40 & 3 & 16504 & $<0.001$ \\
+Antenna type        &  580.19 & 1 & 16504 & $<0.001$ \\
+Channel strategy    &  458.79 & 1 & 16504 & $<0.001$ \\
+Antenna $\times$ Channel & 47.34 & 1 & 16504 & $<0.001$ \\
+\hline
+\end{tabular}
+\end{table}
+
+
+Table~\ref{tab:anova_fixed_effects} shows significant effects of receiver architecture, channel strategy, and their interaction. The significant algorithm effect confirms systematic differences between the methods, consistent with its inclusion as an adjustment factor.
+
+% AUTHOR_CHECK: the following values now match the rounded pooled means in Table 2.
+% Verify that Table 2 is the authoritative analysis output; no raw data were supplied
+% for recomputation. The conflicting former prose values have not been reinterpreted.
+The pooled arithmetic mean errors in Table~\ref{table:comparativeTable} are $0.90$~m for FSLWA-SC, $1.06$~m for FSLWA-UC, $1.12$~m for Monopole-SC, and $1.19$~m for Monopole-UC. FSLWA-SC has the lowest mean in this descriptive comparison. Three planned pairwise contrasts compared each alternative with FSLWA-SC. Let $\mu_c$ and $\mu_s$ denote their model-adjusted means of $\log(e+\delta)$, where $s$ denotes FSLWA-SC. The null hypothesis is $\mu_c-\mu_s=0$, and the corresponding ratio and percentage reduction are
+\[
+R=\exp(\mu_c-\mu_s),\qquad \mathrm{Reduction}=100\left(1-\frac{1}{R}\right).
+\]
+Thus, $R$ compares model-adjusted geometric means of $e+\delta$. It is not a ratio of the arithmetic mean positioning errors.
+
+% Reconstructed from Table 4 of the supplied manuscript PDF.
+% Ratios, reductions, and p-values are transcribed unchanged.
+\begin{table}[tbp]
+\centering
+\caption{Planned contrasts using FSLWA-SC as the reference configuration.}
+\label{tab:planned_contrasts}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Competitor & Ratio $R$ & \shortstack{Reduction\\(\%)} & Holm $p$ \\
+\hline
+Monopoles-UC & 1.560 & 35.9 & $<0.001$ \\
+Monopoles-SC & 1.354 & 26.1 & $<0.001$ \\
+FSLWA-UC    & 1.319 & 24.2 & $<0.001$ \\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.90\linewidth}
+\footnotesize
+$R$ is the ratio of the model-adjusted geometric mean of shifted error,
+$e+\delta$, for the competitor to that for FSLWA-SC, with
+$\delta=0.01$~m. Thus, $R>1$ favors FSLWA-SC. The reduction in this
+geometric mean is calculated as $100(1-1/R)$; it is not a percentage
+reduction in the arithmetic mean positioning errors in
+Table~\ref{table:comparativeTable}. The $p$-values were adjusted using
+Holm's procedure.
+\end{minipage}
+\end{table}
+
+
+Table~\ref{tab:planned_contrasts} reports ratios $R>1$ with significant Holm-adjusted $p$-values for all three contrasts. FSLWA-SC therefore had a lower model-adjusted geometric mean of shifted error than each alternative in the pooled analysis. These percentages describe the shifted-error geometric means and should not be interpreted as percentage reductions in the arithmetic means reported in Table~\ref{table:comparativeTable}.
+
+\subsection{Sensitivity to fingerprint sample count}
+
+Sensitivity to sample count was evaluated by varying the number of RSSI samples used to construct each fingerprint from 1 to 8 per position, receiver, and channel; eight was the minimum available count per channel. Positioning errors were recomputed using W$k$-NN for each count, following the sample-selection procedure in the supplementary code. Figure~\ref{fig7} shows relatively stable FSLWA-SC performance over this range. Monopole-UC and FSLWA-UC are more sensitive to sample count, while Monopole-SC remains comparatively stable but has higher error than FSLWA-SC. This analysis characterizes sample-count sensitivity; elapsed acquisition time was not evaluated.
+
+\subsection{Computational cost}
+
+\textcolor{red}{Table~\ref{tab:computational_cost} reports the
+computational cost of each algorithm for the UC ($M=4$) and
+SC ($M=12$) fingerprints, measured on [CPU, RAM, operating
+system, and software version]. Training times [include/exclude]
+the hyperparameter search, and inference times refer to the
+estimation of one test position.}
+
+\textcolor{red}{In terms of complexity, exhaustive W$k$-NN
+requires $\mathcal{O}(NM)$ operations for distance computation
+per query, where $N$ is the number of reference fingerprints.
+SVR requires $\mathcal{O}(N_{\mathrm{sv}}M)$ operations per
+query, where $N_{\mathrm{sv}}$ is the number of support vectors.
+The inference cost of the MLP scales with the number of network
+weights. For exact GPR, computing the posterior mean requires
+$\mathcal{O}(NM)$ operations per query after an
+$\mathcal{O}(N^{3})$ matrix-factorization stage during training.}
+
+\textcolor{red}{SC processing triples the feature dimension,
+which increased the inference time by a factor of [XX]--[XX],
+depending on the algorithm. In all cases, the measured inference
+time per position ([XX]~ms at most) was negligible compared
+with the approximately 2~s needed to acquire one complete
+set of RSSI samples (Section~4.1). Thus, inference computation
+was not the limiting factor in the positioning update rate
+under the evaluated conditions.}
+
+\begin{table}[t]
+\centering
+
+\caption{\textcolor{red}{Computational cost of the evaluated
+algorithms for UC ($M=4$) and SC ($M=12$) fingerprints.
+Mean over [XX] runs on [platform].}}
+
+\label{tab:computational_cost}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{tabularx}{\linewidth}{
+    @{}
+    >{\color{red}\raggedright\arraybackslash}l
+    *{4}{>{\color{red}\centering\arraybackslash}X}
+    @{}
+}
+
+\toprule
+
+\textbf{Algorithm} &
+\multicolumn{2}{c}{
+    \textcolor{red}{\textbf{Training time (s)}}
+} &
+\multicolumn{2}{c}{
+    \textcolor{red}{\textbf{Inference per position (ms)}}
+} \\
+
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+
+&
+\textbf{UC ($M=4$)} &
+\textbf{SC ($M=12$)} &
+\textbf{UC ($M=4$)} &
+\textbf{SC ($M=12$)} \\
+
+\midrule
+
+W$k$-NN & [XX] & [XX] & [XX] & [XX] \\
+SVR      & [XX] & [XX] & [XX] & [XX] \\
+MLP      & [XX] & [XX] & [XX] & [XX] \\
+GPR      & [XX] & [XX] & [XX] & [XX] \\
+
+\bottomrule
+
+\end{tabularx}
+\endgroup
+
+\end{table}
+
+\subsection{Performance across test days}
+
+The temporal comparison uses the day-0 calibration radio map to estimate positions from later measurements without added furniture. Figure~\ref{fig8} shows W$k$-NN results for the displayed test days: 1, 8, 15, 22, 29, 51, and 86 after calibration. This figure therefore covers a subset of the test days available in the public dataset described in Section~\ref{sec:Experimental_design}.
+
+Errors fluctuate across the plotted dates, and FSLWA-SC has the lowest displayed positioning error on each of them. These comparisons are descriptive; no temporal slope or difference in degradation rates was estimated.
+% AUTHOR_CHECK: the supplied PDF displays seven dates ending at day 86. Verify
+% FIG/timeEvolution_WkNN.pdf against its generating code. Establish whether day 94
+% should be added to the figure, and independently establish whether it enters the
+% pooled results in Tables 2--4. No reason for the omitted point has been assumed.
+
+\section{Discussion} \label{sec:Discussion}
+\subsection{Comparison with prior work}
+
+ % Reconstructed from Table 5 of the supplied PDF; requires tabularx.
+% AUTHOR_CHECK: The 0.90 m pooled mean below agrees with Table 2 in the supplied PDF.
+% Verify it against the results/code before submission; the original Table 5 said 0.95 m.
+\begingroup
+
+% Keep linked citations red within this table.
+\ifdefined\hypersetup
+    \hypersetup{citecolor=red}
+\fi
+
+\begin{table}[t]
+\centering
+
+\caption{\textcolor{red}{Comparison with published BLE
+channel-aware positioning systems. Errors are reported using
+the metrics and experimental conditions of the original studies;
+the values are therefore not directly comparable across studies.
+Error reductions refer to the baselines specified in the final
+column. For this work, reductions compare FSLWA-SC with each
+stated baseline and concern the model-adjusted geometric mean
+of shifted error, $e+0.01\,\mathrm{m}$, rather than the arithmetic
+mean positioning error. P90 denotes the 90th percentile.}}
+
+\label{tab:discussionTable}
+
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabularx}{\linewidth}{
+    @{}
+    >{\color{red}\raggedright\arraybackslash}p{0.09\linewidth}
+    >{\color{red}\raggedright\arraybackslash}p{0.28\linewidth}
+    >{\color{red}\raggedright\arraybackslash}p{0.28\linewidth}
+    >{\color{red}\raggedright\arraybackslash}X
+    @{}
+}
+
+\hline
+
+\textbf{Ref.} &
+\textbf{Positioning algorithm} &
+\textbf{Reported accuracy} &
+\textbf{Reported error reduction and baseline} \\
+
+\hline
+
+\cite{Zhuang2016} &
+PRM + fingerprinting + EKF &
+2.6~m (P90, dense);
+3.9~m (P90, sparse) &
+35\% (dense);
+51.5\% (sparse), vs.\ UC \\
+
+\cite{Ishida2016,Ishida2018} &
+Fingerprinting, channel in Minor field &
+Not provided &
+12\% vs.\ UC \\
+
+\cite{Ishida2018-2} &
+Fingerprinting, channel in Minor field &
+2~m (P90) &
+28\% vs.\ UC \\
+
+\cite{Ishida2020} &
+Two-stage UC + SC fingerprinting &
+1~m (95th percentile) &
+61.5\% vs.\ UC \\
+
+\cite{Powar2017} &
+Separate-channel fingerprinting &
+5.2~m (mean);
+13.2~m (95th percentile) &
+35\% vs.\ UC \\
+
+\cite{Canarios2017,Canarios2018} &
+Similarity-metric fingerprinting with protocol/channel selection &
+1.90--3.76~m (P90, 2017);
+1.5--2.5~m (P90, 2018);
+selected configurations, depending on orientation &
+Not provided \\
+
+\cite{Paterna2017} &
+Weighted trilateration + Kalman filter &
+1.82~m (P90, scen.~1);
+4.6~m (P90, scen.~2) &
+43\% (scen.~1);
+38\% (scen.~2), vs.\ UC \\
+
+\cite{Huang2019} &
+Channel-specific ranging + weighted trilateration &
+$<2.4$~m (P90, positioning error) &
+33--38\% vs.\ traditional aggregate-RSS methods \\
+
+\cite{He2019} &
+Gaussian process calibration of path loss &
+7.5~m (80th percentile) &
+34\% vs.\ UC \\
+
+\cite{Okeefe2020} &
+ANN compensation + trilateration &
+2.7~m (P90) &
+Not provided \\
+
+\cite{Nikodem2021} &
+Calibrated path loss + multilateration &
+1.8~m (mean);
+3.1~m (P90) &
+Not provided \\
+
+\cite{NaghdiOkeefe2022RSSIVisionCorrected} &
+ANN trilateration + vision &
+2.4~m (RMSE) &
+Not provided \\
+
+% AUTHOR_CHECK: Confirm the absolute positioning error,
+% its statistic, and the corresponding dataset directly
+% from FernandoIPIN2023. Do not reuse the previous
+% 3.8 m / 2.5 m values without verification.
+% The 10--20% range below follows the supplied revision;
+% confirm its exact baseline and experimental conditions.
+\cite{FernandoIPIN2023} &
+Channel-based RSS integration for fingerprinting
+(u-blox C211/C209 hardware; RSS only) &
+XX~m (metric and dataset to confirm) &
+10--20\% vs.\ channel-agnostic processing \\
+
+\hline
+
+\multicolumn{4}{@{}l}{
+    \textcolor{red}{
+        \textit{Frequency-scanned antenna (FSLWA)}
+    }
+} \\
+
+% AUTHOR_CHECK: Replace XX with the pooled P90 computed
+% from the individual FSLWA-SC positioning errors, using
+% the same algorithms, test days, inclusion criteria, and
+% weighting as the pooled mean. Do not average the
+% algorithm-specific P90 values or infer P90 from mean/SD.
+\textbf{This work} &
+\textbf{W$k$-NN, SVR, MLP, GPR under UC and SC,
+with factorial mixed-effects analysis} &
+\textbf{0.90~m (pooled mean);
+XX~m (pooled P90);
+0.80~m (SVR and W$k$-NN, mean)} &
+\textbf{24.2\% vs.\ FSLWA-UC;
+26.1\% vs.\ monopole SC;
+35.9\% vs.\ monopole UC}
+\newline
+(model-adjusted geometric mean of
+$e+0.01\,\mathrm{m}$) \\
+
+\hline
+
+\end{tabularx}
+\end{table}
+
+\endgroup
+
+This study extends the correlation-based evaluation in~\cite{PastorIoT2025} to four established positioning methods and quantifies performance differences between receiver architectures and channel strategies using a factorial model.
+
+The architecture and channel-strategy terms were significant ($F=580.19$ and $F=458.79$, respectively; both $p<0.001$). The architecture-by-channel interaction was also significant ($F=47.34$, $p<0.001$), indicating that the channel-strategy effect depends on the receiver architecture on the modeled scale. This result is consistent with the channel-dependent patterns in the FSLWA radio maps and their preservation by SC processing. However, the comparison includes differences in antenna placement, gain, and directivity, so the interaction does not isolate frequency scanning as the sole cause of the observed advantage.
+
+The planned contrasts quantify the pooled configuration differences after adjustment for algorithm and Holm correction. Relative to FSLWA-UC, Monopole-SC, and Monopole-UC, FSLWA-SC reduced the model-adjusted geometric mean of $e+\delta$ by 24.2\%, 26.1\%, and 35.9\%, respectively, with $\delta=0.01$~m. These estimates complement the descriptive arithmetic means by expressing contrasts on the scale of the fitted model.
+
+FSLWA-SC also achieved the lowest observed arithmetic mean error for each of the four algorithms. This descriptive ranking supports its evaluation with several processing methods, but the pooled model does not test whether the size of the advantage differs between algorithms.
+
+FSLWA-SC was relatively insensitive to the number of RSSI samples used in the W$k$-NN analysis. This finding is limited to the tested sample counts and does not quantify an acquisition-time advantage.
+
+The temporal figure shows an advantage for FSLWA-SC on each displayed test day. These results are descriptive and do not establish a difference in temporal degradation rates. The mixed-effects model includes a position-specific random intercept but no separate day- or acquisition-level effects; its inferential results remain conditional on the stated covariance assumptions.
+
+Table~\ref{tab:discussionTable} summarizes reported positioning errors and comparisons from previous channel-aware BLE systems. These studies use different channel sets, hardware, and processing methods, including extended advertising and auxiliary vision. Their reported metrics, test areas, device counts, and propagation conditions also differ. The table provides context rather than a controlled cross-study benchmark. For this work, the comparison column explicitly identifies the reference configuration and reports reductions in the model-adjusted geometric mean of shifted error, separately from the arithmetic mean error.
+
+Several prior studies report benefits from retaining channel information, but the size of the benefit depends on the method and experimental conditions. Some require channel identifiers in advertising payloads, platform-specific channel access, calibrated path-loss models, or auxiliary sensors. The dataset used here also requires changes to the transmitter's advertising configuration and payload to convey the channel identifier~\cite{PastorScientificData}. This uses standard BLE advertising but does not demonstrate operation with arbitrary unmodified transmitters.
+ 
+The experiments were conducted in one 35~m$^2$ room using the same transmitting device and repeated stationary measurements at calibration-grid locations. Generalization to other rooms, devices, unseen positions, and moving targets remains to be demonstrated. The reported analysis excludes the dataset's furniture-condition measurements. FSLWAs also require specialized antenna hardware and are more suited to infrastructure-side deployments than integration into off-the-shelf smartphones. The results should therefore be interpreted as a comparison of the evaluated receiver architectures under the documented experimental conditions.
+
+\subsection{Practical considerations}
+
+\textcolor{red}{\textbf{Advertising interval and transmit power.}
+Advertising interval and transmit power were not evaluated as
+experimental factors in this study. The advertising interval
+affects the effective RSSI sampling rate, acquisition time,
+and tag energy consumption \cite{Faragher2015,R5}.
+The small change in FSLWA-SC error between 1 and 8 samples
+per receiver and channel (Section~5.4) suggests that fewer
+samples may suffice under the evaluated conditions.
+Whether this permits longer advertising intervals or shorter
+acquisition windows without compromising accuracy requires
+separate validation.}
+
+\textcolor{red}{Under unchanged propagation conditions and
+within the receivers' linear operating range, a uniform change
+in transmit power introduces an approximately common additive
+offset in the RSSI features associated with the same transmitter.
+It also changes the signal-to-noise margin and can affect packet
+reception and fingerprinting accuracy \cite{Faragher2015,R5}.
+For example, de Blasio et al.~\cite{R5} reported approximately
+11.8\% higher positioning error at $-20$~dBm than at $+4$~dBm,
+averaged across the three advertising channels in their
+experiments. Differences in transmit power between calibration
+and operation can therefore introduce a systematic mismatch
+between fingerprints based on absolute RSSI.}
+
+\textcolor{red}{Differences between RSSI features from the same
+transmitter, or Pearson-correlation-based matching as used in
+\cite{PastorIoT2025}, can eliminate a common additive offset.
+However, these approaches do not generally compensate for
+changes in packet reception, noise, or device-dependent
+antenna characteristics. Their robustness to transmit-power
+mismatches in the FSLWA-SC configuration remains to be
+evaluated.}
+
+
+\paragraph{Scalability.}
+\textcolor{red}{The evaluated installation covers $35\,\mathrm{m}^{2}$ with four receiver inputs per architecture. Each FSLWA serves two receiver inputs, so the FSLWA architecture used half as many antennas as
+the monopole architecture for the same number of receivers.
+Covering larger areas requires more receivers and reference
+points, and the calibration effort grows linearly with the
+number of reference points (about 2~min per point for 100 samples
+per receiver and channel in this dataset
+\cite{PastorScientificData}). Since FSLWA-SC remained stable with
+few samples per receiver and channel (Section~5.4), its
+calibration time could be reduced. Radio-map interpolation could
+further reduce calibration effort \cite{Subedi2018}, while
+transfer learning, explored in LoRa fingerprinting, could be
+investigated for this purpose \cite{Zholamanov2025LoRa}.
+The fingerprint dimension grows as $3L$ with the number of
+receiver inputs $L$, which increases the computational cost
+of the evaluated algorithms approximately linearly
+(Section~5.7). Finally, SC processing requires channel-labelled
+RSSI, which in this dataset was obtained by modifying the
+transmitter payload \cite{PastorScientificData}; deployments
+with unmodified tags would require receivers that report the
+reception channel or suitable channel-identification methods
+\cite{Gentner2022}.}
+
+\section{Conclusions} \label{sec:Conclusions} 
+
+This work investigated the combined use of frequency-scanned leaky-wave antennas (FSLWAs) and separate-channel (SC) fingerprinting for RSSI-based BLE indoor positioning. FSLWAs produce channel-dependent main-beam directions that introduce additional spatial diversity into the radio map. SC fingerprinting preserves this information by treating the RSSI measurements from BLE advertising channels 37, 38, and 39 separately.
+
+The factorial analysis identified significant receiver-architecture, channel-strategy, and interaction effects after adjustment for algorithm. The interaction is consistent with SC processing preserving the spatial information generated by frequency-dependent antenna patterns, within the limits of the complete-architecture comparison.
+
+The planned contrasts support a pooled advantage of FSLWA-SC: its model-adjusted geometric mean of shifted error, $e+0.01$~m, was 24.2\% lower than FSLWA-UC, 26.1\% lower than Monopole-SC, and 35.9\% lower than Monopole-UC. FSLWA-SC also had the lowest observed arithmetic mean error for each evaluated algorithm, while the magnitude of the benefit remains specific to the tested methods and deployment.
+
+
+\section*{Funding}
+This work was partially supported by grants PID2025-168024OB-C43, PID2022-136590OB-C42, and PID2025-168130OB-C42, funded by MICIU/AEI/10.13039/501100011033 and by FEDER/EU, and by the regional Government of Extremadura and FEDER under project GR24102.
+% AUTHOR_CHECK: funding identifiers were restored from the original supplied
+% commented text; confirm their applicability and required funder wording.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude Sonnect 5.5 (Anthropic) in order to improve the language and readability of the manuscript, to improve the code, and to consult on the use of certain MATLAB libraries. After using this tool/service, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+The measurement dataset is publicly available in Zenodo~\cite{PastorZenodo2024} and is described in~\cite{PastorScientificData}.The analysis code developed for this study and its accompanying documentation are provided as supplementary material.
+
+\section*{Supplementary materials} \label{sec:SupplementaryMat} 
+
+The analysis code and accompanying documentation are available on GitHub [FA9.1]([GITHUB REPOSITORY URL]), with the version associated with this article archived in Zenodo ([ZENODO DOI]). These materials include the fingerprint-construction and preprocessing procedures, cross-validation settings, selected hyperparameters, and implementation of the statistical and sensitivity analyses, together with instructions for reproducing the reported results using the public measurement dataset
+\section*{CRediT authorship contribution statement}
+\textbf{Fernando J. Aranda:} Conceptualization, Methodology, Software, Formal analysis, Validation, Visualization, Writing – original draft, Writing – review and editing. \textbf{Antonio Hernández Mateos:} Conceptualization, Software, Formal analysis, Data curation, Investigation, Writing – review and editing. \textbf{José Antonio López Pastor:} Conceptualization, Methodology, Data curation, Investigation, Writing – original draft, Writing – review and editing. \textbf{José Luis Gómez Tornero:} Conceptualization, Resources, Supervision, Funding acquisition, Writing – review and editing. \textbf{Fernando J. Álvarez:} Conceptualization, Methodology, Supervision, Funding acquisition, Writing – review and editing. All authors have read and approved the final version of the manuscript and agree to be accountable for all aspects of the work.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude Sonnect 5.5 (Anthropic)[FA8.1] in order to improve the language and readability of the manuscript, to improve the code, and to consult on the use of certain MATLAB libraries. After using this tool/service, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+
+\bibliography{bibliography}
+
+\clearpage
+
+\begin{figure}[!t]
+\centerline{\includegraphics[width=0.8\columnwidth]{FIG/fig1_schematic_v2.png}}
+\caption{Receiver architectures: (a) four BLE receiver dongles connected to two dual-port FSLWAs, with frequency-dependent beams; (b) four receiver dongles connected to monopoles.}
+% AUTHOR_CHECK: Figure 1 artwork labels 2.6 m; the methods state 2.65 m.
+% Correct the original artwork or document the rounding after checking installation data.
+\label{fig1}
+\end{figure}
+
+
+\begin{figure}[!t]
+\centerline{\includegraphics[width=\columnwidth]{FIG/fig2.png}}
+\caption{(a) FSLWA with two BLE receiver dongles; (b) FSLWA radiation patterns measured in an anechoic chamber; (c) monopole with a BLE receiver dongle; (d) monopole radiation patterns measured in an anechoic chamber.}
+\label{fig2}
+\end{figure}
+
+
+\begin{figure}[!t]
+\centerline{\includegraphics[width=0.8\columnwidth]{FIG/fig3.png}}
+\caption{Test scenario with the experimental setup schematic, including test points, the spatial distribution of dongles connected to FSLWA and monopoles, the USB hub, and the PC used for control, RSSI acquisition, and processing.}
+\label{fig3}
+\end{figure}
+
+
+\begin{figure}[!t]
+\centerline{\includegraphics[width=\columnwidth]{FIG/fig4.png}}
+\caption{Test environment (a) without and (b) with added furniture. The present analysis uses measurements without added furniture.}
+\label{fig4}
+\end{figure}
+
+
+\begin{figure}[t]
+\centering
+
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{FIG/heatmaps/Port_1___FSLWA1___Ch_37.pdf}
+    \caption{Channel 37}
+    \label{fig:heatmap_fslwa_p1_ch37}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{FIG/heatmaps/Port_1___FSLWA1___Ch_38.pdf}
+    \caption{Channel 38}
+    \label{fig:heatmap_fslwa_p1_ch38}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{FIG/heatmaps/Port_1___FSLWA1___Ch_39.pdf}
+    \caption{Channel 39}
+    \label{fig:heatmap_fslwa_p1_ch39}
+\end{subfigure}
+
+\caption{Mean RSSI (dBm) at the measurement-grid locations for Port 1 of FSLWA1, shown separately for advertising channels 37, 38, and 39.}
+\label{fig:heatmap_fslwa_p1}
+
+\end{figure}
+
+\begin{figure}[t]
+\centering
+
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{FIG/heatmaps/Monopole_1___Ch_37.pdf}
+    \caption{Channel 37}
+    \label{fig:heatmap_monopole_p5_ch37}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{FIG/heatmaps/Monopole_1___Ch_38.pdf}
+    \caption{Channel 38}
+    \label{fig:heatmap_monopole_p5_ch38}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{FIG/heatmaps/Monopole_1___Ch_39.pdf}
+    \caption{Channel 39}
+    \label{fig:heatmap_monopole_p5_ch39}
+\end{subfigure}
+
+\caption{Mean RSSI (dBm) at the measurement-grid locations for Monopole 1, shown separately for advertising channels 37, 38, and 39.}
+\label{fig:heatmap_monopole_p5}
+
+\end{figure}
+
+
+\begin{figure}[!t]
+\centering
+\centerline{\includegraphics[width=0.9\columnwidth]{FIG/measurementTime.pdf}}
+\caption{W$k$-NN positioning error for the four configurations as the number of RSSI samples per position, receiver, and advertising channel varies from 1 to 8.}
+% AUTHOR_CHECK: specify the plotted statistic and averaging population from the plotting code.
+\label{fig7}
+\end{figure}
+
+
+\begin{figure}[!t]
+\centerline{\includegraphics[width=\columnwidth]{FIG/timeEvolution_WkNN.pdf}}
+\caption{W$k$-NN positioning error for the four configurations on test days 1, 8, 15, 22, 29, 51, and 86, using the day-0 calibration radio map and measurements without added furniture.}
+% AUTHOR_CHECK: specify the plotted statistic and averaging population from the plotting code.
+\label{fig8}
+\end{figure}
+
+
+\end{document}
+

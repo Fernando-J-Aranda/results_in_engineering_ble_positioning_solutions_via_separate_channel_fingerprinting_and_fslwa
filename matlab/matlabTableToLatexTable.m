@@ -1,7 +1,7 @@
 function matlabTableToLatexTable(dt)
-% matlabTableToLatexTable 
+% matlabTableToLatexTable
 %   matlabTableToLatexTable(dt.columnNames, dt.rowNames, dt.dataMatrix) takes a matlab table
-%   and convert its into a string table for latex.   
+%   and convert its into a string table for latex.
 %
 %   Inputs:
 %   dt.columnNames - Name of the columns
@@ -19,11 +19,6 @@ function matlabTableToLatexTable(dt)
 %   Txt file with the table prepare to be copied and pasted into a latex
 %   project.
 %
-%   Fernando J. Aranda
-%   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Universidad de Extremadura (UEx)
-%
-%   Last check: 09/02/2025
 %
 %{
     Notas:
@@ -33,12 +28,12 @@ function matlabTableToLatexTable(dt)
 
 dt.columnNames, dt.rowNames,dt.dataMatrix, dt.outputPath, dt.tableCaption, dt.tableLabel, dt.valuesFormat,dt.stdMode, dt.stdMatrix,dt.tableCaption,dt.stdFormat,dt.valuesColor,dt.colorsCode
 %}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% =================================================================
 try
 
-    % Latex commands 
+    % Latex commands
     greyRow = "\rowcolor{lGray}";
-    
+
     fontSizeValues = ["\tiny" ...
                         "\scriptsize" ...
                         "\footnotesize" ...
@@ -53,58 +48,58 @@ try
     %{
     % Nombre de las columnas
     dt.columnNames;
-    
+
     % Nombre de las filas
     dt.rowNames;
-    
+
     % Valores numéricos a mostrar en la tabla
     dt.dataMatrix;
-    
+
     % Formato valores
     dt.valuesFormat;
-    
+
     % Debe tener o no std
     dt.stdMode;
-    
+
     % Formato valores std
     dt.stdFormat;
-    
+
     % Si procede, valores de las desviaciones típicas
     dt.stdMatrix;
-    
+
     % Tipo de tabla
     dt.tableType;
-    
+
     % Color pallete
     dt.colorsCode;
-    
+
     % Color for each value
     dt.valuesColor;
-    
+
     % Grey scratched for od rows
     dt.greyScratched;
-    
+
     % Table font size
     dt.fontSize;
-    
+
     % Fichero de salida
     dt.outputPath;
-    
+
     % Caption
     dt.tableCaption;
-    
+
     dt.tableLabel;
-    
+
      Table format
         1 -> table*
         2 -> table
     %}
-    
+
         %% Initial checks and default values
         if (~isfield(dt,"tableType"))
             dt.tableType = 1;
         end
-        
+
         % If stdMatrix is empty it is assumed that no stdMatrix functions are neccesary.
         if (isfield(dt,"stdMatrix"))
             if (~isempty(dt.stdMatrix))
@@ -117,11 +112,11 @@ try
         if(~isfield(dt,"fontSize"))
             dt.fontSize  = 4;
         end
-    
+
         if(~isfield(dt,"lineseparators"))
             dt.lineseparators  = zeros(size(dt.dataMatrix,1)+1,1);
         end
-        
+
         if(~isfield(dt,"greyScratched"))
             dt.greyScratched = 0;
         end
@@ -129,16 +124,16 @@ try
         if(~isfield(dt,"displayMatlabTable"))
             dt.displayMatlabTable = true;
         end
-        
+
         % Color
         if (~isfield(dt,"valuesColor"))
             dt.valuesColor   = zeros(size(dt.dataMatrix));
         end
-    
+
         if (~isfield(dt,'multiRowMode'))
             dt.multiRowMode = [0 0];
         end
-    
+
         if (~isfield(dt,'multiColumnMode'))
             dt.multiColumnMode = [0 0];
         end
@@ -155,32 +150,32 @@ try
         if (~isfield(dt,'stdFormat'))
             dt.stdFormat       = dt.valuesFormat;
         end
-    
+
         %% Table Header
         % The output file is created
         latexFile = fopen(strcat(dt.outputPath),'w+');
         nRows     = size(dt.dataMatrix,1);
         nColumns  = size(dt.dataMatrix,2);
-        
+
         % Table initialization
         if (dt.tableType == 2)
             fprintf(latexFile,'%s \n',strcat("\begin{table*}[h!]"));
         elseif (dt.tableType == 1)
             fprintf(latexFile,'%s \n',strcat("\begin{table}[h!]"));
         end
-        
+
         % Caption size
-        fprintf(latexFile,'%s \n',strcat("\captionsetup{font=",erase(fontSizeValues(dt.fontSize),'\'),"}"));  
-        fprintf(latexFile,'%s \n',strcat("\caption{",dt.tableCaption,"}"));       
+        fprintf(latexFile,'%s \n',strcat("\captionsetup{font=",erase(fontSizeValues(dt.fontSize),'\'),"}"));
+        fprintf(latexFile,'%s \n',strcat("\caption{",dt.tableCaption,"}"));
         fprintf(latexFile,'%s \n',strcat("\centering"));
-        
+
         % Font size
         fprintf(latexFile,'%s \n',strcat(fontSizeValues(dt.fontSize)));
-        
+
         % Table init
 
         if (isfield(dt,'columnSeparation'))
-            fprintf(latexFile,'%s \n',strcat("\setlength{\tabcolsep}{",num2str(dt.columnSeparation),"pt} ")); 
+            fprintf(latexFile,'%s \n',strcat("\setlength{\tabcolsep}{",num2str(dt.columnSeparation),"pt} "));
         end
         text = strcat("\begin{tabular}{",getColumnsConfiguration(dt),"}");
         fprintf(latexFile,'%s \n',text);
@@ -223,9 +218,9 @@ try
         end
 
         %% Main body of the table
-        for i = 1:1:nRows 
+        for i = 1:1:nRows
             text = "";
-            
+
             % Row Names
             dt.rowNamesMode = check_adjacent_duplicates(dt.rowNames);
             for j = 1:1:size(dt.rowNames,2)
@@ -233,7 +228,7 @@ try
             end
 
             for j = 1:1:nColumns
-                if((j > 0) && (j < nColumns)) % Intermidiate column 
+                if((j > 0) && (j < nColumns)) % Intermidiate column
                     text = writeNewValue(text,i,j,dt);
                     text = strcat(text," & ");
                 elseif(j == nColumns) % Last column of the row
@@ -262,7 +257,7 @@ try
 
     fprintf(latexFile,'%s \n',strcat("\end{tabular}"));
     fprintf(latexFile,'%s \n',strcat("\label{table:",dt.tableLabel,"}"));
-   
+
     if (dt.tableType == 2)
        fprintf(latexFile,'%s \n',strcat("\end{table*}"));
     elseif(dt.tableType == 1)
@@ -272,7 +267,6 @@ try
     fclose(latexFile);
 
     % MATLAB TABLE
-    %{
     try
         if (dt.displayMatlabTable)
             auxInit = 2;
@@ -295,18 +289,22 @@ try
             disp(matlabTable)
             disp("            ")
         end
-    
+
     catch ERROR
         showErrorMessage(ERROR);
     end
-%}
+
 
 end
+
+%% Local helpers
+% ==============================================================================
+
 
 function text = writeLabel(labels,i,j,type)
 
    if (type > 0)
-       
+
        if (type == 1)     % Repeated in column
            [positionInGroup, groupIndex, groupSize] = detectConsecutiveStringGroups(labels(:,j));
            idx = i;
@@ -314,7 +312,7 @@ function text = writeLabel(labels,i,j,type)
            [positionInGroup, groupIndex, groupSize] = detectConsecutiveStringGroups(labels(i,:));
            idx = j;
        end
-       
+
        if (positionInGroup(idx) == 1 &&  groupIndex(idx)>0)
            % We are inside a group and it is the first time it appears
            if (type == 1)
@@ -343,16 +341,17 @@ function text = writeLabel(labels,i,j,type)
    end
 end
 
+
 function text = getColumnsConfiguration(dt)
 %{
 
     Latex tables indicate the shape of the columns using something like \begin{tabular}{cc|cccccc}
     this function creates this configuration using the input data structure.
-    
+
     The default mode creates a centered column for each row name label, then a
     vertical separator, and then vertical column for each data column in the
-    "dataMatrix" table. 
-    
+    "dataMatrix" table.
+
     Vertical separators between the rowNames and data columns can be added using the rowNameVerticalSeparatorPosition
     and dataVerticalSeparatorPosition fields. If these fields exist they must
     contans a 1xn matrix indicating the positiong of the desired vertical
@@ -360,7 +359,7 @@ function text = getColumnsConfiguration(dt)
     the value indicated by the index. Both must be considered from 1 to the
     maximum value, but their origin is different, for the row it only
     considereds the row meanwhile in the case of teh data matrix it starts with
-    the first data column. 
+    the first data column.
 
     The ooutput of the function must be something like:
     Example 1 (Default): 'ccc|cccccccc' (For the case of three row name columns and 8 dataMatrix).
@@ -369,7 +368,7 @@ function text = getColumnsConfiguration(dt)
     21/0//2025
     Fernando J. Aranda
 %}
-    
+
     % Feault format (vertical line to separate row names from data)
     text = strcat(repmat('c', 1, size(dt.rowNames,2)),'|',repmat('c', 1, size(dt.dataMatrix,2)));
 
@@ -390,75 +389,27 @@ function text = getColumnsConfiguration(dt)
 
 end
 
+
 function text = writeNewValue(text,i,j,dt)
 
     try
-        if (dt.stdMode == 1  && sum(dt.stdMatrix(:,j),'omitnan')>0)
+        if (dt.stdMode == 1  && ~isnan(dt.stdMatrix(i,j)))
             valueText = strcat("$",num2str(dt.dataMatrix(i,j),dt.valuesFormat(j))," $ ($",num2str(dt.stdMatrix(i,j),dt.stdFormat(j)) ," $)");
         else
             valueText = strcat("$",num2str(dt.dataMatrix(i,j),dt.valuesFormat(j))," $ ");
         end
-    
+
         if (dt.valuesColor(i,j) ~= 0)
             valueText = strcat(" \textcolor{",dt.colorsCode(dt.valuesColor(i,j) ),"}{",valueText,"}");
         end
-    
+
         if (isnan(dt.dataMatrix(i,j)))
             valueText = strcat("--");
         end
-    
+
         text = strcat(text," ",valueText);
-    
+
     catch ERROR
         showErrorMessage(ERROR)
-    end
-end
-
-function idx = check_adjacent_duplicates(S)
-    % Check horizontally (rows): adjacent strings in the same row
-    if any(any(S(:,1:end-1) == S(:,2:end), 2))
-        idx = 2;
-        return;
-    end
-
-    % Check vertically (columns): adjacent strings in the same column
-    if any(any(S(1:end-1,:) == S(2:end,:), 1))
-        idx = 1;
-        return;
-    end
-
-    % No condition met
-    idx = 0;
-end
-
-function [positionInGroup, groupIndex, groupSize] = detectConsecutiveStringGroups(v)
-    n = length(v);
-    positionInGroup = zeros(size(v));
-    groupIndex = zeros(size(v));
-    groupSize = zeros(size(v));
-    groupCounter = 0;
-
-    i = 1;
-    while i < n
-        if strcmp(v{i}, v{i+1})
-            % Start of a group
-            groupCounter = groupCounter + 1;
-            pos = 1;
-            startIdx = i;
-            positionInGroup(i) = pos;
-            groupIndex(i) = groupCounter;
-            j = i + 1;
-            while j <= n && strcmp(v{j}, v{i})
-                pos = pos + 1;
-                positionInGroup(j) = pos;
-                groupIndex(j) = groupCounter;
-                j = j + 1;
-            end
-            groupLength = pos;
-            groupSize(startIdx:j-1) = groupLength;
-            i = j; % Move past the group
-        else
-            i = i + 1;
-        end
     end
 end

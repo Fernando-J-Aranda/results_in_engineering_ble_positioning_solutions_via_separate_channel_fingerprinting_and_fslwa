@@ -1,5 +1,9 @@
 function matrixDB = colfToFingerprintingMatricesAdvance(db, flags)
-% COLFTOFINGERPRINTINGMATRICES Convert a COLF database into matrix notation.
+% COLFTOFINGERPRINTINGMATRICESADVANCE Convert a COLF database into matrix notation.
+%   This optional legacy converter is not called by MAIN.
+%   Its anchor initialization is currently commented out. See CHANGELOG.md
+%   for this known issue and its additional missing dependencies.
+%
 %
 %   matrixDB = colfToFingerprintingMatrices(db) converts a database
 %   following the Canonical Observation-Level Format (COLF) into the

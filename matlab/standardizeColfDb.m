@@ -87,10 +87,6 @@ function db = standardizeColfDb(db)
 %   the same measurement window, and several measurement windows can belong
 %   to the same fingerprint/acquisition.
 %
-%   Author: Fernando J. Aranda (fer@unex.es)
-%   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Universidad de Extremadura
-%   Last check: 17/06/2026
 
     try
 
@@ -156,7 +152,7 @@ function db = standardizeColfDb(db)
         % Sort rows
         db.data = sortrows(db.data, {'referencePointId','dataSplitType','timestamp_ms'}, {'ascend','ascend','ascend'});
         % ========================================================================================
-        
+
 
 
         % ========================================================================================
@@ -166,7 +162,7 @@ function db = standardizeColfDb(db)
 
             % Transmitters and receivers with slots
             %{
-                In case of having datasets with multiple transmissions slots I think it is better to ahve two lists. 
+                In case of having datasets with multiple transmissions slots I think it is better to ahve two lists.
                 One with 2 IDs and another with just one. The correspondence between them is kept in the metadata  I
             %}
             if (size(db.data.transmitterId,2) == 2)
@@ -177,7 +173,7 @@ function db = standardizeColfDb(db)
                     bool = boolean((db.data.transmitterId(:,1) == uniqueTransmitterIds(idx,1)).*(db.data.transmitterId(:,2) == uniqueTransmitterIds(idx,2)));
                     newTransmitterId(bool) = idx;
                     idMapForSlots(idx,:) = [idx uniqueTransmitterIds(idx,1) uniqueTransmitterIds(idx,2)];
-               end 
+               end
                db.data.transmitterId = newTransmitterId;
                db.metadata.uniqueTransmitterIdToTransmitterAndSlotId = array2table(idMapForSlots, 'VariableNames', {'uniqueId','transmitterId','slotId'});
                db.metadata.hasTransmitterSlots = true;
@@ -189,14 +185,14 @@ function db = standardizeColfDb(db)
             db.metadata.transmitterIds = unique(db.data.transmitterId,'rows');
             if (strcmp(db.metadata.positioningType,"active"))
                 db.data.targetId        = db.data.receiverId;
-                db.data.anchorId        = db.data.transmitterId;  
-                db.metadata.targetNames = db.metadata.receiverNames; 
-                db.metadata.anchorNames = db.metadata.transmitterNames; 
+                db.data.anchorId        = db.data.transmitterId;
+                db.metadata.targetNames = db.metadata.receiverNames;
+                db.metadata.anchorNames = db.metadata.transmitterNames;
             else
                 db.data.anchorId         = db.data.receiverId;
                 db.data.targetId         = db.data.transmitterId;
-                db.metadata.targetNames  = db.metadata.transmitterNames; 
-                db.metadata.anchordNames = db.metadata.receiverNames; 
+                db.metadata.targetNames  = db.metadata.transmitterNames;
+                db.metadata.anchordNames = db.metadata.receiverNames;
             end
             db.metadata.anchorIds = unique(db.data.anchorId,'rows');
             db.metadata.targetIds = unique(db.data.targetId,'rows');
@@ -209,7 +205,7 @@ function db = standardizeColfDb(db)
 
         % ========================================================================================
         % referencePointId
-        % ========================================================================================    
+        % ========================================================================================
 
         % Assignation of IDs to training points
         if (ismember("coordinates_m",db.data.Properties.VariableNames))
@@ -274,13 +270,13 @@ function db = standardizeColfDb(db)
                 [~,~,grp] = unique([db.data.targetId(:,1) db.data.orientation_angle db.data.referencePointId db.data.campaignId db.data.sampleId db.data.dataSplitType],'rows','stable');
                 db.data.fingerprintId = grp;
             end
-    
+
             % Measurement ID
             if ~ismember("measurementId",  db.data.Properties.VariableNames)
                 [aux,~,grp] = unique([db.data.referencePointId db.data.orientation_angle db.data.campaignId db.data.sampleId db.data.dataSplitType db.data.anchorId(:,1) db.data.targetId(:,1) ],'rows','stable');
                 db.data.measurementId = grp;
             end
-     
+
             % ========================================================================================
             % Summary Tables
             % ========================================================================================
@@ -296,7 +292,7 @@ function db = standardizeColfDb(db)
             db.metadata.summaryTables.targetDataSplitTable = array2table( ...
                 auxTable, ...
                 'VariableNames', {'Target ID', 'SplitType', '#Samples','#Measurements','#Fingerprints'} );
-    
+
             % #samples, #measurements #fingerprints per target, anchor and data plit type
             t  = db.data.targetId(:);
             a  = db.data.anchorId(:,1);  a = a(:);
@@ -310,8 +306,8 @@ function db = standardizeColfDb(db)
             db.metadata.summaryTables.targetAnchorDataSplitTable = array2table( ...
                 auxTable, ...
                 'VariableNames', {'Target Id','Anchord Id', 'SplitType', '#Samples','#Measurements','#ReferencePoints','#Fingerprints'} );
-    
-    
+
+
             % Measurement Table
             measId = db.data.measurementId(:);
             [G, measurementIdList] = findgroups(measId);
@@ -326,7 +322,7 @@ function db = standardizeColfDb(db)
             dur_s      = (tMax - tMin) / 1000;
             auxTable = [measurementIdList, targetId, anchorId, refPtId, oriAngle, fingerId, nSamples, dur_s];
             db.metadata.summaryTables.measurementTable = array2table(auxTable, 'VariableNames', {'measurementId','targetId', 'anchorId','rpId','orientation','fingerprintId','#Samples','measurement Time (s)'});
-    
+
             % Fingerprint Table
             fpId = db.data.fingerprintId(:);
             [G, fingerprintIdList] = findgroups(fpId);
@@ -356,7 +352,7 @@ function db = standardizeColfDb(db)
                 [~,~,grp] = unique([db.data.targetId(:,1) db.data.orientation_angle db.data.referencePointId db.data.campaignId db.data.sampleId db.data.dataSplitType],'rows');
                 db.data.fingerprintId = grp;
             end
-    
+
             % Measurement ID
             if ~ismember("measurementId",  db.data.Properties.VariableNames)
                 [~,~,grp] = unique([db.data.targetId(:,1) db.data.orientation_angle db.data.referencePointId db.data.campaignId db.data.sampleId db.data.dataSplitType],'rows');
@@ -364,7 +360,7 @@ function db = standardizeColfDb(db)
             end
 
             % Summary Tables
-    
+
             % #samples, #measurements and #fingerprints per target and data  split type
             t  = db.data.targetId(:);
             st = db.data.dataSplitType(:);
@@ -376,7 +372,7 @@ function db = standardizeColfDb(db)
             db.metadata.summaryTables.targetDataSplitTable = array2table( ...
                 auxTable, ...
                 'VariableNames', {'Target ID', 'SplitType', '#Samples','#Measurements','#Fingerprints'} );
-    
+
             % #samples, #measurements #fingerprints per target, anchor and data plit type
             t  = db.data.targetId(:);
             st = db.data.dataSplitType(:);
@@ -389,7 +385,7 @@ function db = standardizeColfDb(db)
             db.metadata.summaryTables.targetAnchorDataSplitTable = array2table( ...
                 auxTable, ...
                 'VariableNames', {'Target Id', 'SplitType', '#Samples','#Measurements','#ReferencePoints','#Fingerprints'} );
-        
+
             % Measurement Table
             measId = db.data.measurementId(:);
             [G, measurementIdList] = findgroups(measId);
@@ -403,7 +399,7 @@ function db = standardizeColfDb(db)
             dur_s      = (tMax - tMin) / 1000;
             auxTable = [measurementIdList, targetId, refPtId, oriAngle, fingerId, nSamples, dur_s];
             db.metadata.summaryTables.measurementTable = array2table(auxTable, 'VariableNames', {'measurementId','targetId','rpId','orientation','fingerprintId','#Samples','measurement Time (s)'});
-    
+
             % Fingerprint Table
             fpId = db.data.fingerprintId(:);
             [G, fingerprintIdList] = findgroups(fpId);
@@ -428,14 +424,14 @@ function db = standardizeColfDb(db)
         end
         % ========================================================================================
 
-        
+
         % ========================================================================================
         % Save datasetss as CSV
         mkdir('csvData')
         db.metadata.creation = datetime("today");
         writetable(db.data,strcat('csvData\',db.metadata.dbName,'.csv'),'Delimiter',' ');
         % ========================================================================================
-        
+
 
     catch ERROR
         showErrorMessage(ERROR)

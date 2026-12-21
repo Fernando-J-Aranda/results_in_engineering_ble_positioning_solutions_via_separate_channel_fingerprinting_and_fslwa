@@ -157,18 +157,18 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
         %-------------------------------
         % Plot heatmap - larger map, smaller text, no dots
         % -------------------------------
-        
+
         % Smaller fonts
         tickSize  = 8;
         labelSize = 10;
         titleSize = 10;
-        
+
         rssLimits = [-70 -30];
-        
+
         % Slightly wider than high
         figWidth  = 10.0;   % cm
         figHeight = 7.0;    % cm
-        
+
         fig = figure( ...
             'Units','centimeters', ...
             'Position',[2 2 figWidth figHeight], ...
@@ -177,26 +177,26 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
             'PaperPosition',[0 0 figWidth figHeight], ...
             'Color','w', ...
             'Visible','off');
-        
+
         ax = axes(fig);
-        
+
         imagesc(ax, xCenters, yCenters, Zfinal);
         set(ax, 'YDir', 'normal');
-        
+
         % Do not use axis equal if you want a wider figure
         axis(ax, 'tight');
-        
+
         % Make the heatmap box slightly wider than high
         pbaspect(ax, [1.25 1 1]);
-        
+
         colormap(ax, turbo);
         clim(ax, rssLimits);     % Use caxis(ax,rssLimits) for older MATLAB versions
-        
+
         % Axes formatting
         set(ax, 'FontName', 'Times New Roman', 'FontSize', tickSize, 'LineWidth', 0.5,'Box', 'on');
         xlabel(ax, 'x (m)',  'FontSize', labelSize,  'FontName', 'Times New Roman',  'Interpreter', 'none');
         ylabel(ax, 'y (m)', 'FontSize', labelSize, 'FontName', 'Times New Roman', 'Interpreter', 'none');
-        
+
         if (contains(label,"FSLWA"))
 
             txValue = string(group(tx));
@@ -210,11 +210,11 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
         else
             labelChar = char(string(label));
             txValue = string(group(tx));
-            titleText = sprintf('%s %s - %s', labelChar, txValue, channelLabels(tx(1))); 
+            titleText = sprintf('%s %s - %s', labelChar, txValue, channelLabels(tx(1)));
         end
-        
+
         title(ax, titleText, 'FontSize', titleSize, 'FontName', 'Times New Roman', 'Interpreter', 'none');
-        
+
         % Colorbar formatting
         cb                   = colorbar(ax);
         cb.FontName          = 'Times New Roman';
@@ -223,31 +223,35 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
         cb.Label.FontName    = 'Times New Roman';
         cb.Label.FontSize    = labelSize;
         cb.Label.Interpreter = 'none';
-        
+
         % Make the heatmap occupy more space inside the PDF
         ax.Position = [0.10 0.14 0.73 0.75];
         cb.Position = [0.86 0.14 0.030 0.75];
-        
+
         % Re-apply common color limits
         clim(ax, rssLimits);
-        
+
         % Output folder
         outputFolder = fullfile('results', 'Heatmaps');
         if ~exist(outputFolder, 'dir')
             mkdir(outputFolder);
         end
-        
+
         titleText = strrep(titleText," ","_");
         titleText = strrep(titleText,"-","_");
         outputFile = fullfile( ...
             outputFolder, ...
             sprintf('%s.pdf', titleText));
-        
+
+        outputFile2 = fullfile( ...
+            outputFolder, ...
+            sprintf('%s.fig', titleText));
+
         exportgraphics(fig, outputFile, ...
             'ContentType', 'vector', ...
             'BackgroundColor', 'white');
-         % savefig(fig,fullfile(outputFolder, 'measurementTime.fig'));
-        
+        savefig(fig,outputFile2);
+
         close(fig);
             end
 end

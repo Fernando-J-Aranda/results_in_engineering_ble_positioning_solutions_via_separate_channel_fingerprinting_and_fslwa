@@ -2,8 +2,8 @@
 %  BLE Positioning Solutions via Separate-Channel Fingerprinting and Frequency Scanned Antennas
 % ==================================================================================================
 % Supporting code for results reproducibility.
-% journal: Results in Engineering (Elsevier) 
-% Authors: Fernando J. Aranda, Antonio Hernández Mateos, José A. López Pastor, José Luis Gómez 
+% journal: Results in Engineering (Elsevier)
+% Authors: Fernando J. Aranda, Antonio Hernández Mateos, José A. López Pastor, José Luis Gómez
 % Tornero, and Fernando J. Álvarez
 % Corresponding author: Fernando J. Aranda (fer@unex.es)
 % Notes: See README.md for project organization and required dependencies.
@@ -14,58 +14,56 @@
 % 1) Transform raw data to COLF format and create fingerprinting matrices
 % 2) Positioning models training and testing with all data
 %   2.1) Training the models
-%   2.2) Results Table
-%   2.3) CDF plots
+%   2.2) Results table and CDF plots
+%   2.3) Computational time
 % 3) Statistical Analysis
-%   3.1) Create table
-%   3.2) Linear effect model
-%   3.3) ANOVA analysis
-%   3.4) Planned contrast Analysis
-%   3.5) Robustness of the analysis
+%   3.1) Create table and linear mixed-effects model
+%   3.2) ANOVA analysis
+%   3.3) Planned contrast analysis
+%   3.4) Robustness of the analysis
 % 4) Database degradation and effect of obstacles
 %   4.1) Estimations and error for each test set independently.
-%   4.2) Performance degradation with time (no furtinute)
-%   4.3) Performance degradation with changes in environement (furniture)
+%   4.2) Performance degradation with time (no furniture)
+%   4.3) Performance degradation with changes in environment (furniture)
 % 5) Measurement time effect
 % 6) RSS representation (Heatmaps)
 % 7) Single-channel fingerprinting with Wk-NN (Table A2)
 % Annex
-% Local functions used only by this script 
-% To_ChatGPT: Add list of functions withing this script.
+% Local functions used only by this script
 %
 
 %% 0) Workspace preparation
 % ==================================================================================================
-% In order to work with the database "Bluetooth Low Energy Separate Channel Fingerprinting dataset 
-% with Frequency-Scanned Antennas and Monopole",it must be downloaded from:
-% 
-% <https://zenodo.org/records/14548531> 
-% 
-% The content of the .zip folder must be placed in a folder called "rawData",  at the same level 
-% that this script. This version is processed by the function "parseRawDataToColfDbFormat" which 
-% transforms into a MATLAB sctructure. All other folders will be automatically generated.
-% 
+% In order to work with the database "Bluetooth Low Energy Separate Channel Fingerprinting dataset",
+% with Frequency-Scanned Antennas and Monopole, it must be downloaded from:
+%
+% <https://zenodo.org/records/14548531>
+%
+% The content of the .zip folder must be placed in a folder called "rawData", at the same level
+% as this script. This version is processed by the function "parseRawDataToColfDbFormat" which
+% transforms it into a MATLAB structure. All other folders will be automatically generated.
+%
 % Reusable functions are distributed in the project functions folder.
 % Four original dependencies are still required; see README.md before running.
 clc
 clearvars
 close all
-warning('off') 
+warning('off')
 
 % External functions needed for this script
 projectRoot = pwd;
 addpath(fullfile(projectRoot,'matlab'));
 
-% Initi log file
+% Print the title banner
 fprintf("BLE Positioning Solutions via Separate-Channel Fingerprinting and Frequency Scanned Antennas");
 
 
 % === Update options ===
 updateOptions = struct();
-updateOptions.regenerateMatlabData = false;                     % true: replace results/matlabData.mat.
-updateOptions.baseSeed = 1;                                     % Seed for reproducibility 
+updateOptions.regenerateMatlabData = false;                     % true: replace matlabData/matlabData.mat.
+updateOptions.baseSeed = 1;                                     % Seed for reproducibility
 updateOptions.measureHyperparameterSelectionTime = false;       % Optional; repeats the complete search with timeit.
-updateOptions.measureFinalTrainingTime = true;                  % Do we want to measure model's training time?
+updateOptions.measureFinalTrainingTime = true;                  % Measure the final model training time?
 updateOptions.measureTestTime = true;
 updateOptions.matlabVersion    = ver('matlab').Release;         % Matlab version
 updateOptions.noFurnitureCampaignIds = [1 8 15 22 29 51 86 94];
@@ -76,25 +74,25 @@ updateOptions.singleChannelSeed = 1;
 updateOptions.figureVisibility = "off";
 updateOptions.exportComputationalTimeFigures = false;     % true: export computational-time CDFs.
 
-% === Check === 
+% === Check ===
 if strlength(updateOptions.matlabVersion) == 0
     updateOptions.matlabVersion = string(computer) + "; MATLAB " + string(version);
 end
 
-% === Create ouput folder ===
+% === Create output folder ===
 resultsFolder = fullfile(projectRoot,'results');
 if ~isfolder(resultsFolder)
     mkdir(resultsFolder);
 end
 
 % === Create matlabData folder ===
-% Folder with matlab data structures used by this scritp
+% Folder with matlab data structures used by this script
 matlabDataFolder = fullfile(projectRoot,'matlabData');
-if ~isfolder(resultsFolder)
-    mkdir(resultsFolder);
+if ~isfolder(matlabDataFolder)
+    mkdir(matlabDataFolder);
 end
 
-% === CONSTANTS === 
+% === CONSTANTS ===
 matlabData.TYPE_LABELS = ["Monopoles-UC","Monopoles-SC","FSLWA-UC","FSLWA-SC"];
 matlabData.ALGORITHM_LABELS     = ["SVR","Wk-NN","MLP","GRP"];
 TRAINING_ID        = 1;
@@ -138,16 +136,16 @@ figureStyle.visibility     = updateOptions.figureVisibility;
 
 %% 1 Transform data to COLF format and create fingerprinting matrices
 % ==================================================================================================
-% In order to enhace data usability, here a Canonical Observation-Level Format (COLF) is used to 
-% adapt the raw data. From this format, the fingerprinting datasets used are computed. The original 
-% dataset contains a calibration set and several testing sets  collected in  different days,
-% with and without furniture. From each set two matrices are created, one with RSS arranged as a 
+% In order to enhance data usability, here a Canonical Observation-Level Format (COLF) is used to
+% adapt the raw data. From this format, the fingerprinting datasets used are computed. The original
+% dataset contains a calibration set and several testing sets collected on different days,
+% with and without furniture. From each set two matrices are created, one with RSS arranged as a
 % fingerprints and the associated coordinates matrix.
 %
-% - Data from the monopoles and the FSLWA are treated as different systems. 
-% - For each two sets are created one taken into account channel separation (CS), where each 
-%   transmitter and frequency has a particular  place in the matrix, and Unified Channel (UF), 
-%   where RSS from all channels are averaged.
+% - Data from the monopoles and the FSLWA are treated as different systems.
+% - For each two sets are created: one taking into account channel separation (CS), where each
+%   transmitter and frequency has a particular place in the matrix, and Unified Channel (UC),
+%   where RSS from all channels is averaged.
 
 % === From raw data to COLF ===
 fprintf("  ");
@@ -170,19 +168,19 @@ figureStyle.markerSize = pltUtils.markerSize;   % Marker size of the line plots.
 
 %% 2 Positioning models training and testing with all data
 % ==================================================================================================
-% In this work the following fingerprinting algorithms are used: Weighted-k Nearest Neighbours 
-% (Wk-NN), Support Vector Machines (SVM), Neural Networks (NNet) and Gaussian Regression Process 
-% (GRP). For each algorithm a positioning model is created using cross-validation (kFold = 5) over 
+% In this work the following fingerprinting algorithms are used: Weighted-k Nearest Neighbours
+% (Wk-NN), Support Vector Machines (SVM), Neural Networks (NNet) and Gaussian Process Regression
+% (GRP). For each algorithm a positioning model is created using cross-validation (kFold = 5) over
 % the training data to select the best hyperparameters.
-% 
-% For each algorithm, a model is created for (i) monopoles with UC (baseline), (ii) monopoles with 
-% CS, (iii) FSLWA with UC and (iv) FSLWA with CS. Once the model is trained, it is tested using all 
+%
+% For each algorithm, a model is created for (i) monopoles with UC (baseline), (ii) monopoles with
+% CS, (iii) FSLWA with UC and (iv) FSLWA with CS. Once the model is trained, it is tested using all
 % test data for each configuration available in the dataset (all days, with and without furniture).
 % The functions "optimize..." are in charge of training the model and evaluating it.
 fprintf("  ");
 fprintf("2) Positioning models training and testing with all data");
 
-% 2.1 Check previous trained data ------------------------------------------------------------------
+% 2.1 Check previously trained data ----------------------------------------------------------------
 % Structure with all datasets and channel strategy combinations
 dataBases = {monopolesUc, monopolesSc, fslwaUc, fslwaSc};
 dataSets = cell(1,4);
@@ -194,7 +192,7 @@ for typeId = TYPE_IDS
     dataSets{typeId}.referenceTest  = db.target(1).dbType(TEST_ID).referenceMatrix;
     dataSets{typeId}.outputTest     = dataSets{typeId}.referenceTest(:,1:3);
     expectedFeatures = 4;
-    
+
     % Check: Correct number of features for UC (4) and SC (4*3=12).
     if ismember(typeId,[2 4]), expectedFeatures = 12; end
     assert(size(dataSets{typeId}.inputTraining,2) == expectedFeatures && ...
@@ -205,9 +203,9 @@ end
 % Fingerprinting training options (check documentation)
 optimizationFlags = struct();
 optimizationFlags.measureComputationalTime = updateOptions.measureTestTime;
-optimizationFlags.completeSearch           = false; % TODO: Change to have only one option for compelteSearch or reducedSearch
+optimizationFlags.completeSearch           = false; % TODO: Change to have only one option for completeSearch or reducedSearch
 optimizationFlags.reducedSearch            = true;
-optimizationFlags.allowXYZvariability      = false; 
+optimizationFlags.allowXYZvariability      = false;
 optimizationFlags.maxTime                  = 10;
 optimizationFlags.trainingTime             = optimizationFlags.maxTime;
 optimizationFlags.kFolds                   = 5; % TODO: Change to unify
@@ -232,7 +230,7 @@ useSavedData = false;
 if isfile(cacheFile) && ~updateOptions.regenerateMatlabData
     savedWorkspace = load(cacheFile,'matlabData');
 
-    % Check if loded data agrees with selected configuration
+    % Check if loaded data agrees with selected configuration
     if isfield(savedWorkspace,'matlabData')
         candidateData = savedWorkspace.matlabData;
 
@@ -243,20 +241,20 @@ if isfile(cacheFile) && ~updateOptions.regenerateMatlabData
         % Check if available data has the same fields
         useSavedData = all(isfield(candidateData,requiredFields)) && ...
             isequaln(candidateData.cacheConfig,cacheConfig) && isequaln(candidateData.dataSets,dataSets);
-        
+
         if useSavedData
             matlabData = candidateData;
             fprintf(' Loading previously generated models from: %s.\n',cacheFile);
         end
     end
     if ~useSavedData
-        fprintf('Saved models does not match the current data/options; regenerating it.\n');
+        fprintf('Saved models do not match the current data/options; regenerating them.\n');
     end
     clear savedWorkspace candidateData
 end
 
 % === Train models ===
-% If there is not previously generated models, they are traiend here:
+% If there are no previously generated models, they are trained here:
 if ~useSavedData
     matlabData = struct();
     matlabData.cacheConfig = cacheConfig;
@@ -278,7 +276,7 @@ if ~useSavedData
              fprintf(' -> configuration %d/4, algorithm %d/4.\n', typeId,algorithmIdx);
 
              % Only campaigns without furniture
-             bool = boolean(inputs.referenceTest(:,4)<100);  
+             bool = boolean(inputs.referenceTest(:,4)<100);
 
               switch algorithmIdx
                  case SVM_ID
@@ -300,17 +298,17 @@ if ~useSavedData
                  otherwise
                      error('Unknown algorithm index: %d.',algorithmIdx);
               end
-   
+
               % Results structure
               matlabData.models.type(typeId).algorithm(algorithmIdx).model         = model;
               matlabData.models.type(typeId).algorithm(algorithmIdx).param         = params;
               matlabData.models.type(typeId).algorithm(algorithmIdx).timing        = timing;
               matlabData.models.type(typeId).algorithm(algorithmIdx).result        = bestResult;
               matlabData.errorStruct.type(typeId).algorithm(algorithmIdx).errorStr = errorStr;
-              
+
          end
      end
-   
+
     % Update time and save
     matlabData.savedAt = datetime('now');
     temporaryCacheFile = [tempname(matlabDataFolder),'.mat'];
@@ -320,7 +318,7 @@ if ~useSavedData
     fprintf('Saved trained models to %s.\n',cacheFile);
 end
 
-% === 2.2 Results Table ============================================================================
+% === 2.2 Results table and CDF plots ==============================================================
 % Reports with tables and figures with cumulative distribution function for the positioning error
 % considering both comparatives between configurations and algorithms.
 
@@ -337,7 +335,7 @@ for typeId = TYPE_IDS
 end
 fprintf(" ")
 
-% --- Table 3: Comparative results All algorithms and all antenna/type cpmbinations ----------------
+% --- Table 3: Comparative results for all algorithms and all antenna/type combinations ------------
 % Table data
 data    = [];
 dataStd = [];
@@ -346,7 +344,7 @@ for algorithmId = ALGORITHMS_IDS
     row = [];
     rowStd = [];
       for typeId = TYPE_IDS
-      
+
          if (statisticId == 1)
             row = [row matlabData.errorStruct.type(typeId).algorithm(algorithmId).errorStr.m2dErr];
          elseif (statisticId == 2)
@@ -376,12 +374,12 @@ dt.rowNames            = ["SVM" "Mean";"SVM" "Median";"SVM" "90\%Pt" ;"Wk-NN"  "
                           "GRP" "Median";"GRP" "90\%Pt"];
 dt.columnNames         = ["Algorithm","Statistic" "Monopoles UC", "Monopoles SC", "FSLWA UC", "FSLWA SC"];
 dt.valuesFormat        = ["%.2f","%.2f","%.2f","%.2f","%.2f"];
-dt.dataMatrix          = data;  
-dt.stdMatrix           = dataStd;  
-dt.outputPath          = fullfile(resultsFolder,'table3_main_comparative_table.tex');                        
+dt.dataMatrix          = data;
+dt.stdMatrix           = dataStd;
+dt.outputPath          = fullfile(resultsFolder,'table3_main_comparative_table.tex');
 dt.tableCaption        = "Arithmetic mean positioning error and standard deviation (SD), in meters, " + ...
                           "for each receiver architecture and channel strategy, considering the four " + ...
-                          "algorithms and all available test days without furniture. Entries are mean (SD).";  
+                          "algorithms and all available test days without furniture. Entries are mean (SD).";
 dt.tableLabel          = strcat("table3_main_comparative_table");
 dt.lineseparators      = [ 0 0 1 0 0 1 0 0 1 0 0 0];
 dt.fontSize = 2;
@@ -389,7 +387,7 @@ fprintf(" Table 3: Positioning results.")
 matlabTableToLatexTable(dt);
 %---------------------------------------------------------------------------------------------------
 
-% --- Figures:  CDFs for all antenna/fingerpritning combinations -----------------------------------
+% --- Figures: CDFs for all antenna/fingerprinting combinations ------------------------------------
 for algorithmIdx = 1:1:4
 
     % Figure definition
@@ -451,19 +449,18 @@ for typeIdx = TYPE_IDS
 end
 % --------------------------------------------------------------------------------------------------
 
-% === 2.3 Results computational time ===============================================================
-% Reports with tables and cumulative distribution plots fo the computational time for comparatives
+% === 2.3 Computational time =======================================================================
+% Reports with tables and cumulative distribution plots for the computational time, for comparatives
 % between configurations and algorithms.
 
 % --- Table 9: Computational cost for UC (M = 4) and SC (M = 12) -----------------------------------
-% Average each timing estimate equally over the two antenna architectures and the recorded outer 
-% runs. Hyperparameter selection is excluded from the training columns. Per-position inference is 
+% Average each timing estimate equally over the two antenna architectures and the recorded outer
+% runs. Hyperparameter selection is excluded from the training columns. Per-position inference is
 % converted to ms.
 
 for i = 1:1:4
    matlabData.models.type(i).algorithm(3).timing = matlabData.models.type(i).algorithm(3).timing.timing;
    matlabData.models.type(i).algorithm(4).timing = matlabData.models.type(i).algorithm(4).timing.timing;
-   % matlabData.models.type(i).algorithm(4).timing.FinalTrainingTime_s = matlabData.models.type(i).algorithm(4).timing.FinalTrainingTime_s;
 end
 
 % Table data
@@ -481,7 +478,7 @@ for rowIdx = 1:1:4
         end
         inferenceValues = [matlabData.models.type(typeIds(1)).algorithm(algorithmIdx).timing.MeanTime_s ...
            matlabData.models.type(typeIds(2)).algorithm(algorithmIdx).timing.MeanTime_s];
-       
+
         if all(isfinite(trainingValues(:)))
             computationalCostData(rowIdx,channelModeIdx) = mean(trainingValues(:));
         end
@@ -513,7 +510,7 @@ dt.fontSize            = 2;
 matlabTableToLatexTable(dt);
 % --------------------------------------------------------------------------------------------------
 
-% -- Figures:  Computational time CDFs for all antenna/fingerpritning combinations -----------------
+% -- Figures: Computational time CDFs for all antenna/fingerprinting combinations ------------------
 for algorithmIdx = ALGORITHMS_IDS
 
     % Figure definition
@@ -580,26 +577,25 @@ for typeIdx = TYPE_IDS
 end
 
 %% 3 Statistical Analysis =========================================================================
-% A 2-by-2 factorial mixed-effects model compares antenna architecture and channel strategy on test 
+% A 2-by-2 factorial mixed-effects model compares antenna architecture and channel strategy on test
 % days without furniture. Algorithm is a fixed adjustment factor and position is a random intercept.
-%  The planned contrasts and interaction all use this same model (see Section 2.2.2).
+% The planned contrasts and interaction all use this same model (see section 3.3).
 fprintf("  ");
 fprintf("3) Statistical Analysis");
 
-% 3.1 Create table and linear effec models ---------------------------------------------------------
+% 3.1 Create table and linear mixed-effects model --------------------------------------------------
 LOG_ERROR_OFFSET = 0.01;
 
-%  === Create tabla with all data for the model ===
+%  === Create table with all data for the model ===
 errorTable = localBuildAnalysisTable(matlabData, updateOptions.noFurnitureCampaignIds);
 
 % Log error is calculated
 errorTable.logError = log(errorTable.error + LOG_ERROR_OFFSET);
 
-% Model definition and training (using Satterthwaite notation)
+% Model definition and training (using Satterthwaite approximation)
 model = fitlme(errorTable, 'logError ~ antenna*channelMode + algorithm + (1|positionID)', 'FitMethod', 'REML', 'DummyVarCoding', 'effects');
 
-% === Display model coefficientes ===
-% disp(model.Coefficients);
+% === Display model coefficients ===
  beta  = fixedEffects(model);
  names = model.CoefficientNames;
  fprintf('\nFIXED EFFECTS\n');
@@ -616,20 +612,19 @@ model = fitlme(errorTable, 'logError ~ antenna*channelMode + algorithm + (1|posi
     modelEquation = strcat(string(modelEquation),string(sprintf(' %+.8f * %s', beta(i), names(i))));
  end
  modelEquation = modelEquation + " + u_p + epsilon";
- 
+
  % Display the complete equation
  disp('\nFITTED MODEL EQUATION\n');
  disp(modelEquation);
 
- % Extract the 130 estimated position random intercepts
+ % Position random intercepts are estimated but not displayed (one per position)
  [~, ~, randomStats] = randomEffects(model);
- % disp(randomStats);  TOO MANY COEFFICIENTS!
- 
+
  % Extract the covariance parameters
  [Psi, sigma2] = covarianceParameters(model);
  sigma2_p = Psi{1}(1,1);
  ICC = sigma2_p / (sigma2_p + sigma2);
- 
+
  fprintf('\nVARIANCE COMPONENTS\n');
  fprintf('Position variance:      %.8f\n', sigma2_p);
  fprintf('Residual variance:      %.8f\n', sigma2);
@@ -643,9 +638,9 @@ model = fitlme(errorTable, 'logError ~ antenna*channelMode + algorithm + (1|posi
  analysis.data = errorTable;
  analysis.model = model;
 
-% 3.2 === Marginal anova analysis ===
-% --- Table 4: Anova analysis ----------------------------------------------------------------------
-analysis.anova = anova(model, 'DFMethod', 'satterthwaite'); % 
+% 3.2 === ANOVA analysis ===
+% --- ANOVA table (output: table3_anova.tex) -------------------------------------------------------
+analysis.anova = anova(model, 'DFMethod', 'satterthwaite');
 
 dt = struct();
 dt.rowNames            = ["Algorithm";"Antenna Type";"Channel Strategy";"Antenna x Channel"];
@@ -659,9 +654,8 @@ dt.fontSize            = 2;
 matlabTableToLatexTable(dt);
 % --------------------------------------------------------------------------------------------------
 
-% === 3.3 Planned contrasts === 
-% TODO: Improve section!
-% Table 4: Planned contrasts and architecture-by-channel interaction ...............................
+% === 3.3 Planned contrasts ===
+% Table 4: Planned contrasts and architecture-by-channel interaction.
 % Only test campaigns without furniture are included. All contrasts come from the same
 % factorial LME; the three competitor/reference p-values form one Holm family. The separate
 % interaction p-value is unadjusted. Timing repetitions do not add statistical observations.
@@ -669,14 +663,14 @@ matlabTableToLatexTable(dt);
 % Model codification for each configuration
 configurationDesign = zeros(4, size(fixedDesign, 2));
 for typeId = TYPE_IDS
-  
+
   algorithmDesign = zeros(4, size(fixedDesign, 2));
   for algorithmIdx = ALGORITHMS_IDS
 
       % Only rows with selected algorithm and configuration
       rows = errorTable.configuration == TYPE_LABELS(typeId) & ...
           string(errorTable.algorithm) == ALGORITHMS_LABELS(algorithmIdx);
-      
+
       cellDesign = unique(fixedDesign(rows, :), 'rows');
       if size(cellDesign, 1) ~= 1
           error('MAIN:UnexpectedFixedDesign', ...
@@ -684,7 +678,7 @@ for typeId = TYPE_IDS
       end
       algorithmDesign(algorithmIdx, :) = cellDesign;
   end
-  
+
   configurationDesign(typeId, :) = mean(algorithmDesign, 1);
 end
 
@@ -719,7 +713,7 @@ section2AnalysisModel  = analysis.model;
 plannedContrastResults = analysis.contrasts;
 interactionResults     = analysis.interaction;
 
-% --- Table 5: Planned contrast --------------------------------------------------------------------
+% --- Table 4: Planned contrasts -------------------------------------------------------------------
 table4Results   = [plannedContrastResults; interactionResults];
 table4Results.pValueType = [repmat("Holm (three planned contrasts)", 3, 1); "Unadjusted"];
 disp(table4Results);
@@ -759,23 +753,22 @@ meanTable = groupsummary(T,{'antenna','channelMode'},{'mean','std','median'},'er
 resultsContrast = analysis.contrasts;
 resultsContrast.significant = resultsContrast.holmP < 0.05 & resultsContrast.ratio > 1;
 
-% 3.5 Robustness of statistical inference ----------------------------------------------------------
+% 3.4 Robustness of statistical inference ----------------------------------------------------------
 % Save runStatisticalRobustness.m beside MAIN or in the functions folder.
 % The original positioning models and error table are reused; only LME models are refitted.
-% TODO: Move to main body!!
 robustness = runStatisticalRobustness(analysis, resultsFolder);
 
 
 %% 4 Database degradation and effect of obstacles ===================================================
-% In the previous block, the models were tested using data from all test days (without furniture). 
-% In this section, we compute the results for each day independently.  Data from each day are 
-% identified using the |campaignId| variable, whose value corresponds  to the number of days elapsed 
-% since the training data were collected. These results are used in the following block to generate 
+% In the previous block, the models were tested using data from all test days (without furniture).
+% In this section, we compute the results for each day independently.  Data from each day are
+% identified using the |campaignId| variable, whose value corresponds  to the number of days elapsed
+% since the training data were collected. These results are used in the following block to generate
 % the outputs for the temporal degradation analysis, both with and without obstacles.
 fprintf("  ");
 fprintf("4 Database degradation and effect of obstacles");
 
-% === 4.1 Estimations and error for each test set independently ==================================== 
+% === 4.1 Estimations and error for each test set independently ====================================
 try
     resultsMonopolesUc           = [];
     resultsMonopolesUcStd        = [];
@@ -785,12 +778,12 @@ try
     resultsFlwaUcStd             = [];
     resultsFlwaSc                = [];
     resultsFlwaScStd             = [];
-    flags.camapaignsIds = [1 8 15 22 29 51 86 94 150 220 290 510 940];
-    
-    for campaignId = flags.camapaignsIds
+    flags.campaignsIds = [1 8 15 22 29 51 86 94 150 220 290 510 940];
+
+    for campaignId = flags.campaignsIds
         for typeId = TYPE_IDS
-    
-            switch typeId   
+
+            switch typeId
                 case 1
                     db = monopolesUc;
                 case 2
@@ -800,39 +793,39 @@ try
                 case 4
                     db = fslwaSc;
             end
-        
+
             % Prepare matrices
             inputTraining  = db.target(1).dbType(1).featureMatrix;
             inputTest      = db.target(1).dbType(3).featureMatrix;
             outputTraining = db.target(1).dbType(1).referenceMatrix;
             outputTest     = db.target(1).dbType(3).referenceMatrix;
-        
-            % Filter only Campaigns without furniture (1 2 3 5 7 9 11 12)
+
+            % Filter only the requested campaign
             bool       = ismember(outputTest(:,4),campaignId);
             inputTest  = inputTest(bool,:);
             outputTest = outputTest(bool,:);
-        
+
             % Only coordinates
             outputTraining = outputTraining(:, 1:3);
             outputTest     = outputTest(:, 1:3);
-        
+
             % Comparison
             flags.measureComputationalTime = true;
             flags.completeSearch           = false;
             flags.allowXYZvariability      = false;
             flags.maxTime                  = 5;
-            
+
             % Estimations  and errors
             estimations = matlabData.models.type(typeId).algorithm(1).model(inputTest);
-            errorSvm    = computePositioningError(estimations, outputTest); 
+            errorSvm    = computePositioningError(estimations, outputTest);
             estimations = matlabData.models.type(typeId).algorithm(2).model(inputTest);
-            errorWkNN   = computePositioningError(estimations, outputTest); 
+            errorWkNN   = computePositioningError(estimations, outputTest);
             estimations = matlabData.models.type(typeId).algorithm(3).model(inputTest);
-            errorNNet   = computePositioningError(estimations, outputTest); 
+            errorNNet   = computePositioningError(estimations, outputTest);
             estimations = matlabData.models.type(typeId).algorithm(4).model(inputTest);
-            errorGpr    = computePositioningError(estimations, outputTest); 
-    
-            switch typeId   
+            errorGpr    = computePositioningError(estimations, outputTest);
+
+            switch typeId
                 case 1
                     resultsMonopolesUc    = [resultsMonopolesUc;    errorSvm.m2dErr errorWkNN.m2dErr errorNNet.m2dErr errorGpr.m2dErr];
                     resultsMonopolesUcStd = [resultsMonopolesUcStd; errorSvm.m2dStd  errorWkNN.m2dStd  errorNNet.m2dStd  errorGpr.m2dStd];
@@ -852,10 +845,10 @@ catch ME
    disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
 end
 
-% 4.2 === Performance degradation with time (no furtinute) =========================================
+% 4.2 === Performance degradation with time (no furniture) =========================================
 days = updateOptions.noFurnitureCampaignIds;
-[hasCampaign,idx] = ismember(days,flags.camapaignsIds);
-assert(all(hasCampaign),'A requested no-furniture day is absent from the per-campaign results.'); 
+[hasCampaign,idx] = ismember(days,flags.campaignsIds);
+assert(all(hasCampaign),'A requested no-furniture day is absent from the per-campaign results.');
 
 % --- Figure: Time degradation for each algorithm --------------------------------------------------
 for algorithmIdx = ALGORITHMS_IDS
@@ -864,9 +857,6 @@ for algorithmIdx = ALGORITHMS_IDS
 
     % Select days actually used in the plot
     daysSelected = days(:);
-
-    % If 'days' contains all days and 'idx' selects the subset, use this instead:
-    % daysSelected = days(idx);
 
     % === Figure: Days without furniture ===
 
@@ -896,8 +886,8 @@ for algorithmIdx = ALGORITHMS_IDS
     % Figure save
     localExportFigure(fig,fullfile(resultsFolder,sprintf('timeEvolution_%s',algorithmName)));
 
-    % --- Table: Resuls with furniture -----------------------------------------------------------
-    
+    % --- Table: Time degradation (days without furniture) ---------------------------------------
+
     % Table data
     MonopolesUcRelativeIncrease = ...
         100 * (resultsMonopolesUc(idx(end),algorithmIdx) - ...
@@ -958,7 +948,7 @@ for algorithmIdx = ALGORITHMS_IDS
     dt.columnNames = ["Configuration","Error day 1","Error day 94","Increase","Slope (m/day)"];
     dt.valuesFormat = ["%.2f","%.2f","%.2f","%.2f"];
     dt.dataMatrix   = data;
-    dt.outputPath = fullfile("results",sprintf("timeEvolution_%s.tex", algorithmName));
+    dt.outputPath = fullfile(resultsFolder,sprintf("timeEvolution_%s.tex", algorithmName));
     dt.tableCaption = "";
     dt.tableLabel   = "timeEvolution";
     dt.fontSize     = 2;
@@ -967,10 +957,10 @@ for algorithmIdx = ALGORITHMS_IDS
 
 end
 
-% 4.3 === Performance degradation with changes in environement (furniture) =========================
+% 4.3 === Performance degradation with changes in environment (furniture) ==========================
 days = updateOptions.furnitureCampaignIds / 10;
-[hasNoFurniture,idxNoFur] = ismember(days,flags.camapaignsIds);
-[hasFurniture,idxFur] = ismember(updateOptions.furnitureCampaignIds,flags.camapaignsIds);
+[hasNoFurniture,idxNoFur] = ismember(days,flags.campaignsIds);
+[hasFurniture,idxFur] = ismember(updateOptions.furnitureCampaignIds,flags.campaignsIds);
 assert(all(hasNoFurniture) && all(hasFurniture),'The furniture plot requires both conditions for every requested day.');
 
 % --- Figure: FSLWA-SC with Wk-NN ------------------------------------------------------------------
@@ -1038,8 +1028,8 @@ dt.fontSize = 2;
 localWriteMixedLatexTable(dt);
 
 %% 5 Measurement time effect =======================================================================
-% In this section we reduce the number of samples considered to create the test fingerprint to 
-% analyze if FSLWA can mantein the same level of accuracy using less measurements.
+% In this section we reduce the number of samples considered to create the test fingerprint to
+% analyze if FSLWA can maintain the same level of accuracy using fewer measurements.
 fprintf("   ");
 fprintf(" 5 Measurement time effect");
 
@@ -1056,19 +1046,19 @@ fprintf(" 5 Measurement time effect");
 
         flags =  struct();
         flags.nSamplesForTesting = nMeasurementTimeList(measurementTimeIdx);
-    
+
         % Unified channel (UC)
         fslwaUc      = colfToFingerprintingMatrices(flwaDb,flags);
         monopolesUc = colfToFingerprintingMatrices(monopolesDb,flags);
-        
+
         % Channel Separation (CS)
         flags.separateFrequencies = true;
         fslwaSc      = colfToFingerprintingMatrices(flwaDb,flags);
         monopolesSc = colfToFingerprintingMatrices(monopolesDb,flags);
-    
+
         for typeId = 1:1:4
-        
-            switch typeId   
+
+            switch typeId
                 case 1
                     db = monopolesUc;
                 case 2
@@ -1078,33 +1068,33 @@ fprintf(" 5 Measurement time effect");
                 case 4
                     db = fslwaSc;
             end
-        
+
             % Prepare matrices (models are already trained, so only test data)
             inputTest  = db.target(1).dbType(3).featureMatrix;
             outputTest = db.target(1).dbType(3).referenceMatrix;
-        
-            % Filter only canpaigns without furniture
-            camapaignsIds = [1 8 15 22 29 51 86 94];
-            bool          = ismember(outputTest(:,4),camapaignsIds);
+
+            % Filter only campaigns without furniture
+            campaignsIds = [1 8 15 22 29 51 86 94];
+            bool          = ismember(outputTest(:,4),campaignsIds);
             inputTest     = inputTest(bool,:);
             outputTest    = outputTest(bool,:);
-    
+
             % Only coordinates
             outputTest  = outputTest(:, 1:3);
- 
+
             % Estimations and error (using only WkNN)
             estimations = matlabData.models.type(typeId).algorithm(2).model(inputTest);
             error = computePositioningError(estimations, outputTest);
             resultsAvg(typeId,measurementTimeIdx) = error.m2dErr;
             resultsStd(typeId,measurementTimeIdx) = error.m2dStd;
-               
-        end 
+
+        end
     end
 catch ME
      disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
 end
-    
-% --- Figure 8: Time evolution ---------------------------------------------------------------------
+
+% --- Figure: Measurement time effect --------------------------------------------------------------
 % Fig definition
 fig = localCreateFigure(figureStyle);
 ax  = axes(fig);
@@ -1137,7 +1127,7 @@ fprintf("6 RSS representation (Heatmaps) ");
 
  for typeId = 2:2:4
 
-    switch typeId   
+    switch typeId
         case 2
             db = monopolesSc;
             plotName = "monopolesSc";
@@ -1273,7 +1263,7 @@ if updateOptions.runSingleChannelStudy && ~singleChannelAvailable
                         assert(false,'Unknown algorithm index: %d.',algorithmIdx);
                 end
 
-                % Save data!
+                % Store the results of this configuration and algorithm
                 singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).model  = model;
                 singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).param  = params;
                 singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).timing = timing;
@@ -1344,6 +1334,13 @@ if updateOptions.runSingleChannelStudy && singleChannelAvailable
     end
 end
 
+%% Move results to latex folder
+% Machine-specific: adjust the Git Bash and script paths to your computer before running.
+bash = '"C:\Program Files\Git\bin\bash.exe"';
+script = 'C:\Users\34664\Main\Projects\2026_Results_in_Engineering_Colab_UPTC\update_results.sh';
+[status, out] = system([bash ' "' script '"']);
+disp(out)
+
 
 %% Local functions used only by this MAIN script
 % ==================================================================================================
@@ -1360,7 +1357,7 @@ function localWriteMixedLatexTable(dt)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     cells = string(dt.dataMatrix);
     rowNames = string(dt.rowNames(:));
@@ -1394,7 +1391,7 @@ function textValue = localEscapeLatex(textValue)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     textValue = string(textValue);
     % Placeholders prevent later brace replacements from modifying inserted commands.
@@ -1419,7 +1416,7 @@ function T = localBuildAnalysisTable(matlabData, campaignIds)
 %   T = localBuildAnalysisTable(matlabData, campaignIds) uses the original
 %   errors saved after Section 2.1. Configuration order is Monopoles-UC,
 %   Monopoles-SC, FSLWA-UC, and FSLWA-SC. Algorithm order is SVR, Wk-NN,
-%   MLP, and GRP, matching the optimizer calls in the main script.
+%   NNet, and GRP, matching the optimizer calls in the main script.
 %
 %   referenceTest must contain [x, y, z, campaignId] in the same row order
 %   for all four configurations. Each original test row receives a unique
@@ -1429,22 +1426,17 @@ function T = localBuildAnalysisTable(matlabData, campaignIds)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
-     
-   
-  
     TYPE_LABELS = ["Monopoles-UC", "Monopoles-SC", "FSLWA-UC", "FSLWA-SC"];
     antennaNames = ["Monopoles", "Monopoles", "FSLWA", "FSLWA"];
     channelNames = ["UC", "SC", "UC", "SC"];
     ALGORITHM_LABELS = ["SVR", "Wk-NN", "NNet", "GRP"];
     blocks = cell(16, 1);
-    % Only considered campaigns.
-    % referenceTest = referenceTest(selectedRows,:);
 
     for typeIdx = 1:4
         for algorithmIdx = 1:4
-            
+
             references   = matlabData.dataSets{typeIdx}.referenceTest;
             selectedRows = find(ismember(references(:, 4), campaignIds));
             inputData    = matlabData.dataSets{typeIdx}.inputTest(selectedRows,:);
@@ -1495,7 +1487,7 @@ function result = localEvaluateConfigurationContrast(model, H, configuration, la
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     beta = fixedEffects(model);
     logRatio = H * beta;
@@ -1540,7 +1532,7 @@ function adjustedP = localHolmAdjustedP(rawP)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     validateattributes(rawP, {'numeric'}, ...
         {'vector', 'real', 'finite', '>=', 0, '<=', 1}, mfilename, 'rawP');
@@ -1559,7 +1551,7 @@ function textValues = localFormatStatisticalP(pValues)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     textValues = repmat("-", size(pValues));
     finiteRows = isfinite(pValues);

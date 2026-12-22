@@ -2,8 +2,11 @@ results/
 rawData/
 csvData/
 matlabData/
-versions/
+versiones/
 doc/
+csvData/
+latex/
+versiones/project/
 manuscript/
 releaseVersions/
 *.asv

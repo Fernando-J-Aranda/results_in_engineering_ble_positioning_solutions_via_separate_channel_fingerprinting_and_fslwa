@@ -405,9 +405,10 @@ for algorithmIdx = 1:1:4
     end
 
     % Plot labels
+    xlim([0 5]);
     algorithmName = ALGORITHMS_LABELS(algorithmIdx);
     ax = gca;
-    %title(algorithmName,'Interpreter','none')
+    title(algorithmName,'Interpreter','none')
     ylabel(ax,"CDF",'Interpreter','none');
     xlabel(ax,"Error (m)",'Interpreter','none');
     lgd = legend(ax,'Monopole UC','Monopole SC','FSLWA UC','FSLWA SC','Location','NorthOutside');
@@ -435,9 +436,10 @@ for typeIdx = TYPE_IDS
     end
 
     % Plot labels
+    xlim([0 5]);
     typeName = TYPE_LABELS(typeIdx);
     ax = gca;
-    %title(typeName,'Interpreter','none')
+    title(typeName,'Interpreter','none')
     ylabel(ax,"CDF",'Interpreter','none');
     xlabel(ax,"Error (m)",'Interpreter','none');
     lgd = legend(ax,'SVM','W$k$-NN','MLP','GRP','Location','NorthOutside','Interpreter','latex');
@@ -997,14 +999,13 @@ localExportFigure(fig,fullfile(resultsFolder,'Analysis_obstacles'));
 % Use the original Section 2.1 predictions from models calibrated on day 0. Furniture
 % campaign IDs encode physical days multiplied by ten: 150, 220, 290, 510, and 940.
 % All four algorithms are pooled. The reference configuration is FSLWA-SC.
-%{
 analysisFurniture = localFitConfigurationAnalysis(localBuildAnalysisTable(matlabData, updateOptions.furnitureCampaignIds),updateOptions.logErrorOffset);
 furnitureResults  = localBuildFurnitureSummary(analysisFurniture);
 disp(furnitureResults);
 writetable(furnitureResults, fullfile(resultsFolder, 'furnitureRobustnessTable.csv'));
 
 % --- Table 8: Arithmetic summaries and model-based ratios ---------------------------------
-TODO: Problem in how the matlabData structure is being used!
+
 % Table data
 furnitureText = strings(4, 6);
 furnitureText(:, 1) = compose('%.2f (%.2f)', furnitureResults.meanError, furnitureResults.sdError);
@@ -1035,7 +1036,6 @@ dt.tableCaption = sprintf([ ...
 dt.tableLabel = 'tab:furnitureRobustness';
 dt.fontSize = 2;
 localWriteMixedLatexTable(dt);
-%}
 
 %% 5 Measurement time effect =======================================================================
 % In this section we reduce the number of samples considered to create the test fingerprint to 
@@ -1093,7 +1093,7 @@ fprintf(" 5 Measurement time effect");
             outputTest  = outputTest(:, 1:3);
  
             % Estimations and error (using only WkNN)
-            estimations = models.type(typeId).algorithm(2).model(inputTest);
+            estimations = matlabData.models.type(typeId).algorithm(2).model(inputTest);
             error = computePositioningError(estimations, outputTest);
             resultsAvg(typeId,measurementTimeIdx) = error.m2dErr;
             resultsStd(typeId,measurementTimeIdx) = error.m2dStd;
@@ -1158,11 +1158,14 @@ fprintf("6 RSS representation (Heatmaps) ");
 
 %% 7 Single-channel fingerprinting with Wk-NN (Table A2)
 % ==================================================================================================
-% This supplementary experiment uses the original full-measurement fingerprints saved in Section 
-% 2.1. The variables created in Section 5 are not reused, because that section overwrites the 
-% fingerprint matrices after limiting the number of RSS measurements. Each of the five fingerprint 
-% modes is  optimized independently using only the calibration data; all are evaluated on the same 
-% test sessions without furniture.
+% This supplementary experiment uses the original full-measurement fingerprints, rebuilt here from
+% the COLF databases. The variables created in Section 5 are not reused, because that section
+% overwrites the fingerprint matrices after limiting the number of RSS measurements. Each of the six
+% fingerprint modes (monopoles and FSLWA, channels 37, 38 and 39) is optimized independently using
+% only the calibration data; all are evaluated on the same test sessions without furniture.
+%
+% The results are stored in matlabData.singleChannelAnalysis. If they are already available (for
+% instance, loaded from the cache), nothing is recomputed and only the figures are generated.
 fprintf("           ");
 fprintf(" 7 Single-channel fingerprinting with Wk-NN ");
 
@@ -1171,146 +1174,175 @@ FSLWA      = 2;
 CHANNEL_37 = 37;
 CHANNEL_38 = 38;
 CHANNEL_39 = 39;
-CONFIGURATION_TYPES = [MONOPOLES CHANNEL_37; MONOPOLES CHANNEL_38; MONOPOLES CHANNEL_39; 
+CONFIGURATION_TYPES = [MONOPOLES CHANNEL_37; MONOPOLES CHANNEL_38; MONOPOLES CHANNEL_39;
                        FSLWA CHANNEL_37; FSLWA CHANNEL_38; FSLWA CHANNEL_39];
 CONFIGURATION_TYPES_LABELS = ["MONOPOLES - Ch 37", "MONOPOLES - Ch 38", "MONOPOLES - Ch 39", ...
-   "FSLWA - Ch 37","FSLWA - Ch 37","FSLWA - Ch 37"];
+   "FSLWA - Ch 37","FSLWA - Ch 38","FSLWA - Ch 39"];
+ANTENNA_LABELS  = ["Monopoles","FSLWA"];   % Indexed with MONOPOLES and FSLWA
+nConfigurations = size(CONFIGURATION_TYPES,1);
 
-% TODO: Add if there is data associated with this section
+% Algorithms evaluated in this section (use ALGORITHMS_IDS to evaluate the four of them)
+singleChannelAlgorithms = WkNN_ID;
 
-% Now only channel separation matrices
-flags.separateFrequencies = true;
-fslwaSc     = colfToFingerprintingMatrices(flwaDb,flags);
-monopolesSc = colfToFingerprintingMatrices(monopolesDb,flags);   
+% === Check: are the single-channel results already available? ===
+singleChannelAvailable = localSingleChannelResultsAvailable(matlabData, nConfigurations, ...
+    singleChannelAlgorithms);
+if ~updateOptions.runSingleChannelStudy
+    fprintf(' Single-channel study disabled (updateOptions.runSingleChannelStudy = false).\n');
+elseif singleChannelAvailable
+    fprintf(' Single-channel results already available in matlabData; training is skipped.\n');
+end
 
-% Structure with all datasets and channel strategy combinations
-dataBases = {monopolesSc, fslwaSc};
-dataSets = cell(1,6);
-for typeId = 1:1:size(CONFIGURATION_TYPES,1)
+% === Fingerprints, training and testing (only if the results are not available) ===
+if updateOptions.runSingleChannelStudy && ~singleChannelAvailable
+    try
 
-   % Antenna type
-   switch (CONFIGURATION_TYPES(typeId,1))
-      case MONOPOLES
-         db = monopolesSc;
-      case FSLWA
-         db =  fslwaSc;
-   end
+        % Channel separation fingerprints. New flags, so no sample limit from Section 5 is inherited.
+        scFlags = struct();
+        scFlags.separateFrequencies = true;
+        fslwaScFull     = colfToFingerprintingMatrices(flwaDb,scFlags);
+        monopolesScFull = colfToFingerprintingMatrices(monopolesDb,scFlags);
 
-   % Channel
-   switch (CONFIGURATION_TYPES(typeId,2))
-      case CHANNEL_37
-         channelFilter = 1:3:10;
-      case CHANNEL_38
-         channelFilter = 2:3:11;
-      case CHANNEL_39
-         channelFilter = 3:3:12;
-   end
+        % One data set for each antenna and channel
+        singleChannelDataSets = cell(1,nConfigurations);
+        for typeId = 1:1:nConfigurations
 
-   try
-
-
-    if (~isfield(matlabData, "singleChannelAnalysis"))
-       % The channel filter is applyed to each RSS matrix
-       dataSets{typeId}.inputTraining  = db.target(1).dbType(TRAINING_ID).featureMatrix(:,channelFilter);
-       dataSets{typeId}.outputTraining = db.target(1).dbType(TRAINING_ID).referenceMatrix(:,1:3);
-       dataSets{typeId}.inputTest      = db.target(1).dbType(TEST_ID).featureMatrix(:,channelFilter);
-       dataSets{typeId}.referenceTest  = db.target(1).dbType(TEST_ID).referenceMatrix;
-       dataSets{typeId}.outputTest     = dataSets{typeId}.referenceTest(:,1:3);
-   
-       flags = optimizationFlags;
-       flags.rngSeed = matlabData.runSeeds(1); % Fix me!
-       flags.randomSeed = flags.rngSeed;
-   
-       for typeId = 1:1:size(CONFIGURATION_TYPES,1)
-           inputs = dataSets{typeId};
-           for algorithmIdx = WkNN_ID
-           
-              fprintf(' -> configuration %d/6, algorithm %d/4.\n', typeId,algorithmIdx);
-      
-              switch algorithmIdx
-                 case SVM_ID
-                     [~,bestResult,model,params,errorStr,timing] = ...
-                         optimizeSvmFingerprintingPositioning(inputs.inputTraining,inputs.inputTest, ...
-                         inputs.outputTraining,inputs.outputTest,flags);
-                 case WkNN_ID
-                     [~,bestResult,model,params,errorStr,timing] = ...
-                         optimizeWknnFingerprintingPositioning(inputs.inputTraining,inputs.inputTest, ...
-                         inputs.outputTraining,inputs.outputTest,flags);
-                 case NNet_ID
-                     [~,bestResult,model,params,errorStr,timing] = ...
-                         optimizeNeuralNetworkFingerprintingPositioning(inputs.inputTraining,inputs.inputTest, ...
-                         inputs.outputTraining,inputs.outputTest,flags);
-                 case GRP_ID
-                     [~,bestResult,model,params,errorStr,timing] = ...
-                         optimizeGaussianProcessFingerprintingPositioning(inputs.inputTraining,inputs.inputTest, ...
-                         inputs.outputTraining,inputs.outputTest,flags);
-                 otherwise
-                     disp("Unknown algorithm ind");
-              end
-         
-              % Save data!
-              matlabData.singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).model = model;
-              matlabData.singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).param = params;
-              matlabData.singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).timing = timing;
-              matlabData.singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).result = bestResult;
-              matlabData.singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).error = errorStr;
-         
+            % Antenna type
+            switch (CONFIGURATION_TYPES(typeId,1))
+                case MONOPOLES
+                    db = monopolesScFull;
+                case FSLWA
+                    db = fslwaScFull;
             end
-       end
-    end
-    catch
-      disp("eee")
-   end
 
+            % Channel: columns of the SC fingerprint associated with the channel
+            switch (CONFIGURATION_TYPES(typeId,2))
+                case CHANNEL_37
+                    channelFilter = 1:3:10;
+                case CHANNEL_38
+                    channelFilter = 2:3:11;
+                case CHANNEL_39
+                    channelFilter = 3:3:12;
+            end
+
+            % Only campaigns without furniture are used for testing
+            referenceTest = db.target(1).dbType(TEST_ID).referenceMatrix;
+            noFurniture   = ismember(referenceTest(:,4),updateOptions.noFurnitureCampaignIds);
+
+            % The channel filter is applied to each RSS matrix
+            singleChannelDataSets{typeId}.inputTraining  = db.target(1).dbType(TRAINING_ID).featureMatrix(:,channelFilter);
+            singleChannelDataSets{typeId}.outputTraining = db.target(1).dbType(TRAINING_ID).referenceMatrix(:,1:3);
+            singleChannelDataSets{typeId}.inputTest      = db.target(1).dbType(TEST_ID).featureMatrix(noFurniture,channelFilter);
+            singleChannelDataSets{typeId}.outputTest     = referenceTest(noFurniture,1:3);
+        end
+
+        % Training options
+        singleChannelFlags = optimizationFlags;
+        singleChannelFlags.rngSeed    = updateOptions.singleChannelSeed;
+        singleChannelFlags.randomSeed = singleChannelFlags.rngSeed;
+
+        % Models are trained and tested. The structure is assigned to matlabData only if all the
+        % configurations succeed, so incomplete results are never stored.
+        singleChannelAnalysis = struct();
+        for typeId = 1:1:nConfigurations
+            inputs = singleChannelDataSets{typeId};
+            for algorithmIdx = singleChannelAlgorithms
+
+                rng(singleChannelFlags.rngSeed,'twister');
+                fprintf(' -> single-channel configuration %d/%d (%s), algorithm %d/4.\n', ...
+                    typeId,nConfigurations,CONFIGURATION_TYPES_LABELS(typeId),algorithmIdx);
+
+                switch algorithmIdx
+                    case SVM_ID
+                        [~,bestResult,model,params,errorStr,timing] = ...
+                            optimizeSvmFingerprintingPositioning(inputs.inputTraining,inputs.inputTest, ...
+                            inputs.outputTraining,inputs.outputTest,singleChannelFlags);
+                    case WkNN_ID
+                        [~,bestResult,model,params,errorStr,timing] = ...
+                            optimizeWknnFingerprintingPositioning(inputs.inputTraining,inputs.inputTest, ...
+                            inputs.outputTraining,inputs.outputTest,singleChannelFlags);
+                    case NNet_ID
+                        [~,bestResult,model,params,errorStr,timing] = ...
+                            optimizeNeuralNetworkFingerprintingPositioning(inputs.inputTraining,inputs.inputTest, ...
+                            inputs.outputTraining,inputs.outputTest,singleChannelFlags);
+                    case GRP_ID
+                        [~,bestResult,model,params,errorStr,timing] = ...
+                            optimizeGaussianProcessFingerprintingPositioning(inputs.inputTraining,inputs.inputTest, ...
+                            inputs.outputTraining,inputs.outputTest,singleChannelFlags);
+                    otherwise
+                        assert(false,'Unknown algorithm index: %d.',algorithmIdx);
+                end
+
+                % Save data!
+                singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).model  = model;
+                singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).param  = params;
+                singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).timing = timing;
+                singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).result = bestResult;
+                singleChannelAnalysis.models.type(typeId).algorithm(algorithmIdx).error  = errorStr;
+            end
+        end
+        matlabData.singleChannelAnalysis = singleChannelAnalysis;
+
+        % Save in the cache. The new results are added to the file stored on disk, not to the
+        % workspace variable, because Section 2.3 modifies the timing fields of matlabData in memory.
+        cachedData = load(cacheFile,'matlabData');
+        cachedData.matlabData.singleChannelAnalysis = matlabData.singleChannelAnalysis;
+        cachedData.matlabData.savedAt = datetime('now');
+        temporaryCacheFile = [tempname(matlabDataFolder),'.mat'];
+        save(temporaryCacheFile,'-struct','cachedData','-v7.3');
+        [cacheMoved,cacheMessage] = movefile(temporaryCacheFile,cacheFile,'f');
+        assert(cacheMoved,'Could not install cache: %s',cacheMessage);
+        fprintf('Saved single-channel results to %s.\n',cacheFile);
+
+    catch ME
+        disp(getReport(ME, 'extended', 'hyperlinks', 'on'));
+    end
+
+    % Results of this run (the figures below are skipped if they are incomplete)
+    singleChannelAvailable = localSingleChannelResultsAvailable(matlabData, nConfigurations, ...
+        singleChannelAlgorithms);
 end
 
-% --- Figures: CDFs for each algorithm -------------------------------------------------------------
-for i = 1:3:size(CONFIGURATION_TYPES,1)
+% --- Figures: CDFs for each channel, antenna type and algorithm -----------------------------------
+% One figure for each antenna type and algorithm, with the CDFs of channels 37, 38 and 39.
+if updateOptions.runSingleChannelStudy && singleChannelAvailable
+    for antennaIdx = [MONOPOLES FSLWA]
 
-   if (i == 1)
-      label = "Monopoles_Separate_channel_";
-   else
-       label = "FSLWA_Separate_channel_";
-   end
+        % Configurations (channels) of this antenna type
+        typeIds = find(CONFIGURATION_TYPES(:,1) == antennaIdx).';
+        channelNames = cellstr("Ch " + string(CONFIGURATION_TYPES(typeIds,2))).';
 
-    % Plot definition
-    fig = localCreateFigure(figureStyle);
+        for algorithmIdx = singleChannelAlgorithms
 
-    % Plot body (channels 37, 38 and 39)
-    for channelIdx = 0:2
-        result = matlabData.singleChannelAnalysis.models.type(i+channelIdx).algorithm(1);
-        hLine  = cdfplot(result.error.error2D);
-        hLine.Color     = pltUtils.advancePalette(channelIdx+1,:);
-        hLine.LineWidth = figureStyle.dataLineWidth;
-        hold on
+            % Figure definition
+            fig = localCreateFigure(figureStyle);
+
+            % Plot body (channels 37, 38 and 39)
+            for channelIdx = 1:1:numel(typeIds)
+                result = matlabData.singleChannelAnalysis.models.type(typeIds(channelIdx)).algorithm(algorithmIdx);
+                hLine  = cdfplot(result.error.error2D);
+                hLine.Color     = pltUtils.advancePalette(channelIdx,:);
+                hLine.LineWidth = figureStyle.dataLineWidth;
+                hold on
+            end
+
+            % Plot labels
+            xlim([0 5]);
+            figureName = ANTENNA_LABELS(antennaIdx) + " - " + ALGORITHMS_LABELS(algorithmIdx);
+            ax = gca;
+            title(figureName,'Interpreter','none')
+            ylabel(ax,"CDF",'Interpreter','none');
+            xlabel(ax,"Error (m)",'Interpreter','none');
+            lgd = legend(ax,channelNames,'Location','NorthOutside','Interpreter','none');
+            lgd.NumColumns = numel(typeIds);
+            localApplyFigureStyle(ax,figureStyle,lgd);
+
+            % Plot save
+            localExportFigure(fig,fullfile(resultsFolder,"cdf_singleChannel_" + ...
+                ANTENNA_LABELS(antennaIdx) + "_" + ALGORITHMS_LABELS(algorithmIdx)));
+        end
     end
-
-    % Plot labels
-    ax = gca;
-    %title(label,'Interpreter','none')
-    ylabel(ax,"CDF",'Interpreter','none');
-    xlabel(ax,"Error (m)",'Interpreter','none');
-    lgd = legend(ax,'Ch 37','Ch 38','Ch 39','Location','NorthOutside','Interpreter','none');
-    lgd.NumColumns = 3;
-    localApplyFigureStyle(ax,figureStyle,lgd);
-
-    % Plot save
-    localExportFigure(fig,fullfile(resultsFolder,"cdf_" + label));
 end
-
-% Update time and save
-matlabData.savedAt = datetime('now');
-temporaryCacheFile = [tempname(resultsFolder),'.mat'];
-save(temporaryCacheFile,'matlabData','-v7.3');
-[cacheMoved,cacheMessage] = movefile(temporaryCacheFile,cacheFile,'f');
-assert(cacheMoved,'Could not install cache: %s',cacheMessage);
-fprintf('Saved trained models to %s.\n',cacheFile);
-
-%% Move results to latex folder (TODO: Ver)
-bash = '"C:\Program Files\Git\bin\bash.exe"';
-script = 'C:\Users\34664\Main\Projects\2026_Results_in_Engineering_Colab_UPTC\update_results.sh';
-[status, out] = system([bash ' "' script '"']);
-disp(out)
 
 
 %% Local functions used only by this MAIN script
@@ -1533,6 +1565,39 @@ function textValues = localFormatStatisticalP(pValues)
     finiteRows = isfinite(pValues);
     textValues(finiteRows) = compose('%.3f', pValues(finiteRows));
     textValues(finiteRows & pValues < 0.001) = "< 0.001";
+end
+
+function isAvailable = localSingleChannelResultsAvailable(matlabData, nConfigurations, algorithmIds)
+%LOCALSINGLECHANNELRESULTSAVAILABLE Check if the single-channel results are stored in matlabData.
+%
+%   isAvailable = localSingleChannelResultsAvailable(matlabData, nConfigurations, algorithmIds)
+%   returns true only if matlabData.singleChannelAnalysis contains the errors of every
+%   configuration (1..nConfigurations) for every algorithm in algorithmIds. Incomplete results
+%   (for instance, from an interrupted run) are reported as not available.
+
+    isAvailable = isfield(matlabData,'singleChannelAnalysis') && ...
+        isstruct(matlabData.singleChannelAnalysis) && ...
+        isfield(matlabData.singleChannelAnalysis,'models') && ...
+        isfield(matlabData.singleChannelAnalysis.models,'type');
+    if ~isAvailable
+        return
+    end
+
+    typeResults = matlabData.singleChannelAnalysis.models.type;
+    isAvailable = isfield(typeResults,'algorithm') && numel(typeResults) >= nConfigurations;
+    if ~isAvailable
+        return
+    end
+
+    for typeId = 1:nConfigurations
+        algorithmResults = typeResults(typeId).algorithm;
+        for algorithmIdx = algorithmIds
+            isAvailable = isAvailable && numel(algorithmResults) >= algorithmIdx && ...
+                isstruct(algorithmResults(algorithmIdx).error) && ...
+                isfield(algorithmResults(algorithmIdx).error,'error2D') && ...
+                ~isempty(algorithmResults(algorithmIdx).error.error2D);
+        end
+    end
 end
 
 

@@ -72,6 +72,7 @@ updateOptions.logErrorOffset = 0.01;                            % Metres, as in 
 updateOptions.runSingleChannelStudy = true;
 updateOptions.singleChannelSeed = 1;
 updateOptions.figureVisibility = "off";
+updateOptions.markerSize = 6;                             % Marker size of every plot with markers (points).
 updateOptions.exportComputationalTimeFigures = false;     % true: export computational-time CDFs.
 
 % === Check ===
@@ -119,20 +120,13 @@ ALGORITHMS_LABELS  = [SVM_LABEL, WkNN_LABEL, NNet_LABEL, GRP_LABEL];
 TYPE_LABELS        = [MONOPOLES_UC_LABEL, MONOPOLES_SC_LABEL, FSLWA_UC_LABEL, FSLWA_SC_LABEL];
 
 % === FIGURE STYLE (shared by every figure) ===
-% Every figure is created with localCreateFigure, formatted with localApplyFigureStyle and saved
-% with localExportFigure. Fonts, line widths, size and export settings are changed here only.
-figureStyle = struct();
-figureStyle.widthCm        = 40;                      % Figure width (cm); also PDF page width.
-figureStyle.heightCm       = 30;                      % Figure height (cm); also PDF page height.
-figureStyle.axesPosition   = [0.15 0.17 0.80 0.62];   % Normalized axes position (room for legend).
-figureStyle.fontName       = 'Times New Roman';
-figureStyle.axesLineWidth  = 4;                       % Axes box and ticks.
-figureStyle.tickFontSize   = 24;                      % Tick labels.
-figureStyle.legendFontSize = 24;
-figureStyle.labelFontSize  = 30;                      % X and Y labels.
-figureStyle.titleFontSize  = 30;
-figureStyle.dataLineWidth  = 4;                       % Curves.
-figureStyle.visibility     = updateOptions.figureVisibility;
+% Every figure is created with createStyledFigure, formatted with applyFigureStyle and saved with
+% exportStyledFigure. The default size, fonts and line widths are defined in matlab/getFigureStyle.m,
+% which is also used by plotRSSHeatmapsGrid, so all figures (including the heatmaps) share one style.
+% The general options figureVisibility and markerSize of updateOptions are applied here.
+figureStyle = getFigureStyle(struct( ...
+    'visibility', updateOptions.figureVisibility, ...
+    'markerSize', updateOptions.markerSize));
 
 %% 1 Transform data to COLF format and create fingerprinting matrices
 % ==================================================================================================
@@ -164,7 +158,6 @@ monopolesSc = colfToFingerprintingMatrices(monopolesDb,flags);
 
 % Utils for plots (used later)
 pltUtils = getPlotUtils();
-figureStyle.markerSize = pltUtils.markerSize;   % Marker size of the line plots.
 
 %% 2 Positioning models training and testing with all data
 % ==================================================================================================
@@ -381,6 +374,7 @@ dt.tableCaption        = "Arithmetic mean positioning error and standard deviati
                           "for each receiver architecture and channel strategy, considering the four " + ...
                           "algorithms and all available test days without furniture. Entries are mean (SD).";
 dt.tableLabel          = strcat("table3_main_comparative_table");
+dt.textColor = "red"; % For article revision
 dt.lineseparators      = [ 0 0 1 0 0 1 0 0 1 0 0 0];
 dt.fontSize = 2;
 fprintf(" Table 3: Positioning results.")
@@ -391,7 +385,7 @@ matlabTableToLatexTable(dt);
 for algorithmIdx = 1:1:4
 
     % Figure definition
-    fig = localCreateFigure(figureStyle);
+    fig = createStyledFigure(figureStyle);
 
     % Plot body
     for typeId = TYPE_IDS
@@ -411,10 +405,10 @@ for algorithmIdx = 1:1:4
     xlabel(ax,"Error (m)",'Interpreter','none');
     lgd = legend(ax,'Monopole UC','Monopole SC','FSLWA UC','FSLWA SC','Location','NorthOutside');
     lgd.NumColumns = 4;
-    localApplyFigureStyle(ax,figureStyle,lgd);
+    applyFigureStyle(ax,figureStyle,lgd);
 
     % Plot save
-    localExportFigure(fig,fullfile(resultsFolder,"cdf_" + algorithmName));
+    exportStyledFigure(fig,fullfile(resultsFolder,"cdf_" + algorithmName));
 end
 % --------------------------------------------------------------------------------------------------
 
@@ -422,7 +416,7 @@ end
 for typeIdx = TYPE_IDS
 
     % Figure definition
-    fig = localCreateFigure(figureStyle);
+    fig = createStyledFigure(figureStyle);
 
     % Plot body
     for algorithmIdx = ALGORITHMS_IDS
@@ -442,10 +436,10 @@ for typeIdx = TYPE_IDS
     xlabel(ax,"Error (m)",'Interpreter','none');
     lgd = legend(ax,'SVM','W$k$-NN','MLP','GRP','Location','NorthOutside','Interpreter','latex');
     lgd.NumColumns = 4;
-    localApplyFigureStyle(ax,figureStyle,lgd);
+    applyFigureStyle(ax,figureStyle,lgd);
 
-    % Plot save
-    localExportFigure(fig,fullfile(resultsFolder,"cdf_" + typeName));
+    % Plot save (different name, since they are used as figures in the manuscript)
+    exportStyledFigure(fig,fullfile(resultsFolder,strcat("figure5_",num2str(typeIdx),"_cdf_" + typeName)));
 end
 % --------------------------------------------------------------------------------------------------
 
@@ -492,7 +486,7 @@ end
 table9 = array2table(computationalCostData,'VariableNames', ...
     {'TrainingUC_s','TrainingSC_s','InferenceUC_ms','InferenceSC_ms'}, ...
     'RowNames',{'Wk-NN','SVR','MLP','GRP'});
-writetable(table9,fullfile(resultsFolder,'table9_computationalCost.csv'),'WriteRowNames',true);
+writetable(table9,fullfile(resultsFolder,'computationalCost.csv'),'WriteRowNames',true);
 
 % Table format latex
 dt = struct();
@@ -502,6 +496,7 @@ dt.columnNames         = ["Algorithm", "Training time UC (s)", "Training time SC
 dt.valuesFormat        = ["%.3f","%.3f","%.3f","%.3f"];
 dt.dataMatrix          = computationalCostData;
 dt.outputPath          = fullfile(resultsFolder,'table9_computationalCost.tex');
+dt.textColor = "red"; % For article revision
 dt.tableCaption        = sprintf(['Computational cost of the evaluated algorithms for UC ($M=4$) and SC ($M=12$) fingerprints. ', ...
     'Mean over %d complete runs per antenna on %s, averaged equally over monopoles and FSLWA. ', ...
     'Training excludes hyperparameter selection; inference is measured per test position']);
@@ -514,7 +509,7 @@ matlabTableToLatexTable(dt);
 for algorithmIdx = ALGORITHMS_IDS
 
     % Figure definition
-    fig = localCreateFigure(figureStyle);
+    fig = createStyledFigure(figureStyle);
 
     % Plot body
     for typeId = TYPE_IDS
@@ -533,11 +528,11 @@ for algorithmIdx = ALGORITHMS_IDS
     xlabel(ax,"Time (s)",'Interpreter','none');
     lgd = legend(ax,'Monopole UC','Monopole SC','FSLWA UC','FSLWA SC','Location','NorthOutside');
     lgd.NumColumns = 4;
-    localApplyFigureStyle(ax,figureStyle,lgd);
+    applyFigureStyle(ax,figureStyle,lgd);
 
     % Plot save (optional, see updateOptions.exportComputationalTimeFigures)
     if updateOptions.exportComputationalTimeFigures
-        localExportFigure(fig,fullfile(resultsFolder,"cdf_computational_time_" + algorithmName));
+        exportStyledFigure(fig,fullfile(resultsFolder,"cdf_computational_time_" + algorithmName));
     else
         close(fig);
     end
@@ -547,7 +542,7 @@ end
 for typeIdx = TYPE_IDS
 
     % Figure definition
-    fig = localCreateFigure(figureStyle);
+    fig = createStyledFigure(figureStyle);
 
     % Plot body
     for algorithmIdx = ALGORITHMS_IDS
@@ -566,11 +561,11 @@ for typeIdx = TYPE_IDS
     xlabel(ax,"Time (s)",'Interpreter','none');
     lgd = legend(ax,'SVM','W$k$-NN','MLP','GRP','Location','NorthOutside','Interpreter','latex');
     lgd.NumColumns = 4;
-    localApplyFigureStyle(ax,figureStyle,lgd);
+    applyFigureStyle(ax,figureStyle,lgd);
 
     % Plot save (optional, see updateOptions.exportComputationalTimeFigures)
     if updateOptions.exportComputationalTimeFigures
-        localExportFigure(fig,fullfile(resultsFolder,"cdf_computational_time_" + typeName));
+        exportStyledFigure(fig,fullfile(resultsFolder,"cdf_computational_time_" + typeName));
     else
         close(fig);
     end
@@ -639,15 +634,16 @@ model = fitlme(errorTable, 'logError ~ antenna*channelMode + algorithm + (1|posi
  analysis.model = model;
 
 % 3.2 === ANOVA analysis ===
-% --- ANOVA table (output: table3_anova.tex) -------------------------------------------------------
+% --- ANOVA table (output: table4_anova.tex) -------------------------------------------------------
 analysis.anova = anova(model, 'DFMethod', 'satterthwaite');
 
 dt = struct();
 dt.rowNames            = ["Algorithm";"Antenna Type";"Channel Strategy";"Antenna x Channel"];
-dt.columnNames         = ["Effect","F","df_1","df_2","p-val"];
+dt.columnNames         = ["Effect","F","df\_1","df\_2","p-val"];
 dt.valuesFormat        = ["%.3f","%.3f","%.3f","%.3f"];
 dt.dataMatrix          = [analysis.anova.FStat(2:end), analysis.anova.DF1(2:end), analysis.anova.DF2(2:end), analysis.anova.pValue(2:end)];
-dt.outputPath          = fullfile(resultsFolder,'table3_anova.tex');
+dt.outputPath          = fullfile(resultsFolder,'table4_anova.tex');
+dt.textColor = "red"; % For article revision
 dt.tableCaption        = 'Marginal ANOVA tests for the fixed effects.';
 dt.tableLabel          = 'tab:anova';
 dt.fontSize            = 2;
@@ -713,11 +709,11 @@ section2AnalysisModel  = analysis.model;
 plannedContrastResults = analysis.contrasts;
 interactionResults     = analysis.interaction;
 
-% --- Table 4: Planned contrasts -------------------------------------------------------------------
+% --- Table 5: Planned contrasts -------------------------------------------------------------------
 table4Results   = [plannedContrastResults; interactionResults];
 table4Results.pValueType = [repmat("Holm (three planned contrasts)", 3, 1); "Unadjusted"];
 disp(table4Results);
-writetable(table4Results, fullfile(resultsFolder, 'table4_plannedContrasts.csv'));
+writetable(table4Results, fullfile(resultsFolder, 'plannedContrasts.csv'));
 table4Text = strings(4, 5);
 table4Text(:, 1) = compose('%.3f', table4Results.ratio);
 table4Text(:, 2) = compose('%.3f--%.3f', table4Results.ratioLower, table4Results.ratioUpper);
@@ -732,7 +728,7 @@ dt = struct;
 dt.rowNames = table4Results.label;
 dt.columnNames = ["Contrast", "Ratio R", "95% CI of R","Reduction (%)", "95% CI (%)", "Holm p"];
 dt.dataMatrix = table4Text;
-dt.outputPath = fullfile(resultsFolder, 'table4_plannedContrasts.tex');
+dt.outputPath = fullfile(resultsFolder, 'table5_plannedContrasts.tex');
 dt.tableCaption = sprintf([ ...
     'Planned contrasts using FSLWA-SC as the reference configuration, with pointwise ' ...
     '95\\%% confidence intervals, for test campaigns without furniture. Ratios compare ' ...
@@ -742,6 +738,7 @@ dt.tableCaption = sprintf([ ...
     '(*) is unadjusted, and a percent reduction is not assigned to it.'], ...
     updateOptions.logErrorOffset);
 dt.tableLabel = 'tab:plannedContrasts';
+dt.textColor = "red"; % For article revision
 dt.fontSize = 2;
 localWriteMixedLatexTable(dt);
 % --------------------------------------------------------------------------------------------------
@@ -861,7 +858,7 @@ for algorithmIdx = ALGORITHMS_IDS
     % === Figure: Days without furniture ===
 
     % Fig definition
-    fig = localCreateFigure(figureStyle);
+    fig = createStyledFigure(figureStyle);
     ax  = axes(fig);
     hold(ax,'on');
 
@@ -881,10 +878,10 @@ for algorithmIdx = ALGORITHMS_IDS
     lgd = legend(ax,'Monopole UC','Monopole SC','FSLWA UC','FSLWA SC','Location','northoutside', ...
         'Interpreter','none');
     lgd.NumColumns = 2;
-    localApplyFigureStyle(ax,figureStyle,lgd);
+    applyFigureStyle(ax,figureStyle,lgd);
 
     % Figure save
-    localExportFigure(fig,fullfile(resultsFolder,sprintf('timeEvolution_%s',algorithmName)));
+    exportStyledFigure(fig,fullfile(resultsFolder,sprintf('timeEvolution_%s',algorithmName)));
 
     % --- Table: Time degradation (days without furniture) ---------------------------------------
 
@@ -965,7 +962,7 @@ assert(all(hasNoFurniture) && all(hasFurniture),'The furniture plot requires bot
 
 % --- Figure: FSLWA-SC with Wk-NN ------------------------------------------------------------------
 % Figure definition
-fig = localCreateFigure(figureStyle);
+fig = createStyledFigure(figureStyle);
 ax  = axes(fig);
 hold(ax,'on');
 
@@ -980,10 +977,10 @@ xlabel(ax,"Days",'Interpreter','none');
 ylabel(ax,"Error (m)",'Interpreter','none');
 lgd = legend(ax,'No obstacles','Obstacles','Location','NorthOutside','Interpreter','none');
 lgd.NumColumns = 2;
-localApplyFigureStyle(ax,figureStyle,lgd);
+applyFigureStyle(ax,figureStyle,lgd);
 
 % Figure export
-localExportFigure(fig,fullfile(resultsFolder,'Analysis_obstacles'));
+exportStyledFigure(fig,fullfile(resultsFolder,'figure9_Analysis_obstacles'));
 
 % 4.3.1 === Furniture robustness: Descriptive results and planned contrasts ===
 % Use the original Section 2.1 predictions from models calibrated on day 0. Furniture
@@ -1014,7 +1011,7 @@ dt.rowNames = furnitureResults.label;
 dt.columnNames = ["Configuration", "Mean (SD) (m)", "Median (m)", "P90 (m)", ...
     "Ratio R (95% CI)", "Reduction (%)", "Holm p"];
 dt.dataMatrix = furnitureText;
-dt.outputPath = fullfile(resultsFolder, 'furnitureRobustnessTable.tex');
+dt.outputPath = fullfile(resultsFolder, 'table8_furnitureRobustnessTable.tex');
 dt.tableCaption = sprintf([ ...
     'Positioning results for the test campaigns with furniture, pooled over the four ' ...
     'algorithms using the original day-0 calibration models. Descriptive statistics use ' ...
@@ -1025,6 +1022,7 @@ dt.tableCaption = sprintf([ ...
     updateOptions.logErrorOffset);
 dt.tableLabel = 'tab:furnitureRobustness';
 dt.fontSize = 2;
+dt.textColor = "red"; % For article revision
 localWriteMixedLatexTable(dt);
 
 %% 5 Measurement time effect =======================================================================
@@ -1096,7 +1094,7 @@ end
 
 % --- Figure: Measurement time effect --------------------------------------------------------------
 % Fig definition
-fig = localCreateFigure(figureStyle);
+fig = createStyledFigure(figureStyle);
 ax  = axes(fig);
 hold(ax,'on');
 
@@ -1115,10 +1113,10 @@ ylabel(ax, 'Error (m)', 'Interpreter','none');
 lgd = legend(ax,'Monopoles UC','Monopoles SC','FSLWA UC','FSLWA SC','Location','northoutside', ...
     'Interpreter','none');
 lgd.NumColumns = 2;
-localApplyFigureStyle(ax,figureStyle,lgd);
+applyFigureStyle(ax,figureStyle,lgd);
 
 % Fig export
-localExportFigure(fig,fullfile(resultsFolder,'measurementTime'));
+exportStyledFigure(fig,fullfile(resultsFolder,'figure8_measurementTime'));
 
 %% 6) RSS representation (Heatmaps) ================================================================
 % ==================================================================================================
@@ -1143,7 +1141,7 @@ fprintf("6 RSS representation (Heatmaps) ");
     outputTraining = db.target(1).dbType(1).referenceMatrix;
 
     % Plot heatmap (Article Figures 6 and 7)
-    heatmaps = plotRSSHeatmapsGrid(plotName,inputTraining, outputTraining(:,1:2), 0.5,'natural',label);
+    heatmaps = plotRSSHeatmapsGrid(plotName,inputTraining, outputTraining(:,1:2), 0.5,'natural',label,figureStyle);
  end
 
 %% 7 Single-channel fingerprinting with Wk-NN (Table A2)
@@ -1305,7 +1303,7 @@ if updateOptions.runSingleChannelStudy && singleChannelAvailable
         for algorithmIdx = singleChannelAlgorithms
 
             % Figure definition
-            fig = localCreateFigure(figureStyle);
+            fig = createStyledFigure(figureStyle);
 
             % Plot body (channels 37, 38 and 39)
             for channelIdx = 1:1:numel(typeIds)
@@ -1325,10 +1323,10 @@ if updateOptions.runSingleChannelStudy && singleChannelAvailable
             xlabel(ax,"Error (m)",'Interpreter','none');
             lgd = legend(ax,channelNames,'Location','NorthOutside','Interpreter','none');
             lgd.NumColumns = numel(typeIds);
-            localApplyFigureStyle(ax,figureStyle,lgd);
+            applyFigureStyle(ax,figureStyle,lgd);
 
             % Plot save
-            localExportFigure(fig,fullfile(resultsFolder,"cdf_singleChannel_" + ...
+            exportStyledFigure(fig,fullfile(resultsFolder,"cdf_singleChannel_" + ...
                 ANTENNA_LABELS(antennaIdx) + "_" + ALGORITHMS_LABELS(algorithmIdx)));
         end
     end
@@ -1336,10 +1334,10 @@ end
 
 %% Move results to latex folder
 % Machine-specific: adjust the Git Bash and script paths to your computer before running.
-bash = '"C:\Program Files\Git\bin\bash.exe"';
-script = 'C:\Users\34664\Main\Projects\2026_Results_in_Engineering_Colab_UPTC\update_results.sh';
-[status, out] = system([bash ' "' script '"']);
-disp(out)
+%bash = '"C:\Program Files\Git\bin\bash.exe"';
+%script = 'C:\Users\34664\Main\Projects\2026_Results_in_Engineering_Colab_UPTC\update_results.sh';
+%[status, out] = system([bash ' "' script '"']);
+%disp(out)
 
 
 %% Local functions used only by this MAIN script
@@ -1353,6 +1351,8 @@ function localWriteMixedLatexTable(dt)
 %   The existing numerical exporter cannot format string-valued cells. This
 %   local writer uses the same rowNames/columnNames/dataMatrix/caption fields.
 %   Cell contents are plain text and escaped here; the caption may contain LaTeX.
+%   Optional dt.textColor (e.g. 'red') colors the caption and all the table text.
+%   Requires \usepackage{xcolor} in the LaTeX document.
 %
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
@@ -1362,16 +1362,33 @@ function localWriteMixedLatexTable(dt)
     cells = string(dt.dataMatrix);
     rowNames = string(dt.rowNames(:));
     headers = string(dt.columnNames(:).');
+
+    % Optional color for all the LaTeX text (empty = default color)
+    textColor = "";
+    if isfield(dt,'textColor')
+        textColor = string(dt.textColor);
+    end
+
     assert(numel(rowNames) == size(cells,1) && numel(headers) == size(cells,2)+1, ...
         'Mixed table dimensions do not match its row/column labels.');
     [fileId,message] = fopen(dt.outputPath,'w','n','UTF-8');
     assert(fileId >= 0,'Could not open LaTeX output: %s',message);
     closeFile = onCleanup(@() fclose(fileId)); %#ok<NASGU>
+
+    % Caption (colored if textColor is set)
+    captionText = char(dt.tableCaption);
+    if strlength(textColor) > 0
+        captionText = ['\textcolor{',char(textColor),'}{',captionText,'}'];
+    end
+
     fprintf(fileId,'%s\n','\begin{table}[htbp]');
-    fprintf(fileId,'%s\n',['\caption{',char(dt.tableCaption),'}']);
+    fprintf(fileId,'%s\n',['\caption{',captionText,'}']);
     fprintf(fileId,'%s\n',['\label{',char(dt.tableLabel),'}']);
     fprintf(fileId,'%s\n','\centering');
     fprintf(fileId,'%s\n','\scriptsize');
+    if strlength(textColor) > 0
+        fprintf(fileId,'%s\n',['\color{',char(textColor),'}']);
+    end
     fprintf(fileId,'%s\n',['\begin{tabular}{l',repmat('c',1,size(cells,2)),'}']);
     fprintf(fileId,'%s\n','\toprule');
     fprintf(fileId,'%s\n',[char(strjoin(localEscapeLatex(headers),' & ')), ' \\']);
@@ -1395,19 +1412,19 @@ function textValue = localEscapeLatex(textValue)
 
     textValue = string(textValue);
     % Placeholders prevent later brace replacements from modifying inserted commands.
-    textValue = replace(textValue,"\","LATEXBACKSLASHPLACEHOLDER");
-    textValue = replace(textValue,"{","\{");
-    textValue = replace(textValue,"}","\}");
-    textValue = replace(textValue,"&","\&");
-    textValue = replace(textValue,"%","\%");
-    textValue = replace(textValue,"$","\$");
-    textValue = replace(textValue,"#","\#");
-    textValue = replace(textValue,"_","\_");
-    textValue = replace(textValue,"~","\textasciitilde{}");
-    textValue = replace(textValue,"^","\textasciicircum{}");
-    textValue = replace(textValue,"LATEXBACKSLASHPLACEHOLDER","\textbackslash{}");
-    textValue = replace(textValue,"<","$<$");
-    textValue = replace(textValue,">","$>$");
+    textValue = replace(textValue,'\','LATEXBACKSLASHPLACEHOLDER');
+    textValue = replace(textValue,"{",'\{');
+    textValue = replace(textValue,"}",'\}');
+    textValue = replace(textValue,"&",'\&');
+    textValue = replace(textValue,"%",'\%');
+    textValue = replace(textValue,"$",'\$');
+    textValue = replace(textValue,"#",'\#');
+    textValue = replace(textValue,"_",'\_');
+    textValue = replace(textValue,"~",'\textasciitilde{}');
+    textValue = replace(textValue,"^",'\textasciicircum{}');
+    textValue = replace(textValue,"LATEXBACKSLASHPLACEHOLDER",'\textbackslash{}');
+    textValue = replace(textValue,"<",'$<$');
+    textValue = replace(textValue,">",'$>$');
 end
 
 function T = localBuildAnalysisTable(matlabData, campaignIds)
@@ -1590,49 +1607,4 @@ function isAvailable = localSingleChannelResultsAvailable(matlabData, nConfigura
                 ~isempty(algorithmResults(algorithmIdx).error.error2D);
         end
     end
-end
-
-
-%% Figure helpers (common style and export for all figures)
-% ==================================================================================================
-% Used by every figure of this script. All values come from the figureStyle structure.
-
-function fig = localCreateFigure(style)
-%LOCALCREATEFIGURE Create a figure with the common size and paper settings.
-%
-%   fig = localCreateFigure(style) creates a figure of style.widthCm by style.heightCm. The paper
-%   size is the same, so the exported PDF has exactly the figure dimensions.
-
-    fig = figure('Units','centimeters','Position',[2 2 style.widthCm style.heightCm], ...
-        'PaperUnits','centimeters','PaperSize',[style.widthCm style.heightCm], ...
-        'PaperPosition',[0 0 style.widthCm style.heightCm], ...
-        'Color','w','Visible',style.visibility);
-end
-
-function localApplyFigureStyle(ax, style, lgd)
-%LOCALAPPLYFIGURESTYLE Apply the common fonts and line widths to an axes (and its legend).
-%
-%   localApplyFigureStyle(ax, style, lgd) formats the axes, its X/Y labels and title, and the legend
-%   lgd (optional). Call it after xlabel, ylabel, title and legend have been created.
-
-    set(ax,'LineWidth',style.axesLineWidth);
-    set(ax,'FontName',style.fontName,'FontSize',style.tickFontSize);
-    set(get(ax,'XLabel'),'FontName',style.fontName,'FontSize',style.labelFontSize);
-    set(get(ax,'YLabel'),'FontName',style.fontName,'FontSize',style.labelFontSize);
-    set(get(ax,'Title'),'FontName',style.fontName,'FontSize',style.titleFontSize);
-    if nargin > 2 && ~isempty(lgd)
-        set(lgd,'FontName',style.fontName,'FontSize',style.legendFontSize);
-    end
-    ax.Position = style.axesPosition;
-end
-
-function localExportFigure(fig, baseFile)
-%LOCALEXPORTFIGURE Save a figure as vector PDF and as .fig, then close it.
-%
-%   localExportFigure(fig, baseFile) writes baseFile.pdf and baseFile.fig (baseFile: no extension).
-
-    baseFile = char(baseFile);
-    print(fig,[baseFile '.pdf'],'-dpdf','-painters');
-    savefig(fig,[baseFile '.fig']);
-    close(fig);
 end

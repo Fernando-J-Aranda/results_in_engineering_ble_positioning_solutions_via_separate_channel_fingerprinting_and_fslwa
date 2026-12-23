@@ -19,11 +19,12 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
 %   label        : antenna label used in the title ("FSLWA" or, for example, "Monopole")
 %
 %   figureStyle  : optional structure with the common figure style (the figureStyle structure of
-%                  MAIN.m: widthCm, heightCm, fontName, axesLineWidth, tickFontSize, labelFontSize,
-%                  titleFontSize and visibility). Fields that are not provided, or the whole
-%                  argument, take the values of localDefaultFigureStyle, which are the same as in
-%                  MAIN.m. The layout of the axes and the colorbar can be changed with the fields
-%                  heatmapAxesPosition and colorbarPosition.
+%                  MAIN.m, created by getFigureStyle). Fields that are not provided, or the whole
+%                  argument, take the default values of getFigureStyle, the same function that
+%                  defines the style of the figures of MAIN.m. The layout of the axes and the
+%                  colorbar can be changed with the fields heatmapAxesPosition and
+%                  colorbarPosition. The figure is created, formatted and saved with
+%                  createStyledFigure, applyFigureStyle and exportStyledFigure.
 %
 % Output:
 %   heatmaps     : structure containing the generated grids
@@ -37,13 +38,14 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
     end
 
     % Common figure style (shared with the rest of the figures of the article)
-    style = localDefaultFigureStyle();
-    if nargin >= 7 && isstruct(figureStyle)
-        styleFields = fieldnames(figureStyle);
-        for fieldIdx = 1:numel(styleFields)
-            style.(styleFields{fieldIdx}) = figureStyle.(styleFields{fieldIdx});
-        end
+    if nargin < 7 || ~isstruct(figureStyle)
+        figureStyle = struct();
     end
+    style = getFigureStyle(figureStyle);
+
+    % Same style, with the axes layout of the heatmaps
+    heatmapStyle = style;
+    heatmapStyle.axesPosition = style.heatmapAxesPosition;
 
     % -------------------------------
     % Input validation
@@ -181,14 +183,7 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
         % -------------------------------
         rssLimits = [-70 -30];
 
-        fig = figure( ...
-            'Units','centimeters', ...
-            'Position',[2 2 style.widthCm style.heightCm], ...
-            'PaperUnits','centimeters', ...
-            'PaperSize',[style.widthCm style.heightCm], ...
-            'PaperPosition',[0 0 style.widthCm style.heightCm], ...
-            'Color','w', ...
-            'Visible',style.visibility);
+        fig = createStyledFigure(style);
 
         ax = axes(fig);
 
@@ -204,11 +199,10 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
         colormap(ax, turbo);
         clim(ax, rssLimits);     % Use caxis(ax,rssLimits) for older MATLAB versions
 
-        % Axes formatting
-        set(ax, 'FontName', style.fontName, 'FontSize', style.tickFontSize, ...
-            'LineWidth', style.axesLineWidth, 'Box', 'on');
-        xlabel(ax, 'x (m)', 'FontName', style.fontName, 'FontSize', style.labelFontSize, 'Interpreter', 'none');
-        ylabel(ax, 'y (m)', 'FontName', style.fontName, 'FontSize', style.labelFontSize, 'Interpreter', 'none');
+        % Axes labels (fonts and line widths are set by applyFigureStyle)
+        set(ax, 'Box', 'on');
+        xlabel(ax, 'x (m)', 'Interpreter', 'none');
+        ylabel(ax, 'y (m)', 'Interpreter', 'none');
 
         if (contains(label,"FSLWA"))
 
@@ -226,21 +220,15 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
             titleText = sprintf('%s %s - %s', labelChar, txValue, channelLabels(tx(1)));
         end
 
-        title(ax, titleText, 'FontName', style.fontName, 'FontSize', style.titleFontSize, 'Interpreter', 'none');
+        title(ax, titleText, 'Interpreter', 'none');
 
-        % Colorbar formatting
+        % Colorbar
         cb                   = colorbar(ax);
-        cb.FontName          = style.fontName;
-        cb.FontSize          = style.tickFontSize;
-        cb.LineWidth         = style.axesLineWidth;
         cb.Label.String      = 'RSS (dBm)';
-        cb.Label.FontName    = style.fontName;
-        cb.Label.FontSize    = style.labelFontSize;
         cb.Label.Interpreter = 'none';
 
-        % Layout of the heatmap and the colorbar
-        ax.Position = style.heatmapAxesPosition;
-        cb.Position = style.colorbarPosition;
+        % Common style: fonts, line widths, and layout of the heatmap and the colorbar
+        applyFigureStyle(ax, heatmapStyle, [], cb);
 
         % Re-apply common color limits
         clim(ax, rssLimits);
@@ -253,40 +241,22 @@ function heatmaps = plotRSSHeatmapsGrid(~,RSS, coords, gridStep, interpMethod,la
 
         titleText = strrep(titleText," ","_");
         titleText = strrep(titleText,"-","_");
-        outputFile = fullfile( ...
-            outputFolder, ...
-            sprintf('%s.pdf', titleText));
 
-        outputFile2 = fullfile( ...
-            outputFolder, ...
-            sprintf('%s.fig', titleText));
+        % Figures associated with first transmitter in each case are for articles
+        % figure is addedd to the name.
+        if (tx < 4)
 
-        exportgraphics(fig, outputFile, ...
-            'ContentType', 'vector', ...
-            'BackgroundColor', 'white');
-        savefig(fig,outputFile2);
+           if(strcmp(label,"Monopole"))
+               baseName = sprintf('figure7_%s', titleText);
+           else
+               baseName = sprintf('figure6_%s', titleText);
+           end
 
-        close(fig);
+        else
+            baseName = sprintf('%s', titleText);
+        end
+
+        % Saves baseName.pdf and baseName.fig and closes the figure
+        exportStyledFigure(fig, fullfile(outputFolder, baseName));
     end
-end
-
-function style = localDefaultFigureStyle()
-%LOCALDEFAULTFIGURESTYLE Figure style used when no style is passed to plotRSSHeatmapsGrid.
-%
-%   The values are the same as in the figureStyle structure of MAIN.m, so that the heatmaps have
-%   the same size, fonts and line widths as the rest of the figures. The last two fields define the
-%   layout (normalized units) of the heatmap and its colorbar, which MAIN.m does not set.
-
-    style = struct();
-    style.widthCm       = 40;                % Figure width (cm); also PDF page width.
-    style.heightCm      = 30;                % Figure height (cm); also PDF page height.
-    style.fontName      = 'Times New Roman';
-    style.axesLineWidth = 4;                 % Axes box, ticks and colorbar.
-    style.tickFontSize  = 24;                % Tick labels.
-    style.labelFontSize = 30;                % X and Y labels, colorbar label.
-    style.titleFontSize = 30;
-    style.visibility    = "off";
-
-    style.heatmapAxesPosition = [0.12 0.15 0.68 0.72];
-    style.colorbarPosition    = [0.83 0.15 0.03 0.72];
 end

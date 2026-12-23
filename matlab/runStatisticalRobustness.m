@@ -174,21 +174,23 @@ function robustness = runStatisticalRobustness(analysisNoFurniture, resultsFolde
     table5 = table(names,table5Text(:,1),table5Text(:,2),table5Text(:,3),aic, ...
         'VariableNames',{'Model','FSLWA_UC','Monopoles_SC','Monopoles_UC','AIC'});
     disp(table5); disp(table5Status(:,{'Model','Status','NearBoundary'}));
-    writetable(table5,fullfile(resultsFolder,'table5_robustness.csv'));
-    writetable(table5Long,fullfile(resultsFolder,'table5_robustness_details.csv'));
-    writetable(table5Status,fullfile(resultsFolder,'table5_fitStatus.csv'));
+    writetable(table5,fullfile(resultsFolder,'robustness.csv'));
+    writetable(table5Long,fullfile(resultsFolder,'robustness_details.csv'));
+    writetable(table5Status,fullfile(resultsFolder,'fitStatus.csv'));
     good = ~cellfun(@isempty,varianceCells);
     varianceComponents = vertcat(varianceCells{good});
-    writetable(varianceComponents,fullfile(resultsFolder,'table5_varianceComponents.csv'));
+    writetable(varianceComponents,fullfile(resultsFolder,'varianceComponents.csv'));
     dt = struct('rowNames',names,'columnNames',["Model","FSLWA-UC","Monopoles-SC","Monopoles-UC","AIC"], ...
-        'dataMatrix',table5Text,'outputPath',fullfile(resultsFolder,'table5_robustness.tex'), ...
+        'dataMatrix',table5Text,'outputPath',fullfile(resultsFolder,'table6_robustness.tex'), ...
         'tableCaption',['Sensitivity of planned contrasts to covariance structure, logarithmic offset, and inclusion of day 94. ' ...
         'Entries are ratios $R$ (pointwise 95\% CI), with FSLWA-SC as reference. RI: random intercept. ' ...
         'M4 uses independent configuration-by-session effects with a common variance. ' ...
         'M5 uses direct REML and expected-information Satterthwaite degrees of freedom. ' ...
         'AIC is comparable only for M0--M5. Review and failed fits must be assessed before interpretation.'], ...
-        'tableLabel','tab:robustness');
+        'tableLabel','table6_robustness');
+    dt.textColor = "red"; % For article revision
     localWriteMixedLatexTable(dt);
+    
 
     %% 3.5.3) Table 6: Allow configuration effects to differ by algorithm
     % Equivalent mean structure to algorithm*antenna*channelMode (16 cell means).
@@ -217,32 +219,33 @@ function robustness = runStatisticalRobustness(analysisNoFurniture, resultsFolde
         table6 = table(algs,text6(:,1),text6(:,2),text6(:,3),'VariableNames', ...
             {'Algorithm','FSLWA_UC','Monopoles_SC','Monopoles_UC'});
         disp(table6);
-        writetable(table6,fullfile(resultsFolder,'table6_algorithmContrasts.csv'));
-        writetable(table6Long,fullfile(resultsFolder,'table6_algorithmContrasts_details.csv'));
+        writetable(table6,fullfile(resultsFolder,'algorithmContrasts.csv'));
+        writetable(table6Long,fullfile(resultsFolder,'algorithmContrasts_details.csv'));
         dt = struct('rowNames',algs,'columnNames',["Algorithm","FSLWA-UC","Monopoles-SC","Monopoles-UC"], ...
-            'dataMatrix',text6,'outputPath',fullfile(resultsFolder,'table6_algorithmContrasts.tex'), ...
+            'dataMatrix',text6,'outputPath',fullfile(resultsFolder,'table7_algorithmContrasts.tex'), ...
             'tableCaption',['Algorithm-specific planned contrasts against FSLWA-SC: ratio $R$ (pointwise 95\% CI) ' ...
             'and $p$-value with Holm adjustment over all 12 contrasts. Position random intercept; ' ...
-            'logarithmic offset 0.01 m.'], 'tableLabel','tab:algorithmContrasts');
+            'logarithmic offset 0.01 m.'], 'tableLabel','table7_algorithmContrasts');
+        dt.textColor = "red"; 
         localWriteMixedLatexTable(dt);
         % Optional omnibus test of configuration-by-algorithm interaction.
         a6 = anova(table6Model,'DFMethod','satterthwaite');
         disp(a6);
         if ~istable(a6), a6 = dataset2table(a6); end
-        writetable(a6,fullfile(resultsFolder,'table6_algorithmInteraction_ANOVA.csv'));
+        writetable(a6,fullfile(resultsFolder,'algorithmInteraction_ANOVA.csv'));
     catch ME
         table6Log = table6Log+newline+string(getReport(ME,'basic','hyperlinks','off'));
         fprintf(2,'Table 6 issue: %s\n',ME.message);
         table6Status = "FAILED or incomplete";
     end
-    writetable(table(table6Status,table6Log),fullfile(resultsFolder,'table6_fitStatus.csv'));
+    writetable(table(table6Status,table6Log),fullfile(resultsFolder,'fitStatus.csv'));
 
     %% 3.5.4) Summary statistics and Figure A1
     % Compute model-to-model changes; do not silently discard failed or flagged fits.
     [~,refidx] = ismember(table5Long.configuration,contrastCells{1}.configuration);
     refReduction = contrastCells{1}.reductionPercent(refidx);
     table5Long.changeFromM0_pp = table5Long.reductionPercent-refReduction;
-    writetable(table5Long,fullfile(resultsFolder,'table5_robustness_details.csv'));
+    writetable(table5Long,fullfile(resultsFolder,'robustness_details.csv'));
     ratioMin = nan(3,1); ratioMax = nan(3,1); maxChange_pp = nan(3,1);
     allFavor = false(3,1); allHolmSignificant = false(3,1); allUsable = false(3,1);
     for j=1:3
@@ -516,25 +519,44 @@ function localWriteMixedLatexTable(dt)
 %   The existing numerical exporter cannot format string-valued cells. This
 %   local writer uses the same rowNames/columnNames/dataMatrix/caption fields.
 %   Cell contents are plain text and escaped here; the caption may contain LaTeX.
+%   Optional dt.textColor (e.g. 'red') colors the caption and all the table text.
+%   Requires \usepackage{xcolor} in the LaTeX document.
 %
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     cells = string(dt.dataMatrix);
     rowNames = string(dt.rowNames(:));
     headers = string(dt.columnNames(:).');
+
+    % Optional color for all the LaTeX text (empty = default color)
+    textColor = "";
+    if isfield(dt,'textColor')
+        textColor = string(dt.textColor);
+    end
+
     assert(numel(rowNames) == size(cells,1) && numel(headers) == size(cells,2)+1, ...
         'Mixed table dimensions do not match its row/column labels.');
     [fileId,message] = fopen(dt.outputPath,'w','n','UTF-8');
     assert(fileId >= 0,'Could not open LaTeX output: %s',message);
     closeFile = onCleanup(@() fclose(fileId)); %#ok<NASGU>
+
+    % Caption (colored if textColor is set)
+    captionText = char(dt.tableCaption);
+    if strlength(textColor) > 0
+        captionText = ['\textcolor{',char(textColor),'}{',captionText,'}'];
+    end
+
     fprintf(fileId,'%s\n','\begin{table}[htbp]');
-    fprintf(fileId,'%s\n',['\caption{',char(dt.tableCaption),'}']);
+    fprintf(fileId,'%s\n',['\caption{',captionText,'}']);
     fprintf(fileId,'%s\n',['\label{',char(dt.tableLabel),'}']);
     fprintf(fileId,'%s\n','\centering');
     fprintf(fileId,'%s\n','\scriptsize');
+    if strlength(textColor) > 0
+        fprintf(fileId,'%s\n',['\color{',char(textColor),'}']);
+    end
     fprintf(fileId,'%s\n',['\begin{tabular}{l',repmat('c',1,size(cells,2)),'}']);
     fprintf(fileId,'%s\n','\toprule');
     fprintf(fileId,'%s\n',[char(strjoin(localEscapeLatex(headers),' & ')), ' \\']);
@@ -548,28 +570,27 @@ function localWriteMixedLatexTable(dt)
     fprintf(fileId,'%s\n','\end{table}');
 end
 
-% CHECK CHATGPT: Escape plain-text labels/platform descriptions before writing LaTeX.
 function textValue = localEscapeLatex(textValue)
 %LOCALESCAPELATEX Escape LaTeX-reserved characters in plain text.
 %
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     textValue = string(textValue);
     % Placeholders prevent later brace replacements from modifying inserted commands.
-    textValue = replace(textValue,"\","LATEXBACKSLASHPLACEHOLDER");
-    textValue = replace(textValue,"{","\{");
-    textValue = replace(textValue,"}","\}");
-    textValue = replace(textValue,"&","\&");
-    textValue = replace(textValue,"%","\%");
-    textValue = replace(textValue,"$","\$");
-    textValue = replace(textValue,"#","\#");
-    textValue = replace(textValue,"_","\_");
-    textValue = replace(textValue,"~","\textasciitilde{}");
-    textValue = replace(textValue,"^","\textasciicircum{}");
-    textValue = replace(textValue,"LATEXBACKSLASHPLACEHOLDER","\textbackslash{}");
-    textValue = replace(textValue,"<","$<$");
-    textValue = replace(textValue,">","$>$");
+    textValue = replace(textValue,'\','LATEXBACKSLASHPLACEHOLDER');
+    textValue = replace(textValue,"{",'\{');
+    textValue = replace(textValue,"}",'\}');
+    textValue = replace(textValue,"&",'\&');
+    textValue = replace(textValue,"%",'\%');
+    textValue = replace(textValue,"$",'\$');
+    textValue = replace(textValue,"#",'\#');
+    textValue = replace(textValue,"_",'\_');
+    textValue = replace(textValue,"~",'\textasciitilde{}');
+    textValue = replace(textValue,"^",'\textasciicircum{}');
+    textValue = replace(textValue,"LATEXBACKSLASHPLACEHOLDER",'\textbackslash{}');
+    textValue = replace(textValue,"<",'$<$');
+    textValue = replace(textValue,">",'$>$');
 end

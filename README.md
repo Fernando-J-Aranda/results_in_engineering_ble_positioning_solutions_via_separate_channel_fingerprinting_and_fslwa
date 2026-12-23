@@ -5,7 +5,6 @@ This repository contains the MATLAB code and supporting material associated with
 **BLE Positioning Solutions via Separate-Channel Fingerprinting and Frequency-Scanned Antennas**
 
 * **Journal:** Results in Engineering (Elsevier)
-* **Status:** Under revision
 * **Authors:** Fernando J. Aranda, Antonio Hernández Mateos, José A. López Pastor, José Luis Gómez Tornero, and Fernando J. Álvarez
 
 ## Repository Description

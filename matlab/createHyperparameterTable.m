@@ -13,7 +13,13 @@ function hyperparameterTable = createHyperparameterTable(matlabData, options)
 %       distance metric and the weighting function are also given by name.
 %     - SVR, MLP and GPR: read from the final fitted x and y regressors. Each optimizer returns a model
 %       handle that captures the regressors as bestX, bestY and bestZ, so they are read from the
-%       workspace of that handle.
+%       workspace of that handle. This includes the values that the optimizers do not return in their
+%       parameter tables: the SVR box constraint C, the MLP hidden layer sizes and L2 penalty lambda, and
+%       the GPR noise SD sigma_n.
+%   The search spaces written in the LaTeX table depend on the training conditions. The optimizers use the
+%   option completeSearch (false = reduced search, true = full search), which MAIN.m stores in
+%   matlabData.optimizationOptions. By default the table describes only the search that was used: the
+%   reduced ranges or the full ranges, never both (see options.searchMode).
 %   When options.outputFolder is set, the function also writes
 %     table2_selectedHyperparameters.csv   the table that is returned,
 %     table2_hyperparameters.tex           the LaTeX table of the article (same layout as the paper).
@@ -30,18 +36,28 @@ function hyperparameterTable = createHyperparameterTable(matlabData, options)
 %       algorithmIds - Structure with the IDs of the algorithms: fields svr, wknn, mlp and gpr.
 %                      Default 1, 2, 3 and 4.
 %       outputFolder - Folder for the CSV and LaTeX files. Default '' (no file is written).
-%       textColor    - Color of the caption and of the table text, e.g. "red" for the revised text of
-%                      the article. Default '' (no color).
+%       searchMode   - Search space described by the table: 'auto' (default), 'reduced' or 'full'.
+%                      'auto' follows the training conditions (matlabData.optimizationOptions.completeSearch).
+%                      'reduced' or 'full' force the text and print a warning when it differs from the
+%                      training conditions. The optimizers read only completeSearch; the flag
+%                      reducedSearch in MAIN.m is not used by them.
+%       textColor    - Color of the caption and of the table text. Default "red" (revised text of the
+%                      article, like the other tables of MAIN.m). Use '' or "none" for no color.
 %       numberFormat - Format of the numeric values. Default '%.5g' (five significant digits).
 %       verbose      - Print the table and a short explanation in the Command Window. Default true.
 %
 % Outputs:
 %   hyperparameterTable - Table of strings with the variables Algorithm, Hyperparameter, Regressor and
-%                         one variable per configuration.
+%                         one variable per configuration. The search mode of the LaTeX table is stored
+%                         in hyperparameterTable.Properties.UserData.searchMode.
 %
 % Notes:
-%   - The search-space texts of the LaTeX table are written in localWriteLatexTable. They describe the
-%     ranges defined in the optimizer functions; update them there if those ranges change.
+%   - The search-space texts of the LaTeX table are written in localSearchSpaces and the lists used to
+%     check the selected values are in localSearchRanges. They describe the ranges defined in the
+%     optimizer functions (the getConstants function of each optimizer); update them there if those
+%     ranges change.
+%   - Selected values that lie outside the displayed search space are reported (for example, when the
+%     cached models were trained with the other search).
 %   - The Wk-NN metric and weighting-function IDs are positions in the lists inside
 %     wknnFingerprintingPositioning.m (getDistanceMetricFunction and getWknnWeightFunction).
 %
@@ -55,7 +71,12 @@ function hyperparameterTable = createHyperparameterTable(matlabData, options)
     algorithmIds = getfieldwithdefault(options, 'algorithmIds', ...
         struct('svr', 1, 'wknn', 2, 'mlp', 3, 'gpr', 4));
     outputFolder = char(getfieldwithdefault(options, 'outputFolder', ''));
-    textColor    = char(getfieldwithdefault(options, 'textColor', ''));
+    searchMode   = getfieldwithdefault(options, 'searchMode', 'auto');
+    if isfield(options, 'textColor')
+        textColor = localTextColor(options.textColor);
+    else
+        textColor = 'red';                                        % For article revision
+    end
     numberFormat = char(getfieldwithdefault(options, 'numberFormat', '%.5g'));
     verbose      = getfieldwithdefault(options, 'verbose', true);
     if isfield(options, 'typeLabels') && ~isempty(options.typeLabels)
@@ -64,6 +85,7 @@ function hyperparameterTable = createHyperparameterTable(matlabData, options)
         typeLabels = string(matlabData.TYPE_LABELS);
     end
     assert(numel(typeOrder) == 4, 'createHyperparameterTable: typeOrder must list four configurations.');
+    [searchMode, searchModeSource] = localResolveSearchMode(matlabData, searchMode);
 
     %% Collect the values of every configuration
     % ==============================================================================================
@@ -84,15 +106,19 @@ function hyperparameterTable = createHyperparameterTable(matlabData, options)
     for column = 1:numel(typeOrder)
         hyperparameterTable.(columnNames{column}) = values(:, column);
     end
+    hyperparameterTable.Properties.UserData = struct('searchMode', char(searchMode));
 
     %% Report
     % ==============================================================================================
     numberOfUnreadableValues = sum(values == "n/a", 'all');
     if verbose
         fprintf('\nTable 2: Selected hyperparameters (columns in the order of the paper)\n');
+        fprintf('Search spaces written in the LaTeX table: %s search (%s).\n', searchMode, searchModeSource);
         disp(hyperparameterTable);
+        localReportModelValues(hyperparameterTable);
         disp(strjoin(localNotes(), newline));
     end
+    localCheckSelectedInsideRange(hyperparameterTable, searchMode, typeLabels(typeOrder));
     if numberOfUnreadableValues > 0
         fprintf('createHyperparameterTable: %d values could not be read and are shown as n/a.\n', ...
             numberOfUnreadableValues);
@@ -107,7 +133,7 @@ function hyperparameterTable = createHyperparameterTable(matlabData, options)
         csvFile = fullfile(outputFolder, 'table2_selectedHyperparameters.csv');
         texFile = fullfile(outputFolder, 'table2_hyperparameters.tex');
         writetable(hyperparameterTable, csvFile);
-        localWriteLatexTable(hyperparameterTable, texFile, typeLabels(typeOrder), textColor);
+        localWriteLatexTable(hyperparameterTable, texFile, typeLabels(typeOrder), textColor, searchMode);
         fprintf('Saved %s\n', csvFile);
         fprintf('Saved %s\n', texFile);
     end
@@ -174,12 +200,41 @@ function regressors = localRegressors(algorithms, algorithmId)
 
     regressors = {[], []};
     try
-        captured   = functions(algorithms(algorithmId).model).workspace{1};
-        regressors = {captured.bestX, captured.bestY};
+        regressors = localCapturedRegressors(algorithms(algorithmId).model, 3);
     catch err
         fprintf('  [Table 2] Could not read the stored regressors of algorithm %d: %s\n', ...
             algorithmId, err.message);
     end
+end
+
+function regressors = localCapturedRegressors(modelHandle, depth)
+%LOCALCAPTUREDREGRESSORS Regressors bestX and bestY captured by a handle (or by a handle that it captures).
+
+    if ~isa(modelHandle, 'function_handle')
+        error('the stored model is a %s and not a function handle', class(modelHandle));
+    end
+    handleInfo = functions(modelHandle);
+    captured   = handleInfo.workspace{1};
+    if isfield(captured, 'bestX') && isfield(captured, 'bestY')
+        regressors = {captured.bestX, captured.bestY};
+        return
+    end
+
+    names = fieldnames(captured);
+    if depth > 1
+        for k = 1:numel(names)
+            if isa(captured.(names{k}), 'function_handle')
+                try
+                    regressors = localCapturedRegressors(captured.(names{k}), depth - 1);
+                    return
+                catch
+                    % Try the next captured handle.
+                end
+            end
+        end
+    end
+    error('the model handle does not capture bestX and bestY (captured variables: %s)', ...
+        strjoin(string(names), ', '));
 end
 
 function entries = localEntriesForAxes(algorithm, name, regressors, valueFcn)
@@ -210,11 +265,60 @@ function entry = localEntry(algorithm, name, regressor, valueFcn)
 end
 
 function boxConstraint = localSvrBoxConstraint(regressor)
-%LOCALSVRBOXCONSTRAINT Scalar box constraint C selected by the Bayesian optimization of fitrsvm.
-%   The BoxConstraints property is a per-observation vector and is not a substitute for it.
+%LOCALSVRBOXCONSTRAINT Scalar box constraint C of a fitted fitrsvm regressor.
+%   The value selected by the Bayesian optimization (bestPoint of HyperparameterOptimizationResults, as in
+%   getParamsFromModel of the SVR optimizer) is used first. If it cannot be read, the BoxConstraint used
+%   to train the model (ModelParameters.BoxConstraint) is used. When both can be read and they differ, a
+%   warning is printed. The BoxConstraints property is a per-observation vector and is never used as a
+%   substitute.
+
+    messages = strings(0, 1);
+    fromBestPoint = NaN;
+    fromTraining  = NaN;
+    try
+        fromBestPoint = localBoxConstraintFromBestPoint(regressor);
+    catch err
+        messages(end + 1, 1) = "bestPoint: " + string(err.message); %#ok<AGROW>
+    end
+    try
+        fromTraining = localBoxConstraintFromModelParameters(regressor);
+    catch err
+        messages(end + 1, 1) = "ModelParameters.BoxConstraint: " + string(err.message); %#ok<AGROW>
+    end
+
+    if isfinite(fromBestPoint)
+        boxConstraint = fromBestPoint;
+        if isfinite(fromTraining) && abs(fromTraining - fromBestPoint) > 1e-6 * abs(fromBestPoint)
+            fprintf(['  [Table 2] SVR box constraint: bestPoint gives %.6g but ModelParameters.BoxConstraint ' ...
+                'gives %.6g. The bestPoint value is shown; check it.\n'], fromBestPoint, fromTraining);
+        end
+    elseif isfinite(fromTraining)
+        boxConstraint = fromTraining;
+    else
+        error('no source gave a positive finite box constraint (%s)', strjoin(messages, '; '));
+    end
+end
+
+function value = localBoxConstraintFromBestPoint(regressor)
+%LOCALBOXCONSTRAINTFROMBESTPOINT Box constraint of the best point of the Bayesian optimization.
 
     selectedPoint = bestPoint(regressor.HyperparameterOptimizationResults);
-    boxConstraint = selectedPoint.BoxConstraint;
+    value = localPositiveScalar(selectedPoint.BoxConstraint);
+end
+
+function value = localBoxConstraintFromModelParameters(regressor)
+%LOCALBOXCONSTRAINTFROMMODELPARAMETERS Box constraint stored in the training parameters of the model.
+
+    value = localPositiveScalar(regressor.ModelParameters.BoxConstraint);
+end
+
+function value = localPositiveScalar(candidate)
+%LOCALPOSITIVESCALAR The input as a double when it is a positive finite scalar; otherwise an error.
+
+    if ~(isnumeric(candidate) && isscalar(candidate) && isfinite(candidate) && candidate > 0)
+        error('the value is not a positive finite scalar');
+    end
+    value = double(candidate);
 end
 
 function text = localYesNo(flag)
@@ -269,6 +373,178 @@ function weightName = localWknnWeightName(weightId)
     weightName = weightNames(weightId);
 end
 
+function color = localTextColor(value)
+%LOCALTEXTCOLOR LaTeX color name from the textColor option ('' means no color).
+%   Empty values, false, "none" and "off" switch the color off. true selects red.
+
+    if islogical(value) && isscalar(value)
+        if value
+            color = 'red';
+        else
+            color = '';
+        end
+        return
+    end
+    if isempty(value)
+        color = '';
+        return
+    end
+    color = strtrim(char(string(value)));
+    if any(strcmpi(color, {'none', 'off'}))
+        color = '';
+    end
+end
+
+function [searchMode, source] = localResolveSearchMode(matlabData, requestedMode)
+%LOCALRESOLVESEARCHMODE Search mode ("reduced" or "full") described by the table.
+%   'auto' follows the training conditions stored by MAIN.m in matlabData.optimizationOptions. The
+%   optimizers read only completeSearch: false selects the reduced ranges and true the full ranges.
+
+    requestedMode = lower(strtrim(char(string(requestedMode))));
+    if ~any(strcmp(requestedMode, {'auto', 'reduced', 'full'}))
+        error('createHyperparameterTable:searchMode', ...
+            'options.searchMode must be ''auto'', ''reduced'' or ''full'' (received ''%s'').', requestedMode);
+    end
+
+    trainedMode   = "";
+    trainedSource = "";
+    try
+        completeSearch = matlabData.optimizationOptions.completeSearch;
+        if isscalar(completeSearch) && (islogical(completeSearch) || isnumeric(completeSearch))
+            if completeSearch
+                trainedMode = "full";
+            else
+                trainedMode = "reduced";
+            end
+            trainedSource = "training option completeSearch = " + string(logical(completeSearch));
+        end
+    catch
+        trainedMode = "";
+    end
+
+    if strcmp(requestedMode, 'auto')
+        if trainedMode == ""
+            searchMode = "reduced";
+            source = "matlabData.optimizationOptions.completeSearch was not found, so the default of the optimizers is used";
+            fprintf('createHyperparameterTable: %s.\n', source);
+        else
+            searchMode = trainedMode;
+            source = trainedSource;
+        end
+    else
+        searchMode = string(requestedMode);
+        source = "forced by options.searchMode";
+        if trainedMode ~= "" && trainedMode ~= searchMode
+            fprintf(['createHyperparameterTable: WARNING - options.searchMode forces the %s search spaces, ' ...
+                'but the models were trained with the %s search (%s).\n'], ...
+                searchMode, trainedMode, trainedSource);
+        end
+    end
+end
+
+function localReportModelValues(T)
+%LOCALREPORTMODELVALUES Count how many of the values read from the fitted models were available.
+%   These are the hyperparameters that the optimizers do not return in their parameter tables.
+
+    items = { ...
+        "SVR", "Box constraint C"; ...
+        "MLP", "Hidden layer sizes"; ...
+        "MLP", "L2 penalty lambda"; ...
+        "GPR", "Noise SD sigma"};
+    fprintf('\nValues read from the fitted models (x and y regressors of the four configurations):\n');
+    for k = 1:size(items, 1)
+        rows   = T.Algorithm == items{k, 1} & T.Hyperparameter == items{k, 2};
+        values = T{rows, 4:width(T)};
+        fprintf('  %-4s %-20s %2d of %2d read\n', items{k, 1}, items{k, 2}, ...
+            sum(values(:) ~= "n/a"), numel(values));
+    end
+end
+
+function ranges = localSearchRanges(searchMode)
+%LOCALSEARCHRANGES Lists of values allowed by the reduced or the full search (as lower-case text).
+%   They are the ranges in the getConstants function of each optimizer. Standardize is "yes" or "no".
+%   The reduced SVR search is fitrsvm with OptimizeHyperparameters = 'auto' and its default linear kernel.
+
+    ranges = struct();
+    if string(searchMode) == "full"
+        ranges.k           = string([1:20 25:5:40]);
+        ranges.metricId    = string([1 2 5 7 9 16 18 21]);
+        ranges.weightId    = string(1:3);
+        ranges.svrKernel   = ["linear", "gaussian", "rbf", "polynomial"];
+        ranges.activation  = ["relu", "tanh", "sigmoid", "none"];
+        ranges.standardize = ["yes", "no"];
+        ranges.gprKernel   = ["squaredexponential", "matern32", "matern52", "exponential", ...
+                              "rationalquadratic", "ardmatern32", "ardmatern52", "ardsquaredexponential"];
+        ranges.gprBasis    = ["none", "constant", "linear", "purequadratic"];
+        ranges.gprFit      = ["none", "exact", "sd", "sr", "fic"];
+        ranges.gprPredict  = ["exact", "bcd", "sd", "sr", "fic"];
+    else
+        ranges.k           = string(1:15);
+        ranges.metricId    = string([1 2]);
+        ranges.weightId    = "3";
+        ranges.svrKernel   = "linear";
+        ranges.activation  = ["relu", "tanh"];
+        ranges.standardize = "yes";
+        ranges.gprKernel   = "squaredexponential";
+        ranges.gprBasis    = ["none", "constant", "linear"];
+        ranges.gprFit      = "exact";
+        ranges.gprPredict  = "exact";
+    end
+end
+
+function localCheckSelectedInsideRange(T, searchMode, columnLabels)
+%LOCALCHECKSELECTEDINSIDERANGE Report the selected values that lie outside the search space of the table.
+%   A selected value outside the displayed ranges means that the models were trained with the other
+%   search (for example, a cache that was generated with a different completeSearch). Nothing is changed.
+
+    ranges = localSearchRanges(searchMode);
+    checks = { ...
+        "Wk-NN", "Neighbors k",           ranges.k,           false; ...
+        "Wk-NN", "Distance metric ID",    ranges.metricId,    false; ...
+        "Wk-NN", "Weighting function ID", ranges.weightId,    false; ...
+        "SVR",   "Kernel",                ranges.svrKernel,   false; ...
+        "MLP",   "Activation",            ranges.activation,  true; ...
+        "MLP",   "Standardize",           ranges.standardize, false; ...
+        "GPR",   "Covariance function",   ranges.gprKernel,   false; ...
+        "GPR",   "Mean basis",            ranges.gprBasis,    false; ...
+        "GPR",   "Standardize",           ranges.standardize, false; ...
+        "GPR",   "Fitting method",        ranges.gprFit,      false; ...
+        "GPR",   "Prediction method",     ranges.gprPredict,  false};
+
+    problems = strings(0, 1);
+    for c = 1:size(checks, 1)
+        rows = find(T.Algorithm == checks{c, 1} & T.Hyperparameter == checks{c, 2});
+        for r = rows(:).'
+            for column = 4:width(T)
+                value = lower(strtrim(string(T{r, column})));
+                if value == "n/a" || strlength(value) == 0
+                    continue
+                end
+                parts = value;
+                if checks{c, 4}
+                    parts = split(value, "/");          % one activation per layer, e.g. relu/relu
+                end
+                if any(~ismember(parts, checks{c, 3}))
+                    problems(end + 1, 1) = checks{c, 1} + " / " + checks{c, 2} + " / " + ...
+                        T.Regressor(r) + " / " + columnLabels(column - 3) + " = " + value; %#ok<AGROW>
+                end
+            end
+        end
+    end
+
+    if ~isempty(problems)
+        fprintf(['createHyperparameterTable: WARNING - %d selected values lie outside the %s search space ' ...
+            'written in the table. The models may have been trained with the other search ' ...
+            '(old cache?):\n'], numel(problems), char(searchMode));
+        for k = 1:min(numel(problems), 10)
+            fprintf('  %s\n', problems(k));
+        end
+        if numel(problems) > 10
+            fprintf('  ... and %d more.\n', numel(problems) - 10);
+        end
+    end
+end
+
 function notes = localNotes()
 %LOCALNOTES Short explanation printed below the table in the Command Window.
 
@@ -286,32 +562,14 @@ end
 % LaTeX table of the article
 % ==================================================================================================
 
-function localWriteLatexTable(T, texFile, typeLabels, textColor)
+function localWriteLatexTable(T, texFile, typeLabels, textColor, searchMode)
 %LOCALWRITELATEXTABLE Write the table of the article (search spaces and selected settings).
-%   T is the table returned by createHyperparameterTable. The text of the search spaces is written
-%   here and has to be kept in line with the ranges defined in the optimizer functions.
+%   T is the table returned by createHyperparameterTable. searchMode ("reduced" or "full") selects the
+%   text of the search spaces, which is written in localSearchSpaces.
 
     % --- Search spaces and procedures (text of the third column) -----------------------------------
-    spaces = struct();
-    spaces.k = "Reduced $\{1,\ldots,15\}$. Full $\{1,\ldots,20,25,30,35,40\}$. The smallest training fold bounds $k$.";
-    spaces.metric = "Reduced: Euclidean (1), city block (2). Full: also S{\o}rensen (5), Soergel (7), Canberra (9), Ruzicka (16), inner product (18), Kumar--Hassebrook (21). Numbers in parentheses are the code IDs.";
-    spaces.weight = "Reduced: ID~3. Full: ID~1 (uniform), ID~2 (linear min--max), ID~3 (ID~2 times $(d_{\max}+d_{\min})/(d_{\max}+d)$).";
-    spaces.svrKernel = "Reduced search with \texttt{fitrsvm} uses linear kernels. Full search adds Gaussian and cubic polynomial kernels.";
-    spaces.svrC = "BO over $[10^{-3},10^3]$ on a log scale.";
-    spaces.svrScale = "BO over $[10^{-3},10^3]$ on a log scale for each coordinate.";
-    spaces.svrEpsilon = "BO on a log scale over $[10^{-3},10^2]\,\mathrm{IQR}(y_j)/1.349$ for each coordinate $j$.";
-    spaces.svrStandardize = "On or off, selected by \texttt{auto} in the reduced search or by the outer grid in the full search.";
-    spaces.mlpLayers = "BO of \texttt{LayerSizes} selects 1--3 layers with 1--300 neurons per layer on a log scale.";
-    spaces.mlpActivation = "Reduced search includes ReLU and tanh. Full search adds sigmoid and identity.";
-    spaces.mlpLambda = "BO over $[10^{-5},10^5]/N_{\mathrm{fit}}$ on a log scale.";
-    spaces.mlpStandardize = "Always on in reduced mode. Optional in full mode.";
-    spaces.mlpOptimizer = "\texttt{fitrnet} defaults to L-BFGS with at most 1000 iterations. Gradient, loss and step tolerances are $10^{-6}$.";
-    spaces.gprKernel = "Reduced search uses SE. Full search adds exponential, Mat\'ern $3/2$ and $5/2$, rational quadratic and ARD variants of SE and both Mat\'ern kernels.";
-    spaces.gprBasis = "Reduced search allows no basis, a constant or a linear basis. Full search adds pure quadratic. No explicit target centering.";
-    spaces.gprStandardize = "Always on in reduced mode. Optional in full mode.";
-    spaces.gprFit = "Reduced mode uses \texttt{exact}. Full mode adds \texttt{none}, \texttt{sd}, \texttt{sr} and \texttt{fic}.";
-    spaces.gprPrediction = "Reduced mode uses \texttt{exact}. Full mode adds \texttt{bcd}, \texttt{sd}, \texttt{sr} and \texttt{fic}.";
-    spaces.gprSigma = "Inner BO varies only $\sigma_n$ by default. The log-scale range is $[10^{-4},\max(10^{-3},10\,\mathrm{std}(y_j))]$. Each regressor has its own noise variance.";
+    searchMode = string(searchMode);
+    spaces = localSearchSpaces(searchMode);
 
     % --- Rows: {algorithm, hyperparameter, search space, text of the four configurations} ----------
     wknnRows = { ...
@@ -371,7 +629,7 @@ function localWriteLatexTable(T, texFile, typeLabels, textColor)
     end
 
     % --- Caption, color and column headers -----------------------------------------------------------
-    captionText = "Hyperparameter search spaces and selected settings. F and M denote FSLWAs and monopoles. SC and UC denote separate- and unified-channel processing, respectively.";
+    captionText = "Hyperparameter search spaces (" + searchMode + " search) and selected settings. F and M denote FSLWAs and monopoles. SC and UC denote separate- and unified-channel processing, respectively.";
     colorLines = strings(0, 1);
     if ~isempty(textColor)
         captionText = "\textcolor{" + string(textColor) + "}{" + captionText + "}";
@@ -385,6 +643,7 @@ function localWriteLatexTable(T, texFile, typeLabels, textColor)
     lines = strings(0, 1);
     lines = [lines; ...
         "% Generated by createHyperparameterTable.m (MAIN.m, section 2.2). Do not edit by hand."; ...
+        "% Search spaces shown: " + searchMode + " search (follows the training option completeSearch)."; ...
         "\begin{table}[htbp]"; ...
         "\centering"; ...
         "\caption{" + captionText + "}"; ...
@@ -442,6 +701,55 @@ function localWriteLatexTable(T, texFile, typeLabels, textColor)
     closeFile = onCleanup(@() fclose(fileId)); %#ok<NASGU>
     for k = 1:numel(lines)
         fprintf(fileId, '%s\n', lines(k));
+    end
+end
+
+function spaces = localSearchSpaces(searchMode)
+%LOCALSEARCHSPACES Text of the third column of the table for the reduced or the full search.
+%   The values are the ranges in the getConstants function of each optimizer and the options of fitrsvm,
+%   fitrnet and fitrgp used in the optimizers. Rows whose search space is the same in both searches
+%   (Bayesian-optimization ranges of C, s, epsilon, layers, lambda and sigma_n) are written once.
+
+    isFull = string(searchMode) == "full";
+    spaces = struct();
+
+    % --- Same in the reduced and in the full search -------------------------------------------------
+    spaces.svrC = "BO over $[10^{-3},10^3]$ on a log scale.";
+    spaces.svrScale = "BO over $[10^{-3},10^3]$ on a log scale for each coordinate.";
+    spaces.svrEpsilon = "BO on a log scale over $[10^{-3},10^2]\,\mathrm{IQR}(y_j)/1.349$ for each coordinate $j$.";
+    spaces.mlpLayers = "BO of \texttt{LayerSizes} selects 1--3 layers with 1--300 neurons per layer on a log scale.";
+    spaces.mlpLambda = "BO over $[10^{-5},10^5]/N_{\mathrm{fit}}$ on a log scale.";
+    spaces.mlpOptimizer = "\texttt{fitrnet} defaults to L-BFGS with at most 1000 iterations. Gradient, loss and step tolerances are $10^{-6}$.";
+    spaces.gprSigma = "Inner BO varies only $\sigma_n$ by default. The log-scale range is $[10^{-4},\max(10^{-3},10\,\mathrm{std}(y_j))]$. Each regressor has its own noise variance.";
+
+    if isFull
+        % --- Full search --------------------------------------------------------------------------------
+        spaces.k = "$\{1,\ldots,20,25,30,35,40\}$. The smallest training fold bounds $k$.";
+        spaces.metric = "Euclidean (1), city block (2), S{\o}rensen (5), Soergel (7), Canberra (9), Ruzicka (16), inner product (18), Kumar--Hassebrook (21). Numbers in parentheses are the code IDs.";
+        spaces.weight = "ID~1 (uniform), ID~2 (linear min--max), ID~3 (ID~2 times $(d_{\max}+d_{\min})/(d_{\max}+d)$).";
+        spaces.svrKernel = "Linear, Gaussian and cubic polynomial, selected by the outer grid.";
+        spaces.svrStandardize = "On or off, selected by the outer grid.";
+        spaces.mlpActivation = "ReLU, $\tanh$, sigmoid and identity.";
+        spaces.mlpStandardize = "On or off.";
+        spaces.gprKernel = "SE, exponential, Mat\'ern $3/2$ and $5/2$, rational quadratic, and ARD variants of SE and of both Mat\'ern kernels.";
+        spaces.gprBasis = "None, constant, linear or pure quadratic. No explicit target centering.";
+        spaces.gprStandardize = "On or off.";
+        spaces.gprFit = "\texttt{none}, \texttt{exact}, \texttt{sd}, \texttt{sr} and \texttt{fic}.";
+        spaces.gprPrediction = "\texttt{exact}, \texttt{bcd}, \texttt{sd}, \texttt{sr} and \texttt{fic}.";
+    else
+        % --- Reduced search -----------------------------------------------------------------------------
+        spaces.k = "$\{1,\ldots,15\}$. The smallest training fold bounds $k$.";
+        spaces.metric = "Euclidean (1) and city block (2). Numbers in parentheses are the code IDs.";
+        spaces.weight = "ID~3 only (linear min--max weight times $(d_{\max}+d_{\min})/(d_{\max}+d)$).";
+        spaces.svrKernel = "Linear, the default of \texttt{fitrsvm} with \texttt{auto} hyperparameter optimization.";
+        spaces.svrStandardize = "On or off, selected by \texttt{auto}.";
+        spaces.mlpActivation = "ReLU and $\tanh$.";
+        spaces.mlpStandardize = "Always on.";
+        spaces.gprKernel = "SE.";
+        spaces.gprBasis = "None, constant or linear. No explicit target centering.";
+        spaces.gprStandardize = "Always on.";
+        spaces.gprFit = "\texttt{exact}.";
+        spaces.gprPrediction = "\texttt{exact}.";
     end
 end
 

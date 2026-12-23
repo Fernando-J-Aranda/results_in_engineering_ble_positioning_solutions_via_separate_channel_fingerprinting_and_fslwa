@@ -197,7 +197,7 @@ end
 optimizationFlags = struct();
 optimizationFlags.measureComputationalTime = updateOptions.measureTestTime;
 optimizationFlags.completeSearch           = false; % TODO: Change to have only one option for completeSearch or reducedSearch
-optimizationFlags.reducedSearch            = true;
+optimizationFlags.reducedSearch            = true;  % Not read by the optimizers: only completeSearch selects the search space.
 optimizationFlags.allowXYZvariability      = false;
 optimizationFlags.maxTime                  = 10;
 optimizationFlags.trainingTime             = optimizationFlags.maxTime;
@@ -317,15 +317,24 @@ end
 
 % --- Table 2: Selected hyperparameters ------------------------------------------------------------
 % createHyperparameterTable (matlab/createHyperparameterTable.m) reads the hyperparameters selected for
-% every algorithm and configuration from matlabData.models and builds Table 2 of the article. It prints
-% the table and saves, in results/, the CSV (table2_selectedHyperparameters.csv) and the LaTeX table of
-% the article (table2_hyperparameters.tex). Columns follow the order of the paper: F-SC, F-UC, M-SC, M-UC.
+% every algorithm and configuration from matlabData.models and builds Table 2 of the article. Besides the
+% values returned by the optimizers (Wk-NN: k, metric and weighting; SVR, MLP and GPR: kernel, activation,
+% standardization, ...), it reads from the fitted x and y regressors the SVR box constraint C, the MLP
+% hidden layer sizes and L2 penalty lambda, and the GPR noise SD sigma_n. It prints the table and saves,
+% in results/, the CSV (table2_selectedHyperparameters.csv) and the LaTeX table of the article
+% (table2_hyperparameters.tex). Columns follow the order of the paper: F-SC, F-UC, M-SC, M-UC.
 % A value that cannot be read is shown as "n/a" (N/E in the LaTeX table) and the reason is printed.
+% The search spaces written in the LaTeX table depend on the training conditions: with
+% optimizationFlags.completeSearch = false (reduced search) the table lists only the reduced ranges, and
+% with completeSearch = true (full search) only the full ranges. searchMode = 'auto' follows
+% matlabData.optimizationOptions.completeSearch, which is stored with the trained models; 'reduced' or
+% 'full' force the text (a warning is printed if it differs from the training conditions).
 table2Options = struct();
 table2Options.typeOrder    = [FSLWA_SC_ID, FSLWA_UC_ID, MONOPOLES_SC_ID, MONOPOLES_UC_ID];
 table2Options.typeLabels   = TYPE_LABELS;
 table2Options.algorithmIds = struct('svr', SVM_ID, 'wknn', WkNN_ID, 'mlp', NNet_ID, 'gpr', GRP_ID);
 table2Options.outputFolder = resultsFolder;
+table2Options.searchMode   = 'auto';                   % 'auto' (training conditions), 'reduced' or 'full'
 table2Options.textColor    = "red";                    % For article revision
 hyperparameterTable = createHyperparameterTable(matlabData, table2Options);
 
@@ -1361,12 +1370,37 @@ if updateOptions.runSingleChannelStudy && singleChannelAvailable
 end
 
 %% Move results to latex folder
-% Machine-specific: adjust the Git Bash and script paths to your computer before running.
-%bash = '"C:\Program Files\Git\bin\bash.exe"';
-%script = 'C:\Users\34664\Main\Projects\2026_Results_in_Engineering_Colab_UPTC\update_results.sh';
-%[status, out] = system([bash ' "' script '"']);
-%disp(out)
+%% ================================================================================================
+resultsFolder  = fullfile(pwd,'results');
+heatmapsFolder = fullfile(resultsFolder,'Heatmaps');
+figuresFolder  = fullfile(resultsFolder,'Article_figures');
+tablesFolder   = fullfile(resultsFolder,'Article_tables');
 
+mkdir(figuresFolder);
+mkdir(tablesFolder);
+
+tableFiles = {'table3_main_comparative_table.tex','table4_anova.tex', ...
+    'table5_plannedContrasts.tex','table6_robustness.tex', ...
+    'table7_algorithmContrasts.tex','table8_furnitureRobustnessTable.tex', ...
+    'table9_computationalCost.tex'};
+
+figureFiles = {'figure8_measurementTime.pdf','figure9_Analysis_obstacles.pdf', ...
+    'figure5_1_cdf_Monopoles-UC.pdf','figure5_2_cdf_Monopoles-SC.pdf', ...
+    'figure5_3_cdf_FSLWA-UC.pdf','figure5_4_cdf_FSLWA-SC.pdf'};
+
+heatmapFiles = {'figure6_Port_1___FSLWA1___Ch_37.pdf','figure6_Port_1___FSLWA1___Ch_38.pdf', ...
+    'figure6_Port_1___FSLWA1___Ch_39.pdf','figure7_Monopole_1___Ch_37.pdf', ...
+    'figure7_Monopole_1___Ch_38.pdf','figure7_Monopole_1___Ch_39.pdf'};
+
+for k = 1:numel(tableFiles)
+    copyfile(fullfile(resultsFolder,tableFiles{k}), fullfile(tablesFolder,tableFiles{k}));
+end
+for k = 1:numel(figureFiles)
+    copyfile(fullfile(resultsFolder,figureFiles{k}), fullfile(figuresFolder,figureFiles{k}));
+end
+for k = 1:numel(heatmapFiles)
+    copyfile(fullfile(heatmapsFolder,heatmapFiles{k}), fullfile(figuresFolder,heatmapFiles{k}));
+end
 
 %% Local functions used only by this MAIN script
 % ==================================================================================================

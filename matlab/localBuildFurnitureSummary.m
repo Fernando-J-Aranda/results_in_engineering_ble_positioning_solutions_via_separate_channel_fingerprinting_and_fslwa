@@ -9,7 +9,7 @@ function summary = localBuildFurnitureSummary(analysis)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     configuration = ["FSLWA-SC"; "FSLWA-UC"; "Monopoles-SC"; "Monopoles-UC"];
     label = ["FSLWA-SC"; "FSLWA-UC"; "Monopoles-SC"; "Monopoles-UC"];

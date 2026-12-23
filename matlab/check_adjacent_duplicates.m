@@ -10,7 +10,7 @@ function idx = check_adjacent_duplicates(S)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if any(any(S(:,1:end-1) == S(:,2:end), 2))
         idx = 2;

@@ -91,7 +91,7 @@ function [allResults, bestResult, bestModel, bestParameters, ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     try
         %% Initialization and independent timing options
@@ -194,7 +194,7 @@ function selected = selectGprConfiguration( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     nTrainingSamples = size(inputTraining, 1);
     defs = getConstants();
@@ -497,7 +497,7 @@ function opt = normalizeGprOptions(optimizationOptions, nTrainingSamples)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     opt = struct();
 
@@ -575,7 +575,7 @@ function [xModel, yModel, zModel] = trainXyzFitrgpModels( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     xModel = trainOneFitrgpModel( ...
         inputTraining, outputTraining(:, 1), ...
@@ -603,7 +603,7 @@ function model = trainOneFitrgpModel( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if ~isempty(opt.rngSeed)
         rng(opt.rngSeed + seedOffset, 'twister');
@@ -643,7 +643,7 @@ function validateGprHpoList(hpoList)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     hpoLower = lower(string(hpoList));
 
@@ -670,7 +670,7 @@ function hpoList = getCompatibleGprHpoList(hpoList, kernelFunction)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     hpoList = string(hpoList);
     hpoList = hpoList(:).';
@@ -701,7 +701,7 @@ function defs = getConstants()
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     % -- Results table -----------------------------------------------------------------------------
     defs.allResultsTableFields = { ...
@@ -742,7 +742,7 @@ function [trainingTime_s, status] = measureFinalTrainingTime( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     selectedModels = {xModel, yModel, zModel};
     fitArguments = cell(1, 3);
@@ -778,7 +778,7 @@ function [args, hasFixedKernelScale] = getFinalGprFitArguments(model)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     args = { ...
         'BasisFunction', model.BasisFunction, ...
@@ -814,7 +814,7 @@ function models = trainFinalGprModels(trainX, trainY, fitArguments, rngSeed, see
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     axisNames = {'xModel', 'yModel', 'zModel'};
     models = struct('xModel', [], 'yModel', [], 'zModel', []);
@@ -846,7 +846,7 @@ function optBayes = makeBayesoptOptions(opt, nSamples, isFinalStage)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     innerKFolds = min(opt.bayesoptKFolds, nSamples);
 

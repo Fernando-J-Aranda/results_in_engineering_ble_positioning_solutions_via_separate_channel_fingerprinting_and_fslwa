@@ -25,6 +25,7 @@ The external dataset is not included in this repository and must be downloaded s
 ├── matlabData/    # Cache of trained models and errors (generated).
 ├── results/       # Tables, figures and CSV files (generated).
 ├── MAIN.m         # Main MATLAB script of the project.
+├── MAIN.mlx       # Live Script version of the main script.
 ├── LICENSE
 └── README.md
 ```
@@ -138,256 +139,10 @@ Auxiliary functions called from `MAIN.m` (folder `matlab/`):
 * `parseRawDataToColfDbFormat`, `colfToFingerprintingMatrices`: dataset parsing and fingerprint construction.
 * `optimizeWknnFingerprintingPositioning`, `optimizeSvmFingerprintingPositioning`, `optimizeNeuralNetworkFingerprintingPositioning`, `optimizeGaussianProcessFingerprintingPositioning`: hyperparameter search, training and evaluation of each algorithm.
 * `computePositioningError`: positioning errors and their statistics.
-* `runStatisticalRobustness`: sensitivity models M0–M8.
+* `runStatisticalRobustness`: sensitivity models M0–M9.
 * `matlabTableToLatexTable`: LaTeX export of the tables.
+* `createHyperparameterTable`: Table 2 (selected hyperparameters), printed and exported as CSV and LaTeX.
 * `plotRSSHeatmapsGrid`, `getPlotUtils`: RSSI heatmaps and plot style.
-
-## Function reference
-
-Functions are grouped by role. Files are in the `matlab/` folder unless noted. `MAIN.m` also defines ten local functions, listed in section 11.
-
-### 1. Data parsing and database structure
-
-| Function | Description |
-|---|---|
-| `parseRawDataToColfDbFormat` | Reads the raw measurement files and builds the monopole and FLWA COLF databases. |
-| `getCoordinatesFromFileName` | Reads the x and y position from a raw file name. |
-| `createEmptyDataStructure` | Creates the empty observation structure used by the COLF parser. |
-| `standardizeColfDb` | Completes and standardizes a COLF database structure. |
-| `createDataStructureTable` | Converts observation fields into a structure containing a table. |
-
-### 2. Fingerprint matrices and interpolation
-
-| Function | Description |
-|---|---|
-| `colfToFingerprintingMatrices` | Converts a COLF database into matrix notation. Used by MAIN. |
-| `colfToFingerprintingMatricesAdvance` | Extended version of the previous function. |
-| `getFirstOrNaN` | Returns a table value, or NaN when the variable is missing. Local to the Advance file. |
-| `safeGet` | Reads a fingerprint matrix without errors when an index or field is missing. Local to the Advance file. |
-| `nearestFill` | Fills NaN grid values with the nearest measured value. |
-
-### 3. Configuration and general utilities
-
-| Function | Description |
-|---|---|
-| `getConstants` | Shared constants for the project. |
-| `getfieldwithdefault` | Reads a nonempty structure field, or returns a default value. |
-| `validateXyzInputs` | Checks training and test matrix dimensions for XYZ regression. |
-| `createKFoldGroups` | Assigns samples at random to approximately equal folds. |
-| `computePositioningError` | Computes error metrics between estimated and actual positions. |
-| `showErrorMessage` | Displays a customizable error message inside a `catch` block. |
-| `normalizeOptimizerTimingOptions` | Normalizes the three independent timing switches. |
-| `readTimingFlag` | Reads a scalar timing flag and rejects ambiguous values. |
-| `benchmarkOptimizerStage` | Measures one isolated optimizer stage with `timeit`. |
-| `evaluateOptimizerTestSamples` | Predicts the test rows and optionally times each sample. |
-
-### 4. Position estimation
-
-| Function | Description |
-|---|---|
-| `estimatePositionUsingXyzMachineLearningBasedModels` | Predicts x, y and z with three separate regression models. |
-
-### 5. Optimizers
-
-#### 5a. SVM (`optimizeSvmFingerprintingPositioning.m`)
-
-| Function | Description |
-|---|---|
-| `optimizeSvmFingerprintingPositioning` | Optimizes the SVM model and times three stages. |
-| `selectSvmHyperparameters` | Runs the grid and Bayesian search, evaluation and ranking. |
-| `setDefaultOptions` | Fills unspecified options with their default values. |
-| `validateInputs` | Checks predictor types and input/output dimensions. |
-| `trainAxis` | Optimizes and trains the model for one coordinate. |
-| `getParamsFromModel` | Extracts the parameters of an optimized SVM model. |
-| `trainFinalModels` | Trains the three SVM models with the selected fixed parameters. |
-| `getConstants` | Local search ranges for the SVM optimizer. |
-
-#### 5b. Wk-NN (`optimizeWknnFingerprintingPositioning.m`)
-
-| Function | Description |
-|---|---|
-| `optimizeWknnFingerprintingPositioning` | Optimizes the Wk-NN model. |
-| `selectWknnHyperparameters` | Runs the full grid search on training folds only. |
-| `createFinalWknnModel` | Stores the training fingerprints and the selected Wk-NN settings. |
-| `getConstants` | Local search ranges for the Wk-NN optimizer. |
-
-#### 5c. Gaussian process (`optimizeGaussianProcessFingerprintingPositioning.m`)
-
-| Function | Description |
-|---|---|
-| `optimizeGaussianProcessFingerprintingPositioning` | Optimizes the GPR models. |
-| `selectGprConfiguration` | Selects the grid and the remaining GPR parameters using training data. |
-| `normalizeGprOptions` | Applies defaults and validates the cross-validation and search options. |
-| `trainXyzFitrgpModels` | Trains the x, y and z GPR models. |
-| `trainOneFitrgpModel` | Trains one axis, with optional Bayesian optimization. |
-| `validateGprHpoList` | Prevents the search from overriding the outer-grid choices. |
-| `getCompatibleGprHpoList` | Resolves aliases and removes unsupported ARD kernel-scale tuning. |
-| `measureFinalTrainingTime` | Times the final fit with the selected hyperparameters. |
-| `getFinalGprFitArguments` | Builds an equivalent fit without repeating the Bayesian search. |
-| `trainFinalGprModels` | Refits all three axes without search or cross-validation. |
-| `makeBayesoptOptions` | Builds the Bayesian optimization options. Copy of the neural-network version. |
-| `getConstants` | Local constants for the GPR optimizer. |
-
-#### 5d. Neural network (`optimizeNeuralNetworkFingerprintingPositioning.m`)
-
-| Function | Description |
-|---|---|
-| `optimizeNeuralNetworkFingerprintingPositioning` | Optimizes the neural-network positioning models. |
-| `selectNeuralNetworkConfiguration` | Runs training-only cross-validation and the remaining parameter search. |
-| `normalizeNeuralNetworkOptions` | Normalizes the options and keeps the original search budgets. |
-| `validateNeuralNetworkHpoList` | Keeps grid-selected settings outside the inner search. |
-| `trainSelectedNeuralNetworkModels` | Applies the selected settings to the full training data. |
-| `trainXyzFitrnetModels` | Trains the x, y and z networks in sequence. |
-| `trainOneFitrnetModel` | Trains one coordinate model, with optional Bayesian optimization. |
-| `trainFixedNeuralNetworkModels` | Refits the networks without hyperparameter search. |
-| `getFinalNeuralNetworkParameters` | Extracts the final fixed training configurations. |
-| `makeLayerSizesLog` | Records the final network architecture for each coordinate. |
-| `makeBayesoptOptions` | Builds the Bayesian optimization options for one network. |
-| `getfieldwithdefault` | Local copy of `getfieldwithdefault.m`. |
-| `getConstants` | Local constants for the neural-network optimizer. |
-
-### 6. Wk-NN fingerprinting and distance metrics (`wknnFingerprintingPositioning.m`)
-
-| Function | Description |
-|---|---|
-| `wknnFingerprintingPositioning` | Weighted k-NN localization. NaN-aware. |
-| `getWknnWeightFunction` | Returns the weight function for a given ID. Uniform weights when k = 1. |
-| `getDistanceMetricFunction` | Returns the distance function for a given ID. |
-
-Distance metrics (`distance_m<ID>_<name>`):
-
-| ID | Name | Description |
-|---|---|---|
-| 1 | euclidean | Euclidean (L2) distance |
-| 2 | city_block | City block (L1) distance |
-| 3 | minkowski_generic | Minkowski distance with p = 3 |
-| 4 | Chebyshev | Chebyshev (L∞) distance |
-| 5 | Sorense | Sørensen (Bray-Curtis) distance |
-| 6 | Gower | Gower distance (normalized L1) |
-| 7 | Soergel | Soergel distance |
-| 8 | Kulczynski | Kulczynski distance |
-| 9 | Canberra | Canberra distance |
-| 10 | Lorentzian | Lorentzian distance |
-| 11 | Intersection | Histogram intersection distance |
-| 12 | Wave_Hedges | Wave Hedges distance |
-| 13 | Czekanowski | Czekanowski distance |
-| 14 | Motyka | Motyka distance |
-| 15 | Kulczynski | Kulczynski-like variant |
-| 16 | Ruzicka | Ruzicka distance |
-| 17 | Taminoto | Tanimoto distance |
-| 18 | Inner_Product | 1 minus the dot product |
-| 19 | Harmonic_Mean | 1 minus the harmonic mean of products |
-| 20 | Cosine | Cosine distance |
-| 21 | Kumar_Hassebrook | Kumar-Hassebrook distance |
-| 22 | Jaccard | Jaccard distance (quadratic form) |
-| 23 | Jaccard | Jaccard distance (variant; same name as ID 22) |
-| 24 | Fidelity | 1 minus the sum of sqrt(P·Q) |
-| 25 | Bhattacharyya | Bhattacharyya distance |
-| 26 | Hellinger | Hellinger distance |
-| 27 | Matusita | Matusita distance |
-| 28 | Square_Chord | Squared-chord distance |
-| 29 | Square_Euclidean | Squared Euclidean distance |
-| 30 | Pearson | Pearson chi-square distance |
-| 31 | Neyman | Neyman chi-square distance |
-| 32 | Squared_psi | Squared psi distance |
-| 33 | Probabilistic_Symmetric_Psi | Probabilistic symmetric psi distance |
-| 34 | Divergence | Divergence distance |
-| 35 | Clark | Clark distance |
-| 36 | Additive_Symmetric | Additive symmetric chi-square distance |
-| 37 | Kullback_Leibler | Kullback-Leibler divergence |
-| 38 | Jeffreys | Jeffreys (symmetric KL) distance |
-| 39 | K_divergence | K divergence |
-| 40 | Topsoe | Topsoe distance |
-| 41 | Jensen_Shannon | Jensen-Shannon distance |
-| 42 | Jensen_Difference | Jensen difference |
-| 43 | Taneja | Taneja distance |
-| 44 | Kumar_Johnson | Kumar-Johnson distance |
-| 45 | Avg | Mean-based difference metric |
-| 46 | Vicis_Wave_Hedges | Wave Hedges variant using min(P, Q) |
-| 47 | Vicis_Symmetric_Psi_Sq | Vicis symmetric psi, squared difference over squared minimum |
-| 48 | Vicis_Symmetric_Psi_Sq_2 | Vicis symmetric psi, squared difference over minimum |
-| 49 | Vicis_Symmetric_Psi_Sq_3 | Vicis symmetric psi, squared difference over maximum |
-| 50 | max_Symmetric | Maximum of two asymmetric chi-square-like metrics |
-
-Weight functions (`weight_func_<ID>`):
-
-| ID | Description |
-|---|---|
-| 1 | Linear min-max weight |
-| 2 | Linear min-max weight times a distance-dependent factor |
-| 3 | exp(-d) |
-| 4 | exp(-2d) |
-| 5 | exp(-3d) |
-| 6 | exp(-4d) |
-| 7 | Inverse distance, 1/(d + 0.01) |
-
-### 7. Statistics (`runStatisticalRobustness.m` and related files)
-
-| Function | Description |
-|---|---|
-| `runStatisticalRobustness` | Produces Tables 5 and 6 of the manuscript (robustness analysis). |
-| `localFit` | Fits the REML mixed model with effects coding and records console output and warnings. |
-| `localHeteroREML` | Direct REML fit with one position variance and one residual variance per configuration. |
-| `localREML` | Negative REML log-likelihood for log-scale variance parameters. |
-| `localSatterthwaite` | Satterthwaite degrees of freedom from the REML information matrix. |
-| `localVarianceTable` | Variance components table and a heuristic near-boundary flag. |
-| `localContrastDesign` | Builds the contrast matrix from the fitted fixed-effects design. |
-| `localContrasts` | Estimates planned contrasts with Satterthwaite degrees of freedom. |
-| `localContrastTable` | Assembles one contrast table with ratios and 95% intervals. |
-| `localMissingContrasts` | Placeholder rows (NaN) for a model that could not be fitted. |
-| `localHolm` | Holm step-down correction. |
-| `localFormatP` | Formats a p-value as text. |
-| `localFitConfigurationAnalysis` | Fits the factorial mixed model and planned contrasts (separate file). |
-| `localEvaluateConfigurationContrast` | Estimates one contrast from a fitted mixed model (separate file). |
-| `localHolmAdjustedP` | Holm correction for one test family (separate file). |
-| `localBuildFurnitureSummary` | Combines the raw-error summaries with the mixed-model contrasts. |
-| `holmAdjust` | Holm correction as a standalone function. |
-
-### 8. Comparative error tables
-
-| Function | Description |
-|---|---|
-| `createComparativeErrorTable` | Builds the manuscript comparison table from individual errors. |
-| `localWriteComparativeErrorTable` | Writes three statistic rows per algorithm. Only called by the function above. |
-
-### 9. LaTeX table export
-
-| Function | Description |
-|---|---|
-| `matlabTableToLatexTable` | Writes a LaTeX table file, with an optional `textColor` for red output. |
-| `writeLabel` | Returns the LaTeX text for a label cell, using `\multirow` or `\multicolumn` for repeated labels. |
-| `getColumnsConfiguration` | Builds the column specification for `tabular`. |
-| `writeNewValue` | Appends one formatted value (with its standard deviation and colour) to a row. |
-| `detectConsecutiveStringGroups` | Finds runs of identical consecutive strings in a cell array. |
-| `check_adjacent_duplicates` | Detects adjacent equal entries, horizontally or vertically. |
-| `localWriteMixedLatexTable` | Writes confidence intervals and p-values as LaTeX cells. Copy in MAIN. |
-| `localEscapeLatex` | Escapes LaTeX-reserved characters in plain text. Copy in MAIN. |
-
-### 10. Figures
-
-| Function | Description |
-|---|---|
-| `getFigureStyle` | Returns the common style of every figure in the article. |
-| `getPlotUtils` | Provides the plot definitions used to standardize plots. |
-| `createStyledFigure` | Creates a figure with the common size and paper settings. |
-| `applyFigureStyle` | Applies fonts, line widths and marker size to an axes. |
-| `exportStyledFigure` | Saves a vector PDF and a `.fig` file, then closes the figure. |
-| `plotRSSHeatmapsGrid` | Creates one RSS heatmap per transmitter. |
-
-### 11. Local functions in the main script
-
-| Function | Description |
-|---|---|
-| `localBuildAnalysisTable` | Assembles aligned errors for the requested campaigns. |
-| `localEvaluateConfigurationContrast` | Estimates one contrast from a fitted mixed model. Copy of the separate-file version. |
-| `localHolmAdjustedP` | Holm correction for one test family. Copy of the separate-file version. |
-| `localFormatStatisticalP` | Formats p-values without showing rounded zeros. |
-| `localSingleChannelResultsAvailable` | Checks whether single-channel results are stored in `matlabData`. |
-| `localCreateFigure` | Creates a figure with the common size and paper settings. |
-| `localApplyFigureStyle` | Applies the common fonts and line widths to an axes and its legend. |
-| `localExportFigure` | Saves a figure as vector PDF and `.fig`, then closes it. |
-| `localWriteMixedLatexTable` | Copy of the function in `runStatisticalRobustness.m`. |
-| `localEscapeLatex` | Copy of the function in `runStatisticalRobustness.m`. |
 
 ## Correspondence with the Article
 
@@ -395,12 +150,12 @@ Algorithm names in the code follow the optimizer functions and differ from the a
 
 | Article | `MAIN.m` section | Output in `results/` |
 |---|---|---|
-| Table 2 (hyperparameters) | 2.2 | Printed in the Command Window. |
+| Table 2 (hyperparameters) | 2.2 | `table2_hyperparameters.tex` and `table2_selectedHyperparameters.csv` (also printed in the Command Window). |
 | Table 3 (descriptive errors) | 2.2 | `table3_main_comparative_table.tex` |
 | Figure 5(a–d) (CDFs per configuration) | 2.2 | `cdf_<configuration>.pdf` (and `.fig`) |
-| Table 4 (marginal ANOVA) | 3 | `table3_anova.tex` |
-| Table 5 (planned contrasts and interaction) | 3 | `table4_plannedContrasts.tex`, `.csv` |
-| Table 6 (sensitivity models M0–M8) | 3 | Written by `runStatisticalRobustness`. |
+| Table 4 (marginal ANOVA) | 3 | `table4_anova.tex` |
+| Table 5 (planned contrasts and interaction) | 3 | `table5_plannedContrasts.tex`, `plannedContrasts.csv` |
+| Table 6 (sensitivity models M0–M9) | 3 | Written by `runStatisticalRobustness`. |
 | Figures 6 and 7 (RSSI heatmaps) | 6 | Written by `plotRSSHeatmapsGrid`. |
 | Figure 8 (sample count) | 5 | `measurementTime.pdf` |
 | Figure 9 (with and without furniture) | 4 | `Analysis_obstacles.pdf` |
@@ -414,7 +169,7 @@ The output also includes `cdf_<algorithm>.pdf` (the four configurations for each
 
 * The random seed is fixed (`updateOptions.baseSeed`). Bayesian optimization and MLP training are stochastic, so small differences may appear with other MATLAB versions, toolbox versions or hardware.
 * The computational times (Table 9) depend on the computer and are not expected to match the article.
-* The selected SVR box constraints, MLP layer sizes and regularization, and GPR noise parameters are not listed in Table 2 of the article (marked N/E). They are not part of the printed optimizer output and must be extracted from the fitted models stored in `matlabData/matlabData.mat`.
+* Section 2.2 calls `createHyperparameterTable`. It reads the selected hyperparameters of the 16 models from the optimizer output (Wk-NN) and from the fitted regressors (SVR box constraint, kernel scale and epsilon, MLP layer sizes and regularization, GPR noise SD), saves them to `results/table2_selectedHyperparameters.csv` and writes the LaTeX table of the article to `results/table2_hyperparameters.tex`. Wk-NN distance metrics and weighting functions are listed by name; their IDs are positions in `getDistanceMetricFunction` and `getWknnWeightFunction` (inside `wknnFingerprintingPositioning.m`). The search-space texts of the LaTeX table are written in `createHyperparameterTable.m` and have to be kept in line with the ranges defined in the optimizer functions.
 
 ## Citation
 

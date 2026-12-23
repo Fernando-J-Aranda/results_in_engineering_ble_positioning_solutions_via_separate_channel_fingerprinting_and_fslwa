@@ -295,6 +295,8 @@ end
 
 %% Fit a native LME and capture optimization warnings (not a proof of convergence).
 function [m,logText] = localFit(T,formula,opt)
+%LOCALFIT Fit the REML linear mixed-effects model with effects coding and quasi-Newton options.
+%   logText holds the captured console output and any warning raised during the fit.
     lastwarn('');
     captured = evalc(['m = fitlme(T,char(formula),''FitMethod'',''REML'',' ...
         '''DummyVarCoding'',''effects'',''Optimizer'',''quasinewton'',' ...
@@ -306,6 +308,9 @@ end
 
 %% Build design rows from the fitted model itself, not hardcoded coefficient positions.
 function H = localContrastDesign(X,T,configs,algs,byAlgorithm)
+%LOCALCONTRASTDESIGN Build the contrast matrix H from the fitted fixed-effects design X.
+%   Configuration 4 is the reference: each row compares configurations 1-3 with it.
+%   byAlgorithm = true gives 12 rows (per algorithm); false gives 3 pooled rows.
     assert(size(X,1)==height(T),'Design and data rows differ.');
     rows = zeros(4,4,size(X,2));
     for c=1:4
@@ -332,6 +337,8 @@ function H = localContrastDesign(X,T,configs,algs,byAlgorithm)
 end
 
 function C = localContrasts(m,T,configs,algs,byAlgorithm)
+%LOCALCONTRASTS Estimate the planned log-ratio contrasts with Satterthwaite degrees of freedom.
+%   Returns a table produced by localContrastTable.
     H = localContrastDesign(designMatrix(m,'Fixed'),T,configs,algs,byAlgorithm);
     b = fixedEffects(m); V = m.CoefficientCovariance;
     d = H*b; se = sqrt(diag(H*V*H'));
@@ -349,6 +356,8 @@ function C = localContrasts(m,T,configs,algs,byAlgorithm)
 end
 
 function C = localContrastTable(algorithm,configuration,logRatio,standardError,DF,rawP)
+%LOCALCONTRASTTABLE Assemble one contrast table with ratios, reduction percentages and 95% intervals.
+%   The holmP column is NaN here and is filled after the multiplicity correction.
     tcrit = tinv(0.975,DF);
     ratio = exp(logRatio);
     ratioLower = exp(logRatio-tcrit.*standardError);
@@ -362,23 +371,31 @@ function C = localContrastTable(algorithm,configuration,logRatio,standardError,D
 end
 
 function C = localMissingContrasts(id,offset,n,configs)
+%LOCALMISSINGCONTRASTS Placeholder pooled rows (NaN statistics) for a model that could not be fitted.
+%   Keeps the model id, offset and sample size so the row can still be reported.
     x = nan(3,1);
     C = localContrastTable(repmat("Pooled",3,1),configs(1:3),x,x,x,x);
     C.Model = repmat(id,3,1); C.Offset_m = repmat(offset,3,1); C.N = repmat(n,3,1);
 end
 
 function adjusted = localHolm(p)
+%LOCALHOLM Holm step-down adjusted p-values in the original order.
+%   Same correction as holmAdjust.m; p-values must lie in [0, 1].
     assert(all(isfinite(p) & p>=0 & p<=1),'Invalid p-values for Holm correction.');
     [ps,idx] = sort(p(:)); n = numel(ps);
     adjusted = zeros(size(p)); adjusted(idx) = min(1,cummax((n:-1:1)'.*ps));
 end
 
 function v = localFormatP(p)
+%LOCALFORMATP Format a p-value as text: 'p < 0.001' or 'p = x.xxx' with three decimals.
     if p<0.001, v = "p < 0.001"; else, v = compose('p = %.3f',p); end
 end
 
 %% Variance components and a near-boundary flag for native scalar random effects.
 function [V,boundary] = localVarianceTable(m)
+%LOCALVARIANCETABLE Table of random-intercept and residual variances from covarianceParameters.
+%   boundary is true when a random-intercept variance is at most 1e-6 times the residual
+%   variance. This is a heuristic diagnostic, not a formal singularity test.
     [Psi,s2,st] = covarianceParameters(m);
     group = strings(numel(Psi)+1,1); variance = nan(size(group));
     boundary = false;
@@ -471,6 +488,10 @@ function [m,C,vc,AIC,logText,boundary] = localHeteroREML(T,M0,configs,algs)
 end
 
 function [nll,b,C,W] = localREML(q,X,Y,D)
+%LOCALREML Negative REML log-likelihood for log-scale variance components.
+%   theta = exp(q) and V = sum_j theta_j*D{j}. nll is Inf when V or the fixed-effects
+%   information is not positive definite. b are the fixed effects; C is the scaled
+%   fixed-effect covariance and W = inv(V), both returned only when requested.
     theta=exp(q(:)); nll=Inf; b=[]; C=[]; W=[];
     if any(~isfinite(theta) | theta<=0), return; end
     [nb,G]=size(Y); p=size(X,2);

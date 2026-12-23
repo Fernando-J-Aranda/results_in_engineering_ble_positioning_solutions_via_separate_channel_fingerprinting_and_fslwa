@@ -36,13 +36,13 @@ dt.columnNames, dt.rowNames,dt.dataMatrix, dt.outputPath, dt.tableCaption, dt.ta
 try
 
     % Latex commands
-    greyRow = "\rowcolor{lGray}";
+    greyRow = "\\rowcolor{lGray}";
 
-    fontSizeValues = ["\tiny" ...
+    fontSizeValues = ["\\tiny" ...
                         "\scriptsize" ...
-                        "\footnotesize" ...
+                        "\\footnotesize" ...
                         "\small" ...
-                        "\normalsize" ...
+                        "\\normalsize" ...
                         "\large" ...
                         "\Large" ...
                         "\huge" ...
@@ -169,9 +169,9 @@ try
 
         % Table initialization
         if (dt.tableType == 2)
-            fprintf(latexFile,'%s \n',strcat("\begin{table*}[h!]"));
+            fprintf(latexFile,'%s \n',strcat("\\begin{table*}[h!]"));
         elseif (dt.tableType == 1)
-            fprintf(latexFile,'%s \n',strcat("\begin{table}[h!]"));
+            fprintf(latexFile,'%s \n',strcat("\\begin{table}[h!]"));
         end
 
         % Caption size
@@ -180,7 +180,7 @@ try
         % Caption (colored if dt.textColor is set)
         captionText = string(dt.tableCaption);
         if (strlength(dt.textColor) > 0)
-            captionText = strcat("\textcolor{",dt.textColor,"}{",captionText,"}");
+            captionText = strcat("\\textcolor{",dt.textColor,"}{",captionText,"}");
         end
         fprintf(latexFile,'%s \n',strcat("\caption{",captionText,"}"));
         fprintf(latexFile,'%s \n',strcat("\centering"));
@@ -195,11 +195,11 @@ try
 
         % Table init
         if (isfield(dt,'columnSeparation'))
-            fprintf(latexFile,'%s \n',strcat("\setlength{\tabcolsep}{",num2str(dt.columnSeparation),"pt} "));
+            fprintf(latexFile,'%s \n',strcat("\setlength{\\tabcolsep}{",num2str(dt.columnSeparation),"pt} "));
         end
-        text = strcat("\begin{tabular}{",getColumnsConfiguration(dt),"}");
+        text = strcat("\\begin{tabular}{",getColumnsConfiguration(dt),"}");
         fprintf(latexFile,'%s \n',text);
-        fprintf(latexFile,'%s \n',strcat("\toprule"));
+        fprintf(latexFile,'%s \n',strcat("\\toprule"));
 
         %% Columns names
         dt.columnNamesMode = check_adjacent_duplicates(dt.columnNames);
@@ -262,7 +262,7 @@ try
             end
 
             if(i == nRows)
-                text = strcat(text," \bottomrule ");
+                text = strcat(text," \\bottomrule ");
             else
                 if (dt.lineseparators(i) == 1)
                     text = strcat(text," \midrule ");
@@ -322,6 +322,10 @@ end
 
 
 function text = writeLabel(labels,i,j,type)
+%WRITELABEL Return the LaTeX text that starts cell (i,j) of a label column or row.
+%   type 0: plain label followed by ' &'.
+%   type 1 (repeated down a column): \multirow at the first row of a run, ' & ' for the others.
+%   type 2 (repeated across a row): \multicolumn at the first column of a run, '' for the others.
 
    if (type > 0)
 
@@ -411,6 +415,10 @@ end
 
 
 function text = writeNewValue(text,i,j,dt)
+%WRITENEWVALUE Append one formatted value to the LaTeX row text.
+%   Shows the value with its standard deviation in parentheses when dt.stdMode is 1,
+%   wraps the value in \textcolor when dt.valuesColor(i,j) is nonzero, and writes '--' for NaN.
+%   Errors are reported with showErrorMessage.
 
     try
         if (dt.stdMode == 1  && ~isnan(dt.stdMatrix(i,j)))
@@ -420,7 +428,7 @@ function text = writeNewValue(text,i,j,dt)
         end
 
         if (dt.valuesColor(i,j) ~= 0)
-            valueText = strcat(" \textcolor{",dt.colorsCode(dt.valuesColor(i,j) ),"}{",valueText,"}");
+            valueText = strcat(" \\textcolor{",dt.colorsCode(dt.valuesColor(i,j) ),"}{",valueText,"}");
         end
 
         if (isnan(dt.dataMatrix(i,j)))

@@ -17,7 +17,7 @@ function analysis = localFitConfigurationAnalysis(T, logErrorOffset)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     % The input table must include all requested furniture campaigns.
     if isempty(T) || height(T) == 0
@@ -167,7 +167,7 @@ function result = localEvaluateConfigurationContrast(model, H, configuration, la
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     beta = fixedEffects(model);
     logRatio = H * beta;
@@ -212,7 +212,7 @@ function adjustedP = localHolmAdjustedP(rawP)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     validateattributes(rawP, {'numeric'}, ...
         {'vector', 'real', 'finite', '>=', 0, '<=', 1}, mfilename, 'rawP');

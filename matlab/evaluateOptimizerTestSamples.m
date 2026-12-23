@@ -17,7 +17,7 @@ function [predictions, sampleTimes_s] = evaluateOptimizerTestSamples( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     predictions = predictFcn(inputTest);
     nTest = size(inputTest, 1);

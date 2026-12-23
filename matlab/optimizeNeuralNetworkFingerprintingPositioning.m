@@ -89,7 +89,7 @@ function [allResults, bestResult, bestModel, bestParameters, ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     try
         %% Options and actual hyperparameter selection
@@ -211,7 +211,7 @@ function selected = selectNeuralNetworkConfiguration(inputTraining, outputTraini
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     nTrainingSamples = size(inputTraining, 1);
     defs = getConstants();
@@ -437,7 +437,7 @@ function models = trainSelectedNeuralNetworkModels(inputTraining, outputTraining
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     a = selected.activations;
     s = selected.standardize;
@@ -454,7 +454,7 @@ function opt = normalizeNeuralNetworkOptions(optimizationOptions, nTrainingSampl
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     opt = struct();
 
@@ -524,7 +524,7 @@ function [xModel, yModel, zModel] = trainXyzFitrnetModels( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     xModel = trainOneFitrnetModel( ...
         inputTraining, outputTraining(:, 1), ...
@@ -547,7 +547,7 @@ function model = trainOneFitrnetModel( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if ~isempty(opt.rngSeed)
         rng(opt.rngSeed + seedOffset, 'twister');
@@ -580,7 +580,7 @@ function validateNeuralNetworkHpoList(hpoList)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     selected = lower(string(hpoList));
     forbidden = ["activations", "standardize"];
@@ -604,7 +604,7 @@ function layerSizesLog = makeLayerSizesLog(xModel, yModel, zModel)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     models = {xModel, yModel, zModel};
     coords = {'x', 'y', 'z'};
@@ -632,7 +632,7 @@ function defs = getConstants()
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     %% Results table
     % ==============================================================================================
@@ -665,7 +665,7 @@ function parameters = getFinalNeuralNetworkParameters(models, standardizeFlags)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     parameters = cell(1, 3);
 
@@ -701,7 +701,7 @@ function models = trainFixedNeuralNetworkModels( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     models = cell(1, 3);
 
@@ -724,6 +724,8 @@ end
 % =======================================
 % Generic field getter
 function val = getfieldwithdefault(s, name, defaultVal)
+%GETFIELDWITHDEFAULT Return s.(name) when the field exists and is nonempty; otherwise defaultVal.
+%   Local copy of getfieldwithdefault.m.
 
     if isfield(s, name) && ~isempty(s.(name))
         val = s.(name);
@@ -735,6 +737,10 @@ end
 % =======================================
 % Bayesian optimization options
 function optBayes = makeBayesoptOptions(opt, nSamples, isFinalStage)
+%MAKEBAYESOPTOPTIONS Build the bayesopt option structure for one neural-network coordinate model.
+%   Inner folds are min(bayesoptKFolds, nSamples) when there are at least two.
+%   MaxTime and MaxObjectiveEvaluations are scaled by the final-stage multiplier.
+%   Plots and parallel evaluation are enabled only in the final stage.
 
     innerKFolds = min(opt.bayesoptKFolds, nSamples);
 

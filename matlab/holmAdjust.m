@@ -1,4 +1,7 @@
 function pAdjusted = holmAdjust(p)
+%HOLMADJUST Holm step-down adjusted p-values, returned in the original order.
+%   Not called by the current scripts; the same correction is in localHolm and
+%   localHolmAdjustedP.
 
     p = p(:);
     m = numel(p);

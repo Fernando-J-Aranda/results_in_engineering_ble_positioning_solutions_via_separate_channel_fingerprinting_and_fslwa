@@ -38,7 +38,6 @@ function predictedOutputs = wknnFingerprintingPositioning(testInput,trainingInpu
 %
 % See also: getDistanceMetricFunction, getWknnWeightFunction, mink
 %
-% Documentation generated using Chat GPT + Corrections
 % Last check: 27/09/2025
 % Fernando J. Aranda
 %---------------------------------------------------------------------------------------
@@ -314,7 +313,7 @@ end
 %------------------------------------------------------------------------------
 %% DISTANCE METRIC FUNCTIONS
 
-%% 🔷 Minkowski Family
+%% Minkowski Family
 function d = distance_m1_euclidean(P, Q)
 %DISTANCE_M1_EUCLIDEAN Computes the Euclidean (L2) distance between two vectors
     d = sqrt(sum((P - Q).^2));
@@ -346,7 +345,7 @@ function d = distance_m4_Chebyshev(P, Q)
     d = max(abs(P - Q));
 end
 
-%% 🔷 L_1 familiy 
+%% L_1 family
 function d = distance_m5_Sorense(P, Q)
 %DISTANCE_M5_SORENSE Computes the Sorensen (Bray-Curtis) distance
     d = sum(abs(P - Q)) / sum(P + Q);
@@ -386,7 +385,7 @@ function d = distance_m10_Lorentzian(P, Q)
     d = sum(log(1 + abs(P - Q)));
 end
 
-%% 🔷 Intersection Family
+%% Intersection Family
 function d = distance_m11_Intersection(P, Q)
 %DISTANCE_M11_INTERSECTION Computes the histogram intersection distance
     d = 1 - sum(min(P, Q));
@@ -425,7 +424,7 @@ function d = distance_m17_Taminoto(P, Q)
     d = sum(max(P, Q) - min(P, Q)) / sum(max(P, Q));
 end
 
-%% 🔷 Inner Product Family
+%% Inner Product Family
 
 function d = distance_m18_Inner_Product(P, Q)
 %DISTANCE_M18_INNER_PRODUCT Computes 1 - dot product
@@ -469,96 +468,115 @@ function d = distance_m23_Jaccard(P, Q)
     d = numerator / denominator;
 end
 
-%% 🔷 Fidelity / Squared-Chord Family
+%% Fidelity / Squared-Chord Family
 function d = distance_m24_Fidelity(P, Q)
+%DISTANCE_M24_FIDELITY Fidelity distance: 1 - sum(sqrt(P.*Q)).
     d = 1 - sum(sqrt(P .* Q));
 end
 
 function d = distance_m25_Bhattacharyya(P, Q)
+%DISTANCE_M25_BHATTACHARYYA Bhattacharyya distance: -log(sum(sqrt(P.*Q)) + eps).
     d = -log(sum(sqrt(P .* Q)) + eps);  % add eps for numerical stability
 end
 
 function d = distance_m26_Hellinger(P, Q)
+%DISTANCE_M26_HELLINGER Hellinger distance: sqrt(0.5*sum((sqrt(P) - sqrt(Q)).^2)).
     d = sqrt(0.5 * sum((sqrt(P) - sqrt(Q)).^2));
 end
 
 function d = distance_m27_Matusita(P, Q)
+%DISTANCE_M27_MATUSITA Matusita distance: sqrt(2 - 2*sum(sqrt(P.*Q))).
     d = sqrt(2 - 2 * sum(sqrt(P .* Q)));
 end
 
 function d = distance_m28_Square_Chord(P, Q)
+%DISTANCE_M28_SQUARE_CHORD Squared-chord distance: sum((sqrt(P) - sqrt(Q)).^2).
     d = sum((sqrt(P) - sqrt(Q)).^2);
 end
 
-%% 🔷 Squared L₂ / ψ² Family
+%% Squared L₂ / ψ² Family
 function d = distance_m29_Square_Euclidean(P, Q)
+%DISTANCE_M29_SQUARE_EUCLIDEAN Squared Euclidean distance: sum((P - Q).^2).
     d = sum((P - Q).^2);
 end
 
 function d = distance_m30_Pearson(P, Q)
+%DISTANCE_M30_PEARSON Pearson chi-square distance: sum((P - Q).^2 ./ (Q + eps)).
     d = sum(((P - Q).^2) ./ (Q + eps));  % Avoid divide-by-zero
 end
 
 function d = distance_m31_Neyman(P, Q)
+%DISTANCE_M31_NEYMAN Neyman chi-square distance: sum((P - Q).^2 ./ (P + eps)).
     d = sum(((P - Q).^2) ./ (P + eps));
 end
 
 function d = distance_m32_Squared_psi(P, Q)
+%DISTANCE_M32_SQUARED_PSI Squared psi distance: sum((P - Q).^2 ./ (P + Q + eps)).
     d = sum(((P - Q).^2) ./ (P + Q + eps));
 end
 
 function d = distance_m33_Probabilistic_Symmetric_Psi(P, Q)
+%DISTANCE_M33_PROBABILISTIC_SYMMETRIC_PSI Probabilistic symmetric psi distance: 2*sum((P - Q).^2 ./ (P + Q + eps)).
     d = 2 * sum(((P - Q).^2) ./ (P + Q + eps));
 end
 
 function d = distance_m34_Divergence(P, Q)
+%DISTANCE_M34_DIVERGENCE Divergence distance: 2*sum((P - Q).^2 ./ (P + Q + eps).^2).
     d = 2 * sum(((P - Q).^2) ./ ((P + Q + eps).^2));
 end
 
 function d = distance_m35_Clark(P, Q)
+%DISTANCE_M35_CLARK Clark distance: sqrt(sum(((P - Q) ./ (P + Q + eps)).^2)).
     d = sqrt(sum(((P - Q) ./ (P + Q + eps)).^2));
 end
 
 function d = distance_m36_Additive_Symmetric(P, Q)
+%DISTANCE_M36_ADDITIVE_SYMMETRIC Additive symmetric chi-square distance: sum((P - Q).^2 .* (P + Q) ./ (P .* Q + eps)).
     d = sum(((P - Q).^2 .* (P + Q)) ./ (P .* Q + eps));
 end
 
 
-%% 🔷 Shannon’s Entropy Family
+%% Shannon’s Entropy Family
 
 function d = distance_m37_Kullback_Leibler(P, Q)
+%DISTANCE_M37_KULLBACK_LEIBLER Kullback-Leibler divergence sum(P.*log(P./Q)), with eps added to both inputs.
     P = P + eps; Q = Q + eps;
     d = sum(P .* log(P ./ Q));
 end
 
 function d = distance_m38_Jeffreys(P, Q)
+%DISTANCE_M38_JEFFREYS Jeffreys (symmetric Kullback-Leibler) distance: sum((P - Q).*log(P./Q)).
     P = P + eps; Q = Q + eps;
     d = sum((P - Q) .* log(P ./ Q));
 end
 
 function d = distance_m39_K_divergence(P, Q)
+%DISTANCE_M39_K_DIVERGENCE K divergence: sum(P.*log(2*P ./ (P + Q))).
     P = P + eps; Q = Q + eps;
     d = sum(P .* log((2 * P) ./ (P + Q)));
 end
 
 function d = distance_m40_Topsoe(P, Q)
+%DISTANCE_M40_TOPSOE Topsoe distance: sum(P.*log(2*P./(P+Q)) + Q.*log(2*Q./(P+Q))).
     P = P + eps; Q = Q + eps;
     d = sum(P .* log((2 * P) ./ (P + Q)) + Q .* log((2 * Q) ./ (P + Q)));
 end
 
 function d = distance_m41_Jensen_Shannon(P, Q)
+%DISTANCE_M41_JENSEN_SHANNON Jensen-Shannon distance: 0.5*KL(P||M) + 0.5*KL(Q||M), with M = (P + Q)/2.
     P = P + eps; Q = Q + eps;
     M = 0.5 * (P + Q);
     d = 0.5 * sum(P .* log(P ./ M)) + 0.5 * sum(Q .* log(Q ./ M));
 end
 
 function d = distance_m42_Jensen_Difference(P, Q)
+%DISTANCE_M42_JENSEN_DIFFERENCE Jensen difference: sum(0.5*(P.*log(P) + Q.*log(Q)) - M.*log(M)), with M = (P + Q)/2.
     P = P + eps; Q = Q + eps;
     M = 0.5 * (P + Q);
     d = sum(0.5 * (P .* log(P) + Q .* log(Q)) - M .* log(M));
 end
 
-%% 🔷 Combination Metrics (43–45)
+%% Combination Metrics (43–45)
 
 function d = distance_m43_Taneja(P, Q)
 %DISTANCE_M43_TANEJA Computes the Taneja distance
@@ -578,7 +596,7 @@ function d = distance_m45_Avg(P, Q)
 end
 
 
-%% 🔷 Vicissitude Metrics (46–50)
+%% Vicissitude Metrics (46–50)
 
 function d = distance_m46_Vicis_Wave_Hedges(P, Q)
 %DISTANCE_M46_VICIS_WAVE_HEDGES Computes a variant of Wave Hedges using min(P, Q)
@@ -610,6 +628,8 @@ end
 
 %% Weight functions
 function weight = weight_func_1(dist)
+%WEIGHT_FUNC_1 Linear min-max weight (maxD - d)/(maxD - minD).
+%   Returns ones when all distances are equal.
     maxD = max(dist); minD = min(dist);
     range = maxD - minD;
     if range <= 0 || ~isfinite(range)
@@ -619,6 +639,8 @@ function weight = weight_func_1(dist)
     end
 end
 function weight = weight_func_2(dist)
+%WEIGHT_FUNC_2 Linear min-max weight times (maxD + minD)/(maxD + d + eps).
+%   Returns ones when all distances are equal.
     maxD = max(dist); minD = min(dist);
     range = maxD - minD;
     if range <= 0 || ~isfinite(range)
@@ -627,10 +649,23 @@ function weight = weight_func_2(dist)
         weight = ((maxD - dist) ./ range) .* ((maxD + minD) ./ (maxD + dist + eps));
     end
 end
-function weight = weight_func_3(dist), weight = exp(-dist); end
-function weight = weight_func_4(dist), weight = exp(-dist/0.5); end
-function weight = weight_func_5(dist), weight = exp(-dist/(1/3)); end
-function weight = weight_func_6(dist), weight = exp(-dist/(1/4)); end
+function weight = weight_func_3(dist)
+%WEIGHT_FUNC_3 Exponential weight exp(-d).
+weight = exp(-dist);
+end
+function weight = weight_func_4(dist)
+%WEIGHT_FUNC_4 Exponential weight exp(-2*d), written as exp(-d/0.5).
+weight = exp(-dist/0.5);
+end
+function weight = weight_func_5(dist)
+%WEIGHT_FUNC_5 Exponential weight exp(-3*d), written as exp(-d/(1/3)).
+weight = exp(-dist/(1/3));
+end
+function weight = weight_func_6(dist)
+%WEIGHT_FUNC_6 Exponential weight exp(-4*d), written as exp(-d/(1/4)).
+weight = exp(-dist/(1/4));
+end
 function weight = weight_func_7(dist)
+%WEIGHT_FUNC_7 Inverse-distance weight 1/(d + 0.01).
     weight = 1 ./ (dist + 1e-2);
 end

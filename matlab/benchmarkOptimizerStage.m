@@ -16,7 +16,7 @@ function elapsed_s = benchmarkOptimizerStage(stageFcn, numOutputs)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if nargin < 2
         numOutputs = 1;

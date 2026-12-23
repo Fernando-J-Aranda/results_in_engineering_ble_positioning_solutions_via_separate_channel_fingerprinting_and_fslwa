@@ -11,7 +11,7 @@
 %
 % Structure
 % 0) Workspace preparation
-% 1) Transform raw data to COLF formata and create fingerprinting matrices
+% 1) Transform raw data to COLF format and create fingerprinting matrices
 % 2) Positioning models training and testing with all data
 %   2.1) Training the models
 %   2.2) Results table and CDF plots
@@ -316,17 +316,18 @@ end
 % considering both comparatives between configurations and algorithms.
 
 % --- Table 2: Selected hyperparameters ------------------------------------------------------------
-fprintf(" ")
-fprintf(" Table 2: Selected Hyperparameters for each model")
-for typeId = TYPE_IDS
-   disp(strcat(" ", TYPE_LABELS(typeId)));
-   inputs = dataSets{typeId};
-   for algorithmIdx = 1:1:4
-      disp(strcat(" ->", ALGORITHMS_LABELS(algorithmIdx),":"));
-      disp(matlabData.models.type(typeId).algorithm(algorithmIdx).param)
-   end
-end
-fprintf(" ")
+% createHyperparameterTable (matlab/createHyperparameterTable.m) reads the hyperparameters selected for
+% every algorithm and configuration from matlabData.models and builds Table 2 of the article. It prints
+% the table and saves, in results/, the CSV (table2_selectedHyperparameters.csv) and the LaTeX table of
+% the article (table2_hyperparameters.tex). Columns follow the order of the paper: F-SC, F-UC, M-SC, M-UC.
+% A value that cannot be read is shown as "n/a" (N/E in the LaTeX table) and the reason is printed.
+table2Options = struct();
+table2Options.typeOrder    = [FSLWA_SC_ID, FSLWA_UC_ID, MONOPOLES_SC_ID, MONOPOLES_UC_ID];
+table2Options.typeLabels   = TYPE_LABELS;
+table2Options.algorithmIds = struct('svr', SVM_ID, 'wknn', WkNN_ID, 'mlp', NNet_ID, 'gpr', GRP_ID);
+table2Options.outputFolder = resultsFolder;
+table2Options.textColor    = "red";                    % For article revision
+hyperparameterTable = createHyperparameterTable(matlabData, table2Options);
 
 % --- Table 3: Comparative results for all algorithms and all antenna/type combinations ------------
 % Table data
@@ -497,12 +498,11 @@ dt.valuesFormat        = ["%.2g","%.2g","%.3f","%.3f"];
 dt.dataMatrix          = computationalCostData;
 dt.outputPath          = fullfile(resultsFolder,'table9_computationalCost.tex');
 dt.textColor = "red"; % For article revision
-timingRuns             = 3;   % Number of complete timing runs reported in the caption (CHECK against the stored timing data)
 platformText           = sprintf('%s; MATLAB %s', computer, version);
 dt.tableCaption        = sprintf(['Computational cost of the evaluated algorithms for UC ($M=4$) and SC ($M=12$) fingerprints. ', ...
-    'Mean over %d complete runs per antenna on %s, averaged equally over monopoles and FSLWA. ', ...
+    'Times are from a single run per antenna type on %s, averaged equally over monopoles and FSLWA. ', ...
     'Training excludes hyperparameter selection; inference is measured per test position. ', ...
-    'W$k$-NN has no training stage.'], timingRuns, platformText);
+    'W$k$-NN has no training stage.'], platformText);
 dt.tableLabel          = 'tab:computationalCost';
 dt.fontSize            = 2;
 matlabTableToLatexTable(dt);
@@ -629,6 +629,31 @@ model = fitlme(errorTable, 'logError ~ antenna*channelMode + algorithm + (1|posi
  fprintf('Position standard dev.: %.8f\n', sqrt(sigma2_p));
  fprintf('Residual standard dev.: %.8f\n', sqrt(sigma2));
  fprintf('ICC:                    %.8f\n', ICC);
+
+ % Residual summary by configuration (the empirical SDs quoted in the manuscript model description)
+ % residuals(model) returns the conditional residuals: observed log(e + 0.01) minus the model prediction,
+ % which includes the position random intercept. The four configurations (antenna x channel mode) are
+ % fully contained in the fixed effects, so the mean residual of every configuration is numerically zero.
+ residualValues = residuals(model);
+ [configGroup, configNames] = findgroups(errorTable.configuration);
+ residualSummary = table(configNames, ...
+     splitapply(@numel, residualValues, configGroup), ...
+     splitapply(@mean,  residualValues, configGroup), ...
+     splitapply(@std,   residualValues, configGroup), ...
+     'VariableNames', {'configuration', 'observations', 'meanResidual', 'sdResidual'});
+
+ fprintf('\nRESIDUALS BY CONFIGURATION (log(e + 0.01) scale)\n');
+ disp(residualSummary);
+ residualNotes = { ...
+     'How to read this table:', ...
+     '  - Residual = observed log(e + 0.01) minus the model prediction, including the position random intercept.', ...
+     '  - meanResidual is numerically zero in every configuration because the fixed effects contain the four', ...
+     '    antenna x channel-mode combinations; this supports the manuscript sentence on residual means.', ...
+     '  - sdResidual is the empirical standard deviation (N-1 normalization) of the residuals of each configuration,', ...
+     '    i.e. the values quoted in the manuscript as the empirical residual standard deviations.', ...
+     '  - The reference model assumes one common residual variance. Clearly different SDs between configurations', ...
+     '    are examined with the sensitivity models that allow unequal residual variances.'};
+ disp(strjoin(residualNotes, newline));
 
  % Complete encoding matrix
  fixedDesign = full(designMatrix(model, 'Fixed'));
@@ -1346,37 +1371,7 @@ end
 %% Local functions used only by this MAIN script
 % ==================================================================================================
 % ==================================================================================================
-resultsFolder  = fullfile(pwd,'results');
-heatmapsFolder = fullfile(resultsFolder,'Heatmaps');
-figuresFolder  = fullfile(resultsFolder,'Article_figures');
-tablesFolder   = fullfile(resultsFolder,'Article_tables');
 
-mkdir(figuresFolder);
-mkdir(tablesFolder);
-
-tableFiles = {'table3_main_comparative_table.tex','table4_anova.tex', ...
-    'table5_plannedContrasts.tex','table6_robustness.tex', ...
-    'table7_algorithmContrasts.tex','table8_furnitureRobustnessTable.tex', ...
-    'table9_computationalCost.tex'};
-
-figureFiles = {'figure8_measurementTime.pdf','figure9_Analysis_obstacles.pdf','figure5_1_cdf_Monopoles-UC.pdf',...
-   'figure5_2_cdf_Monopoles-SC.pdf','figure5_3_cdf_FSLWA-UC.pdf','figure5_4_cdf_FSLWA-SC.pdf'};
-
-heatmapFiles = {'figure6_Port_1___FSLWA1___Ch_37.pdf','figure6_Port_1___FSLWA1___Ch_38.pdf', ...
-    'figure6_Port_1___FSLWA1___Ch_39.pdf','figure7_Monopole_1___Ch_37.pdf', ...
-    'figure7_Monopole_1___Ch_38.pdf','figure7_Monopole_1___Ch_39.pdf'};
-
-for k = 1:numel(tableFiles)
-    copyfile(fullfile(resultsFolder,tableFiles{k}), fullfile(tablesFolder,tableFiles{k}));
-end
-
-for k = 1:numel(figureFiles)
-    copyfile(fullfile(resultsFolder,figureFiles{k}), fullfile(figuresFolder,figureFiles{k}));
-end
-
-for k = 1:numel(heatmapFiles)
-    copyfile(fullfile(heatmapsFolder,heatmapFiles{k}), fullfile(figuresFolder,heatmapFiles{k}));
-end
 
 function localWriteMixedLatexTable(dt)
 %LOCALWRITEMIXEDLATEXTABLE Write formatted confidence intervals and p-values as LaTeX cells.

@@ -1,4 +1,3 @@
-% CHECK CHATGPT
 function [dt, table2Summary] = createComparativeErrorTable(errorData, selection, dt)
 %CREATECOMPARATIVEERRORTABLE Create the manuscript table from individual errors.
 %
@@ -51,9 +50,8 @@ function [dt, table2Summary] = createComparativeErrorTable(errorData, selection,
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
-    % CHECK CHATGPT
     % --- Descriptor defaults and input checks -------------------------------------------------------
     if nargin < 2
         selection = [];
@@ -87,7 +85,6 @@ function [dt, table2Summary] = createComparativeErrorTable(errorData, selection,
     end
     assert(isstruct(errorData) && isscalar(errorData), 'The error input must be a scalar structure.');
 
-    % CHECK CHATGPT
     % --- Select no-furniture errors: cache metadata or an explicit logical mask -----------------------
     campaignIds = [];
     if isfield(errorData,'errorStruct') && isfield(errorData,'dataSets')
@@ -128,7 +125,6 @@ function [dt, table2Summary] = createComparativeErrorTable(errorData, selection,
     end
     assert(any(selectedRows), 'No test observations match the requested selection.');
 
-    % CHECK CHATGPT
     % --- Compute all statistics from individual errors ----------------------------------------------
     configurationOrder = [4 2 3 1];
     algorithmNames = ["SVR"; "Wk-NN"; "MLP"; "GPR"; "Pooled"];
@@ -168,7 +164,6 @@ function [dt, table2Summary] = createComparativeErrorTable(errorData, selection,
         end
     end
 
-    % CHECK CHATGPT
     % --- Retain the supplied manuscript entries, replacing only the two questioned mean/SD pairs -----
     % Rows: SVR, Wk-NN, MLP, GPR, Pooled. Columns follow the requested output order.
     manuscriptMeans = [ ...
@@ -194,7 +189,6 @@ function [dt, table2Summary] = createComparativeErrorTable(errorData, selection,
     matchesSd = reshape(compose('%.2f',reportedSds(:)) == compose('%.2f',sds(:)),5,4);
     mismatch = retained & ~(matchesMean & matchesSd);
 
-    % CHECK CHATGPT
     % --- Save reported values and independently computed values side by side -------------------------
     Algorithm = repmat(algorithmNames,4,1);
     Configuration = repelem(configurationNames(:),5);
@@ -255,7 +249,6 @@ function [dt, table2Summary] = createComparativeErrorTable(errorData, selection,
     writetable(table2Summary,dt.csvOutputPath);
 end
 
-% CHECK CHATGPT
 function localWriteComparativeErrorTable(dt)
 %LOCALWRITECOMPARATIVEERRORTABLE Write three statistic rows for each algorithm.
 %
@@ -266,7 +259,7 @@ function localWriteComparativeErrorTable(dt)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     [fid,message] = fopen(dt.outputPath,'w','n','UTF-8');
     assert(fid>=0,'Could not create the LaTeX table: %s',message);
@@ -274,7 +267,7 @@ function localWriteComparativeErrorTable(dt)
     fonts = ["tiny","scriptsize","footnotesize","small","normalsize", ...
         "large","Large","huge","Huge"];
     if dt.highlightRevisions
-        mark = @(value) "\textcolor{red}{" + string(value) + "}";
+        mark = @(value) "\\textcolor{red}{" + string(value) + "}";
     else
         mark = @(value) string(value);
     end

@@ -72,7 +72,7 @@ function [allResults, bestResult, bestModel, bestParameters, bestErrorDistributi
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     try
         %% Options and input checks
@@ -178,7 +178,7 @@ function selected = selectWknnHyperparameters(inputTraining, outputTraining, opt
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     nTrainingFingerprints = size(inputTraining, 1);
     kFolds = optimizationOptions.kFolds;
@@ -320,7 +320,7 @@ function defs = getConstants()
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     % -- Cross-validation result columns -----------------------------------------------------------
     defs.allResultsTableField = { ...
@@ -350,7 +350,7 @@ function model = createFinalWknnModel( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     model = @(inputQuery) wknnFingerprintingPositioning( ...
         inputQuery, inputTraining, outputTraining, k, metricIdx, weightFunctionIdx);

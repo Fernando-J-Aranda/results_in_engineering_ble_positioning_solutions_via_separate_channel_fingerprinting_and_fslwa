@@ -221,6 +221,8 @@ end
 
 
 function [x, y] = getCoordinatesFromFileName(filename)
+%GETCOORDINATESFROMFILENAME Read the x and y position from a raw data file name split by underscores.
+%   Names containing 'Test' store x and y in fields 4 and 6; other names use fields 3 and 5.
     if (contains(filename,"Test"))
         aux = split(filename,'_');
         x = str2num(string(aux(4)));

@@ -1,5 +1,5 @@
 function showErrorMessage(exception,customErrorMessage)
-% SHOWERRORMESSAGE Displays a customazable error message
+% SHOWERRORMESSAGE Displays a customizable error message
 %
 % Syntax:
 %   showCustomErrorMessage(exception,customErrorMessage)

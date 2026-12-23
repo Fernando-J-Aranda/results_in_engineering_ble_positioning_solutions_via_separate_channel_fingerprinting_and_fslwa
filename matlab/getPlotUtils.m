@@ -1,8 +1,8 @@
 function plotUtils = getPlotUtils()
-% GETPLOTUTILS Provides structure to standarize plots.
+% GETPLOTUTILS Provides structure to standardize plots.
 %
-%   pltUtils = getPlotUitls() Createa a MATLAB structure with some
-%   definitions to standarized plots.
+%   pltUtils = getPlotUtils() Create a a MATLAB structure with some
+%   definitions to standardize plots.
 %
 %   This function creates a structure with different elements that can be
 %   used to generate a plot. The elements that are created here are:

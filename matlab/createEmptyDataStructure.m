@@ -11,7 +11,7 @@ function db = createEmptyDataStructure()
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
      fields = ["timestamp_ms","rss_dBm","receiverId","transmitterId","measurementId","fingerprintId","dataSplitType","orientation_angle","referencePointId","experimentId","userId","campaignId","sampleId","dbId","bleFrequencyChannelId"];
      stringFields = ["transmitterName","receiverName","macAddress","technology"];

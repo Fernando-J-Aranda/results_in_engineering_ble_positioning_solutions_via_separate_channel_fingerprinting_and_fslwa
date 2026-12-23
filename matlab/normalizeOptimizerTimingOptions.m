@@ -15,7 +15,7 @@ function flags = normalizeOptimizerTimingOptions(options)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if nargin < 1 || isempty(options)
         options = struct();
@@ -44,7 +44,7 @@ function value = readTimingFlag(options, name, defaultValue)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     value = defaultValue;
     if isfield(options, name) && ~isempty(options.(name))

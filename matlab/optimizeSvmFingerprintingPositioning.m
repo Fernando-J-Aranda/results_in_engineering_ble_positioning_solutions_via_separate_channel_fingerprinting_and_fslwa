@@ -80,7 +80,7 @@ function [allResults, bestResult, bestModel, bestParameters, bestErrorDistributi
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if nargin < 5 || isempty(optimizationOptions)
         optimizationOptions = struct();
@@ -162,7 +162,7 @@ function selected = selectSvmHyperparameters( ...
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     defs = getConstants();
     rng(opt.rngSeed, 'twister');
@@ -305,7 +305,7 @@ function defs = getConstants()
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     % -- Complete and reduced search ranges --------------------------------------------------------
     defs.kernelFunction.completeRange = ["linear", "gaussian", "polynomial"];
@@ -328,7 +328,7 @@ function opt = setDefaultOptions(optIn)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     opt = struct( ...
         'completeSearch', false, ...
@@ -355,7 +355,7 @@ function validateInputs(trainX, trainY, testX, testY)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     assert(ismatrix(trainX) && isnumeric(trainX), ...
         'inputTraining must be a numeric matrix.');
@@ -378,7 +378,7 @@ function [mdl, p] = trainAxis(trainX, trainY, kernel, standardize, isCompleteSea
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if isCompleteSearch
         % Fix the kernel and standardization; optimize the other parameters.
@@ -411,7 +411,7 @@ function p = getParamsFromModel(mdl)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     selectedPoint = bestPoint(mdl.HyperparameterOptimizationResults);
 
@@ -434,7 +434,7 @@ function models = trainFinalModels(trainX, trainY, parameters)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     axisNames = {'x', 'y', 'z'};
     models = struct('x', [], 'y', [], 'z', []);

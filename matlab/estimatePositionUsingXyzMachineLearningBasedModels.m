@@ -13,7 +13,7 @@ function [predictions] = estimatePositionUsingXyzMachineLearningBasedModels(xMod
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     try
         predictions = zeros(size(testInput,1),3);

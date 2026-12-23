@@ -251,7 +251,7 @@ function matrixDB = colfToFingerprintingMatricesAdvance(db, flags)
             missingValueProcessingTechnique = flags.missingValueProcessingTechnique; % [id, param]
         else
             missingValueProcessingTechnique = [3 0]; 
-            % Default is using the minimum RSS in teh database
+            % Default is using the minimum RSS in the database
         end
 
         % ------ Separate frequencies  --------------------------
@@ -497,6 +497,7 @@ end
 % Auxiliar functions
 % ===================================================================================================
 function v = getFirstOrNaN(T, name, row)
+%GETFIRSTORNAN Return T.(name)(row) when the table T has a variable called name; otherwise NaN.
     if ismember(name, T.Properties.VariableNames)
         v = T.(name)(row);
     else
@@ -505,6 +506,9 @@ function v = getFirstOrNaN(T, name, row)
 end
 
 function out = safeGet(mdb, tIdx, splitIdx, fieldName, cols)
+%SAFEGET Read a fingerprint matrix from mdb.target(tIdx).dbType(splitIdx).(fieldName).
+%   Returns [] when an index or the field is missing or empty. A 3-D array returns
+%   its first page; otherwise the columns cols are returned.
     out = [];
     if isfield(mdb,'target') && numel(mdb.target)>=tIdx ...
             && numel(mdb.target(tIdx).dbType)>=splitIdx ...

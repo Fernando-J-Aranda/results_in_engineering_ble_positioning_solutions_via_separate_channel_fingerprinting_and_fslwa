@@ -13,7 +13,7 @@ function foldId = createKFoldGroups(nSamples, kFolds, rngSeed)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if nargin < 3
         rngSeed = [];

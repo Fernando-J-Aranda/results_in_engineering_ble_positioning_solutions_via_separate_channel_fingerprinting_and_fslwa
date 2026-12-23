@@ -2,7 +2,7 @@
 function defs = getConstants()
 %{
 
-    This function contains constants definitions to facility data analysis
+    This function contains constants definitions to facilitate data analysis
     over all the projects.
 
     Last check: 17/09/2025

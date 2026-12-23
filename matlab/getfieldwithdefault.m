@@ -9,7 +9,7 @@ function val = getfieldwithdefault(s, name, defaultVal)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if isfield(s, name) && ~isempty(s.(name))
         val = s.(name);

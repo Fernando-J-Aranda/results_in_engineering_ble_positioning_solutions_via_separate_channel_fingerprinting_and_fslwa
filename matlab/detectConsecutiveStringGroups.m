@@ -1,4 +1,7 @@
 function [positionInGroup, groupIndex, groupSize] = detectConsecutiveStringGroups(v)
+%DETECTCONSECUTIVESTRINGGROUPS Find runs of identical consecutive strings in the cell array v.
+%   positionInGroup: 1-based position inside the run (0 outside a run).
+%   groupIndex: run number (0 outside a run). groupSize: run length (0 outside a run).
     n = length(v);
     positionInGroup = zeros(size(v));
     groupIndex = zeros(size(v));

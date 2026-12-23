@@ -10,7 +10,7 @@ function validateXyzInputs(inputTraining, inputTest, outputTraining, outputTest)
 %   Author: Fernando J. Aranda
 %   Universidad de Extremadura
 %   Grupo de Investigación en Sistemas Sensoriales (GISS)
-%   Last check: 22\06\2026
+%   Last check: 22/06/2026
 
     if size(inputTraining, 1) ~= size(outputTraining, 1)
         error('inputTraining and outputTraining must have the same number of rows.');

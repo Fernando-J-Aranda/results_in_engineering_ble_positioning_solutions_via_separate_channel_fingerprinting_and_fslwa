@@ -11,7 +11,7 @@
 %
 % Structure
 % 0) Workspace preparation
-% 1) Transform raw data to COLF format and create fingerprinting matrices
+% 1) Transform raw data to COLF formata and create fingerprinting matrices
 % 2) Positioning models training and testing with all data
 %   2.1) Training the models
 %   2.2) Results table and CDF plots
@@ -362,17 +362,17 @@ end
 
 % Table format
 dt = struct();
-dt.rowNames            = ["SVM" "Mean";"SVM" "Median";"SVM" "90\%Pt" ;"Wk-NN"  "Mean" ;"Wk-NN" "Median"; ...
-                          "Wk-NN" "90\%Pt";"NNet"  "Mean";"NNet" "Median";"NNet" "90\%Pt";"GRP"  "Mean"; ...
-                          "GRP" "Median";"GRP" "90\%Pt"];
-dt.columnNames         = ["Algorithm","Statistic" "Monopoles UC", "Monopoles SC", "FSLWA UC", "FSLWA SC"];
+dt.rowNames            = ["SVR" "Mean";"SVR" "Median";"SVR" "P90" ;"W$k$-NN"  "Mean" ;"W$k$-NN" "Median"; ...
+                          "W$k$-NN" "P90";"MLP"  "Mean";"MLP" "Median";"MLP" "P90";"GPR"  "Mean"; ...
+                          "GPR" "Median";"GPR" "P90"];
+dt.columnNames         = ["Algorithm","Statistic" "Monopoles-UC", "Monopoles-SC", "FSLWA-UC", "FSLWA-SC"];
 dt.valuesFormat        = ["%.2f","%.2f","%.2f","%.2f","%.2f"];
 dt.dataMatrix          = data;
 dt.stdMatrix           = dataStd;
 dt.outputPath          = fullfile(resultsFolder,'table3_main_comparative_table.tex');
-dt.tableCaption        = "Arithmetic mean positioning error and standard deviation (SD), in meters, " + ...
-                          "for each receiver architecture and channel strategy, considering the four " + ...
-                          "algorithms and all available test days without furniture. Entries are mean (SD).";
+dt.tableCaption        = "Positioning error (m) for each receiver architecture and channel strategy, for the four " + ...
+                          "algorithms and the eight test sessions without furniture (1,040 errors per algorithm and " + ...
+                          "configuration). Mean (SD), median, and 90th percentile (P90) of the untransformed error.";
 dt.tableLabel          = strcat("table3_main_comparative_table");
 dt.textColor = "red"; % For article revision
 dt.lineseparators      = [ 0 0 1 0 0 1 0 0 1 0 0 0];
@@ -434,7 +434,7 @@ for typeIdx = TYPE_IDS
     title(typeName,'Interpreter','none')
     ylabel(ax,"CDF",'Interpreter','none');
     xlabel(ax,"Error (m)",'Interpreter','none');
-    lgd = legend(ax,'SVM','W$k$-NN','MLP','GRP','Location','NorthOutside','Interpreter','latex');
+    lgd = legend(ax,'SVR','W$k$-NN','MLP','GPR','Location','NorthOutside','Interpreter','latex');
     lgd.NumColumns = 4;
     applyFigureStyle(ax,figureStyle,lgd);
 
@@ -493,13 +493,16 @@ dt = struct();
 dt.rowNames            = ["Wk-NN";"SVR";"MLP";"GRP"];
 dt.columnNames         = ["Algorithm", "Training time UC (s)", "Training time SC (s)", ...
     "Inference per position UC (ms)", "Inference per position SC (ms)"];
-dt.valuesFormat        = ["%.3f","%.3f","%.3f","%.3f"];
+dt.valuesFormat        = ["%.2g","%.2g","%.3f","%.3f"];
 dt.dataMatrix          = computationalCostData;
 dt.outputPath          = fullfile(resultsFolder,'table9_computationalCost.tex');
 dt.textColor = "red"; % For article revision
+timingRuns             = 3;   % Number of complete timing runs reported in the caption (CHECK against the stored timing data)
+platformText           = sprintf('%s; MATLAB %s', computer, version);
 dt.tableCaption        = sprintf(['Computational cost of the evaluated algorithms for UC ($M=4$) and SC ($M=12$) fingerprints. ', ...
     'Mean over %d complete runs per antenna on %s, averaged equally over monopoles and FSLWA. ', ...
-    'Training excludes hyperparameter selection; inference is measured per test position']);
+    'Training excludes hyperparameter selection; inference is measured per test position. ', ...
+    'W$k$-NN has no training stage.'], timingRuns, platformText);
 dt.tableLabel          = 'tab:computationalCost';
 dt.fontSize            = 2;
 matlabTableToLatexTable(dt);
@@ -559,7 +562,7 @@ for typeIdx = TYPE_IDS
     %title(typeName,'Interpreter','none')
     ylabel(ax,"CDF",'Interpreter','none');
     xlabel(ax,"Time (s)",'Interpreter','none');
-    lgd = legend(ax,'SVM','W$k$-NN','MLP','GRP','Location','NorthOutside','Interpreter','latex');
+    lgd = legend(ax,'SVR','W$k$-NN','MLP','GPR','Location','NorthOutside','Interpreter','latex');
     lgd.NumColumns = 4;
     applyFigureStyle(ax,figureStyle,lgd);
 
@@ -1343,7 +1346,37 @@ end
 %% Local functions used only by this MAIN script
 % ==================================================================================================
 % ==================================================================================================
+resultsFolder  = fullfile(pwd,'results');
+heatmapsFolder = fullfile(resultsFolder,'Heatmaps');
+figuresFolder  = fullfile(resultsFolder,'Article_figures');
+tablesFolder   = fullfile(resultsFolder,'Article_tables');
 
+mkdir(figuresFolder);
+mkdir(tablesFolder);
+
+tableFiles = {'table3_main_comparative_table.tex','table4_anova.tex', ...
+    'table5_plannedContrasts.tex','table6_robustness.tex', ...
+    'table7_algorithmContrasts.tex','table8_furnitureRobustnessTable.tex', ...
+    'table9_computationalCost.tex'};
+
+figureFiles = {'figure8_measurementTime.pdf','figure9_Analysis_obstacles.pdf','figure5_1_cdf_Monopoles-UC.pdf',...
+   'figure5_2_cdf_Monopoles-SC.pdf','figure5_3_cdf_FSLWA-UC.pdf','figure5_4_cdf_FSLWA-SC.pdf'};
+
+heatmapFiles = {'figure6_Port_1___FSLWA1___Ch_37.pdf','figure6_Port_1___FSLWA1___Ch_38.pdf', ...
+    'figure6_Port_1___FSLWA1___Ch_39.pdf','figure7_Monopole_1___Ch_37.pdf', ...
+    'figure7_Monopole_1___Ch_38.pdf','figure7_Monopole_1___Ch_39.pdf'};
+
+for k = 1:numel(tableFiles)
+    copyfile(fullfile(resultsFolder,tableFiles{k}), fullfile(tablesFolder,tableFiles{k}));
+end
+
+for k = 1:numel(figureFiles)
+    copyfile(fullfile(resultsFolder,figureFiles{k}), fullfile(figuresFolder,figureFiles{k}));
+end
+
+for k = 1:numel(heatmapFiles)
+    copyfile(fullfile(heatmapsFolder,heatmapFiles{k}), fullfile(figuresFolder,heatmapFiles{k}));
+end
 
 function localWriteMixedLatexTable(dt)
 %LOCALWRITEMIXEDLATEXTABLE Write formatted confidence intervals and p-values as LaTeX cells.
